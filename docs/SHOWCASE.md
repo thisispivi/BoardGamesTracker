@@ -1,4 +1,4 @@
-# Showcase and screenshots
+# Showcase
 
 The [public demo](https://demo.boardgames.pivi.dev/) is an isolated
 static Next.js export built from the application's UI components. Alex Morgan
@@ -35,10 +35,9 @@ GitHub Pages must use **GitHub Actions** as its publishing source, with
 `demo.boardgames.pivi.dev` as its custom domain (a DNS `CNAME` record pointing to
 `thisispivi.github.io`). No `gh-pages` branch is needed.
 
-## Reproduce the README screenshots
+## Run the app with the example library
 
-The six README images are 1920×1080 viewport captures of the running,
-authenticated application with the same fictional library. Use a new, empty local PostgreSQL database named `board_games_tracker_demo`.
+To run the full, authenticated application with the same fictional library, use a new, empty local PostgreSQL database named `board_games_tracker_demo`.
 The seed command rejects remote hosts and other database names, applies the
 production migrations, and never reads `.env.local`.
 
@@ -58,13 +57,8 @@ $env:SMTP_HOST = ''
 pnpm exec next dev --port 12502
 ```
 
-Sign in as `alex@example.invalid` using the password set above. Choose English,
-use a 1920×1080 viewport, hide the development overlay, and capture Home,
-Collection, Wishlist, Pick a game after a spin, Stats, and Collection in dark
-mode. Save JPEGs under `docs/screenshots/`. A browser that excludes the scrollbar
-from its default screenshot needs an explicit 1920×1080 capture rectangle.
-Verify image dimensions before committing. Keep every real account and private
-library out of the screenshots.
+Sign in as `alex@example.invalid` using the password set above. Keep every real
+account and private library out of anything you share.
 
 ## Example game artwork
 

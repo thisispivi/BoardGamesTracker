@@ -15,19 +15,7 @@ collection, wishlist, game-night picker, and statistics. It needs no account and
 is read-only; search, filters, the picker, and theme controls run in your
 browser. [DEPLOYMENT.md](./DEPLOYMENT.md) covers running your own copy.
 
-The six screenshots below show the real app with an example account. Each image
-is 1920 × 1080; click a preview to open it at full size.
-
-| Dashboard                                                                             | Collection                                                                                                    |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [![Dashboard](./docs/screenshots/dashboard.jpg)](./docs/screenshots/dashboard.jpg)    | [![Collection](./docs/screenshots/collection.jpg)](./docs/screenshots/collection.jpg)                         |
-| Wishlist                                                                              | Game night                                                                                                    |
-| [![Wishlist](./docs/screenshots/wishlist.jpg)](./docs/screenshots/wishlist.jpg)       | [![Game-night picker](./docs/screenshots/game-night.jpg)](./docs/screenshots/game-night.jpg)                  |
-| Statistics                                                                            | Dark theme                                                                                                    |
-| [![Statistics](./docs/screenshots/statistics.jpg)](./docs/screenshots/statistics.jpg) | [![Collection in dark theme](./docs/screenshots/collection-dark.jpg)](./docs/screenshots/collection-dark.jpg) |
-
-[docs/SHOWCASE.md](./docs/SHOWCASE.md) explains how the demo is deployed and how
-to reproduce the screenshots.
+[docs/SHOWCASE.md](./docs/SHOWCASE.md) explains how the demo is deployed.
 
 ## Tech Stack
 
@@ -238,7 +226,7 @@ triages them.
 | [DEPLOYMENT.md](./DEPLOYMENT.md)               | Going live, backups, upgrades, settings              |
 | [AGENTS.md](./AGENTS.md)                       | Workflow, quality gate, and versioning               |
 | [CODING_GUIDELINES.md](./CODING_GUIDELINES.md) | Code, test, and architecture rules                   |
-| [SHOWCASE.md](./docs/SHOWCASE.md)              | Demo deployment and screenshots                      |
+| [SHOWCASE.md](./docs/SHOWCASE.md)              | Demo deployment and example data                     |
 | [`.claude/skills/`](./.claude/skills)          | Step-by-step checklists for AI assistants and people |
 
 ## Project Structure
@@ -246,7 +234,7 @@ triages them.
 ```text
 .claude/               Claude Code settings and project skills
 .github/               CI and release workflows, Dependabot, Copilot instructions
-docs/                  Showcase notes and screenshots
+docs/                  Showcase notes
 apps/
   apps/board-games-tracker/ The application
     src/               Code, laid out in CODING_GUIDELINES.md

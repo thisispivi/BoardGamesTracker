@@ -16,7 +16,7 @@ copy rules into them.
   name. Its own `AGENTS.md` holds the Next.js rules that `next dev` writes:
   read the installed docs in `node_modules/next/dist/docs/` before changing
   Next.js behavior.
-- `docs/` holds the showcase notes and screenshots.
+- `docs/` holds the showcase notes.
 - `.claude/skills/` holds step-by-step workflows: `check` (definition of done),
   `database`, `env-setting`, `nextjs`, and `fix-vulnerabilities`.
 
