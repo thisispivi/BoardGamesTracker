@@ -14,7 +14,7 @@ pnpm check && pnpm test:coverage && pnpm build && pnpm audit --audit-level=moder
 ```
 
 CI (`.github/workflows/ci.yml`, job `verify`) runs the same steps plus
-`pnpm demo:build`. Run that too when you touch `demo/`, `scripts/prepare-demo.mjs`,
+`pnpm demo:build`. Run that too when you touch `demo/`, `scripts/prepare-demo.ts`,
 `scripts/seed-demo.ts`, `src/core/demo/` or a component the demo renders.
 
 `pnpm check` is `run-p typecheck lint format:check test knip`, so one failure
