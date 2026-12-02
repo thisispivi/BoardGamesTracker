@@ -1,20 +1,10 @@
-import type { ReactNode } from "react";
-
-import { DemoShowcase } from "@/components/templates/DemoShowcase/DemoShowcase";
-import { createDemoLibrary } from "@/utils/demoLibrary";
+import { redirect } from "next/navigation";
 
 /**
- * Opens the public showcase directly on the fictional user's dashboard.
+ * Sends visitors of the demo root to the dashboard, as signing in does in the product.
  *
- * @returns The dashboard with bundled sample data and artwork.
+ * @returns Never; the static export writes a page that redirects to the dashboard.
  */
-export default function DemoHome(): ReactNode {
-  const basePath = process.env.NEXT_PUBLIC_DEMO_BASE_PATH ?? "";
-  return (
-    <DemoShowcase
-      basePath={basePath}
-      library={createDemoLibrary(basePath)}
-      view="dashboard"
-    />
-  );
+export default function DemoHome(): never {
+  redirect("/dashboard");
 }
