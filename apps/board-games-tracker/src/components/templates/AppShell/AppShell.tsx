@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { Logo } from "@/components/atoms/Logo/Logo";
-import { LocaleSelect } from "@/components/molecules/LocaleSelect/LocaleSelect";
-import { SignOutButton } from "@/components/molecules/SignOutButton/SignOutButton";
 import { ThemeToggle } from "@/components/molecules/ThemeToggle/ThemeToggle";
 import { AppNavigation } from "@/components/organisms/AppNavigation/AppNavigation";
 
-/** Authenticated user and route content rendered by the application shell. */
+/** Signed-in user, account controls, and route content rendered by the application shell. */
 type AppShellProps = {
+  accountAction: ReactNode;
+  assetBasePath?: string;
   children: React.ReactNode;
+  hasSettings?: boolean;
+  localeSelect: ReactNode;
   user: {
     name: string;
     email: string;
@@ -19,22 +21,39 @@ type AppShellProps = {
 };
 
 /**
- * Responsive navigation shell for signed-in screens.
+ * Responsive navigation shell shared by signed-in screens and the static demo.
+ *
+ * It imports no server-only module, so the static demo renders the same
+ * sidebar, sticky mobile header, and navigation drawer as the product.
  *
  * @param root0 - Properties that configure app shell.
+ * @param root0.accountAction - Control shown under the user card, such as sign-out.
+ * @param root0.assetBasePath - Static deployment prefix for the logo asset.
  * @param root0.children - Content rendered inside the component.
- * @param root0.user - Authenticated user displayed by the application shell.
+ * @param root0.hasSettings - Whether the settings page exists, which the static demo omits.
+ * @param root0.localeSelect - Language control, persisted by the server or locally in the demo.
+ * @param root0.user - User displayed by the application shell.
  * @returns The rendered app shell.
  */
-export function AppShell({ children, user }: AppShellProps): ReactNode {
+export function AppShell({
+  accountAction,
+  assetBasePath = "",
+  children,
+  hasSettings = true,
+  localeSelect,
+  user,
+}: AppShellProps): ReactNode {
   return (
     <div className="bg-background min-h-screen w-full max-w-full overflow-x-clip lg:grid lg:grid-cols-[270px_minmax(0,1fr)]">
       <aside className="bg-card sticky top-0 hidden h-screen flex-col border-r px-5 py-6 lg:flex">
-        <Logo className="px-2" />
-        <AppNavigation isAdmin={user.role === "admin"} />
+        <Logo assetBasePath={assetBasePath} className="px-2" />
+        <AppNavigation
+          hasSettings={hasSettings}
+          isAdmin={user.role === "admin"}
+        />
         <div className="mt-auto space-y-4">
           <div className="flex items-center gap-2">
-            <LocaleSelect />
+            {localeSelect}
             <ThemeToggle />
           </div>
           <div className="flex items-center gap-3 border-t pt-5">
@@ -46,17 +65,27 @@ export function AppShell({ children, user }: AppShellProps): ReactNode {
               </p>
             </div>
           </div>
-          <SignOutButton />
+          {accountAction}
         </div>
       </aside>
       <header className="bg-background/90 sticky top-0 z-20 flex h-18 items-center justify-between border-b px-4 backdrop-blur lg:hidden">
-        <Logo className="min-[360px]:hidden" compact />
-        <Logo className="hidden min-[360px]:inline-flex" />
+        <Logo
+          assetBasePath={assetBasePath}
+          className="min-[360px]:hidden"
+          compact
+        />
+        <Logo
+          assetBasePath={assetBasePath}
+          className="hidden min-[360px]:inline-flex"
+        />
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <AppNavigation
+            accountAction={accountAction}
+            assetBasePath={assetBasePath}
+            hasSettings={hasSettings}
             isAdmin={user.role === "admin"}
-            localeSelect={<LocaleSelect />}
+            localeSelect={localeSelect}
             mobile
             user={user}
           />

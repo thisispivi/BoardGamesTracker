@@ -12,7 +12,12 @@ const config: NextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
   // The workspace root, where the lockfile and pnpm store live.
-  turbopack: { root: path.resolve(import.meta.dirname, "../../..") },
+  turbopack: {
+    root: path.resolve(import.meta.dirname, "../../.."),
+    resolveAlias: {
+      "@/server/actions/collection": "./stubs/collectionActions.ts",
+    },
+  },
   env: { NEXT_PUBLIC_DEMO_BASE_PATH: basePath },
 };
 

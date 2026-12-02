@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Providers } from "@/components/templates/Providers/Providers";
 import { env } from "@/env";
 import { isAppTheme } from "@/utils/theme";
+import { appViewport } from "@/utils/viewport";
 
 /**
  * Global metadata for search engines and browser integrations.
@@ -30,13 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Theme-aware browser viewport configuration. */
-export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ed" },
-    { media: "(prefers-color-scheme: dark)", color: "#111511" },
-  ],
-};
+export const viewport: Viewport = appViewport;
 
 /**
  * Root document shell with locale, theme, and toast providers.

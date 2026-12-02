@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { LocaleSelect } from "@/components/molecules/LocaleSelect/LocaleSelect";
+import { SignOutButton } from "@/components/molecules/SignOutButton/SignOutButton";
 import { AppShell } from "@/components/templates/AppShell/AppShell";
 import { requireUser } from "@/server/session";
 
@@ -20,5 +22,13 @@ export default async function AuthenticatedLayout({
 }: AuthenticatedLayoutProps): Promise<ReactNode> {
   const session = await requireUser();
 
-  return <AppShell user={session.user}>{children}</AppShell>;
+  return (
+    <AppShell
+      accountAction={<SignOutButton />}
+      localeSelect={<LocaleSelect />}
+      user={session.user}
+    >
+      {children}
+    </AppShell>
+  );
 }

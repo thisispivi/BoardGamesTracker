@@ -20,11 +20,13 @@ import { type ReactNode, useState } from "react";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { Logo } from "@/components/atoms/Logo/Logo";
-import { SignOutButton } from "@/components/molecules/SignOutButton/SignOutButton";
 import { cn } from "@/utils/cn";
 
-/** Authenticated user and viewport mode shown by application navigation. */
+/** Account, available sections, and viewport mode shown by application navigation. */
 type AppNavigationProps = {
+  accountAction?: ReactNode;
+  assetBasePath?: string;
+  hasSettings?: boolean;
   isAdmin: boolean;
   localeSelect?: ReactNode;
   mobile?: boolean;
@@ -35,6 +37,9 @@ type AppNavigationProps = {
  * Active navigation, mobile drawer, and session sign-out.
  *
  * @param root0 - Properties that configure app navigation.
+ * @param root0.accountAction - Control shown under the user in the drawer, such as sign-out.
+ * @param root0.assetBasePath - Static deployment prefix for the drawer logo asset.
+ * @param root0.hasSettings - Whether the settings page exists, which the static demo omits.
  * @param root0.isAdmin - Whether the managed user currently has administrator privileges.
  * @param root0.localeSelect - Server-rendered language control shown in the drawer, where the sidebar is unavailable.
  * @param root0.mobile - Whether to render the navigation for a narrow viewport.
@@ -42,6 +47,9 @@ type AppNavigationProps = {
  * @returns The rendered app navigation.
  */
 export function AppNavigation({
+  accountAction,
+  assetBasePath = "",
+  hasSettings = true,
   isAdmin,
   localeSelect,
   mobile = false,
@@ -56,7 +64,9 @@ export function AppNavigation({
     { href: "/wishlist", label: t("navigation.wishlist"), icon: ShoppingBag },
     { href: "/play", label: t("navigation.play"), icon: Dices },
     { href: "/stats", label: t("navigation.stats"), icon: ChartNoAxesCombined },
-    { href: "/settings", label: t("navigation.settings"), icon: Settings },
+    ...(hasSettings
+      ? [{ href: "/settings", label: t("navigation.settings"), icon: Settings }]
+      : []),
     ...(isAdmin
       ? [{ href: "/admin", label: t("navigation.admin"), icon: Shield }]
       : []),
@@ -114,7 +124,7 @@ export function AppNavigation({
         <Dialog.Content className="drawer-content bg-card fixed inset-y-3 right-3 z-101 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-xl border p-5 shadow-2xl focus:outline-none">
           <Dialog.Title className="sr-only">{t("nav.primary")}</Dialog.Title>
           <div className="flex shrink-0 items-center justify-between border-b pb-4">
-            <Logo />
+            <Logo assetBasePath={assetBasePath} />
             <Dialog.Close asChild>
               <button
                 aria-label={t("nav.close")}
@@ -140,7 +150,7 @@ export function AppNavigation({
                   </p>
                 </div>
               </div>
-              <SignOutButton />
+              {accountAction}
             </div>
           ) : null}
         </Dialog.Content>
