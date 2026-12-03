@@ -94,8 +94,8 @@ const eslintConfig = defineConfig([
         {
           checkConstructors: false,
           enableFixer: true,
-          forceRequireReturn: true,
-          forceReturnsWithAsync: true,
+          forceRequireReturn: false,
+          forceReturnsWithAsync: false,
           publicOnly: false,
         },
       ],

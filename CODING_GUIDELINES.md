@@ -161,9 +161,11 @@ the public contract.
    block with `/**` and `*/` on their own lines. Put exactly one blank line
    between its description and its tags.
 4. Every parameter needs `@param name - Description.`. Destructured props use
-   one entry for the object and one per property (`root0.currency`). Every
-   non-constructor function needs `@returns`, including functions returning
-   `void` or `Promise<void>`.
+   one entry for the object and one per property (`root0.currency`). A
+   function that returns a value needs `@returns` saying what the value means.
+   A function returning `void` or `Promise<void>` omits it unless completion
+   itself carries a contract worth stating (for example, "Once the row is
+   committed").
 5. Descriptions MUST add information that is absent from the TypeScript type.
    Banned filler includes "The documented function result", "Component or
    function properties", "The 'value' value", and "The 'x' property".
