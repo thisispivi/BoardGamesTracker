@@ -1,9 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-import { sql } from "drizzle-orm";
-
 import { env } from "@/env";
-import { db } from "@/server/db";
+import { databaseReachable } from "@/server/health";
 
 /**
  * Checks a presented authorization header against the health-check token.
@@ -29,6 +27,9 @@ function hasHealthCheckToken(
 /**
  * Minimal orchestrator health check without sensitive diagnostics.
  *
+ * Probes share one recent database answer (see `databaseReachable`), so an
+ * anonymous flood cannot turn this unthrottled path into database load.
+ *
  * @param request - The incoming request.
  * @returns The HTTP response for the request.
  */
@@ -43,10 +44,7 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json({ status: "unauthorized" }, { status: 401 });
   }
 
-  try {
-    await db.execute(sql`select 1`);
-    return Response.json({ status: "ok" });
-  } catch {
-    return Response.json({ status: "unavailable" }, { status: 503 });
-  }
+  return (await databaseReachable())
+    ? Response.json({ status: "ok" })
+    : Response.json({ status: "unavailable" }, { status: 503 });
 }

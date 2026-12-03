@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { execute } = vi.hoisted(() => ({ execute: vi.fn() }));
-vi.mock("@/server/db", () => ({ db: { execute } }));
+const { databaseReachable } = vi.hoisted(() => ({
+  databaseReachable: vi.fn(),
+}));
+vi.mock("@/server/health", () => ({ databaseReachable }));
 vi.mock("@/env", () => ({
   env: { HEALTH_CHECK_TOKEN: "health-check-token-0000" },
 }));
@@ -22,8 +24,8 @@ function probe(authorization: string | null): Request {
 }
 
 beforeEach(() => {
-  execute.mockReset();
-  execute.mockResolvedValue([]);
+  databaseReachable.mockReset();
+  databaseReachable.mockResolvedValue(true);
 });
 
 describe("GET /api/health", () => {
@@ -43,11 +45,11 @@ describe("GET /api/health", () => {
     ]) {
       expect((await GET(probe(authorization))).status).toBe(401);
     }
-    expect(execute).not.toHaveBeenCalled();
+    expect(databaseReachable).not.toHaveBeenCalled();
   });
 
-  it("reports an unreachable database without exposing the failure", async () => {
-    execute.mockRejectedValue(new Error("connect ECONNREFUSED 10.0.0.5:5432"));
+  it("reports an unreachable database without diagnostics", async () => {
+    databaseReachable.mockResolvedValue(false);
 
     const response = await GET(probe("Bearer health-check-token-0000"));
 
