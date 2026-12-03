@@ -157,16 +157,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "invalid_export" }, { status: 400 });
   }
   try {
-    const imported = await importUserDataDocument(session.user.id, document);
+    const counts = await importUserDataDocument(session.user.id, document);
     await writeAuditEvent({
       actorId: session.user.id,
       action: "user_data.imported",
       targetType: "user",
       targetId: session.user.id,
-      metadata: { format, items: imported },
+      metadata: { format, items: counts.imported, skipped: counts.skipped },
     });
     revalidateAccountRoutes();
-    return NextResponse.json({ success: true, imported });
+    return NextResponse.json({ success: true, ...counts });
   } catch {
     log("error", "user_data_import_failed", { actorId: session.user.id });
     return NextResponse.json({ error: "import_failed" }, { status: 500 });

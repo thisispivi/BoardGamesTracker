@@ -63,7 +63,12 @@ export function UserDataCard({ className }: UserDataCardProps): ReactNode {
         );
         return;
       }
-      toast.success(t("imported", { count: payload.data.imported }));
+      const { imported, skipped, submitted } = payload.data;
+      if (skipped > 0) {
+        toast.warning(t("importedPartially", { imported, skipped, submitted }));
+      } else {
+        toast.success(t("imported", { count: imported }));
+      }
       form.reset();
       router.refresh();
     } catch {

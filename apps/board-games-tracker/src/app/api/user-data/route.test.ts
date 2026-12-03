@@ -36,7 +36,11 @@ beforeEach(() => {
   vi.stubGlobal("File", File);
   getSession.mockResolvedValue({ user: { id: "owner" } });
   parseUserData.mockResolvedValue({ items: [] });
-  importUserDataDocument.mockResolvedValue(0);
+  importUserDataDocument.mockResolvedValue({
+    imported: 0,
+    skipped: 0,
+    submitted: 0,
+  });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -109,6 +113,22 @@ describe("user-data upload boundary", () => {
   it("imports only into the authenticated account", async () => {
     expect((await POST(upload())).status).toBe(200);
     expect(importUserDataDocument).toHaveBeenCalledWith("owner", { items: [] });
+  });
+  it("reports a partial import with its submitted and skipped counts", async () => {
+    importUserDataDocument.mockResolvedValueOnce({
+      imported: 1,
+      skipped: 1,
+      submitted: 2,
+    });
+
+    const response = await POST(upload());
+
+    expect(await response.json()).toEqual({
+      imported: 1,
+      skipped: 1,
+      submitted: 2,
+      success: true,
+    });
   });
   it("distinguishes an unreadable export from a persistence failure", async () => {
     parseUserData.mockRejectedValueOnce(new Error("bad data"));

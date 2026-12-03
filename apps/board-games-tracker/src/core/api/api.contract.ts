@@ -41,5 +41,13 @@ export const libraryPageResponseSchema = z.object({
 export const userDataImportResponseSchema = z.object({
   error: routeErrorSchema,
   imported: z.number().int().min(0).max(100_000).default(0),
+  skipped: z.number().int().min(0).max(100_000).default(0),
+  submitted: z.number().int().min(0).max(100_000).default(0),
   success: z.boolean().default(false),
 });
+
+/** Counts reported after a data import, so a partial import is never shown as complete. */
+export type UserDataImportCounts = Pick<
+  z.infer<typeof userDataImportResponseSchema>,
+  "imported" | "skipped" | "submitted"
+>;

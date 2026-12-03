@@ -2,7 +2,11 @@ import "server-only";
 
 import { eq, inArray, sql } from "drizzle-orm";
 
-import type { BggMetadata, UserDataDocument } from "@/core";
+import type {
+  BggMetadata,
+  UserDataDocument,
+  UserDataImportCounts,
+} from "@/core";
 import { importScrapeBudgetMs, scrapeBggMetadata } from "@/server/bgg/scrape";
 import { db } from "@/server/db";
 import { collectionItems, games, user } from "@/server/db/schema";
@@ -74,12 +78,13 @@ export async function getUserDataDocument(
  *
  * @param userId - The authenticated user identifier.
  * @param document - The portable user-data document.
- * @returns How many library items were imported.
+ * @returns How many items the file held, how many were imported, and how many
+ * were skipped because BoardGameGeek could not supply their game.
  */
 export async function importUserDataDocument(
   userId: string,
   document: UserDataDocument,
-): Promise<number> {
+): Promise<UserDataImportCounts> {
   const now = new Date();
   const bggIds = document.items.map((item) => item.bggId);
   const known = new Set(
@@ -100,6 +105,7 @@ export async function importUserDataDocument(
           () => new Map<number, BggMetadata>(),
         );
   let imported = 0;
+  const submitted = document.items.length;
   await db.transaction(async (transaction) => {
     await transaction
       .update(user)
@@ -181,5 +187,5 @@ export async function importUserDataDocument(
         },
       });
   });
-  return imported;
+  return { imported, skipped: submitted - imported, submitted };
 }
