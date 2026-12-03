@@ -22,4 +22,12 @@ describe("getInitials", () => {
   it("keeps a surrogate pair intact", () => {
     expect(getInitials("𝒜lice Wong")).toBe("𝒜W");
   });
+
+  it("keeps two characters when uppercasing expands a letter", () => {
+    expect(getInitials("ß Müller")).toBe("SM");
+  });
+
+  it("keeps a combining accent on its letter", () => {
+    expect(getInitials("émile Zola")).toBe("ÉZ");
+  });
 });
