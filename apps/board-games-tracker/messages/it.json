@@ -475,6 +475,7 @@
     "import": "Importa dati",
     "importing": "Importazione…",
     "imported": "Importati {count} elementi della libreria.",
+    "importedPartially": "Importati {imported} di {submitted} elementi della libreria. {skipped} non sono stati trovati su BoardGameGeek e sono stati saltati.",
     "invalid": "Il file non è un’esportazione Board Games Tracker valida.",
     "serverError": "Impossibile completare l’importazione. Riprova.",
     "tooLarge": "Il file non può superare 10 MB.",

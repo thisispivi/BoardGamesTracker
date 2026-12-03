@@ -475,6 +475,7 @@
     "import": "Import data",
     "importing": "Importing…",
     "imported": "Imported {count} library items.",
+    "importedPartially": "Imported {imported} of {submitted} library items. {skipped} could not be found on BoardGameGeek and were skipped.",
     "invalid": "This is not a valid Board Games Tracker data export.",
     "serverError": "The import could not be completed. Please try again.",
     "tooLarge": "The import must be no larger than 10 MB.",

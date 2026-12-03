@@ -98,7 +98,12 @@ describe("user data import response", () => {
   it("defaults a truncated body to an unsuccessful import", () => {
     const parsed = userDataImportResponseSchema.parse({});
 
-    expect(parsed).toEqual({ imported: 0, success: false });
+    expect(parsed).toEqual({
+      imported: 0,
+      skipped: 0,
+      submitted: 0,
+      success: false,
+    });
   });
 
   it("keeps the reported count for a successful import", () => {

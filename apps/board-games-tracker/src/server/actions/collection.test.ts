@@ -526,7 +526,11 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
       })),
     });
 
-    expect(await importUserDataDocument("owner", document)).toBe(2);
+    expect(await importUserDataDocument("owner", document)).toEqual({
+      imported: 2,
+      skipped: 1,
+      submitted: 3,
+    });
     expect(scrapeBggMetadata).toHaveBeenLastCalledWith([822, 999_999], 60_000);
     expect(
       await testDb
