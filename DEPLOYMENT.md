@@ -112,6 +112,19 @@ path, query, or credentials.
 | `LOG_LEVEL`          | `info`  | `debug`, `info`, `warn`, or `error`, in any case                                                                 |
 | `TRUSTED_PROXIES`    | unset   | Comma-separated proxy addresses or CIDR ranges to trust                                                          |
 
+`/api/health` sits outside the app's rate limit so Docker's probe always
+reaches it. Probes share one database answer for five seconds, so a flood of
+anonymous requests costs at most one `select 1` per interval. If the reverse
+proxy publishes the app on the internet, either set `HEALTH_CHECK_TOKEN` (the
+Docker probe already sends it) or have the proxy refuse `/api/health` from
+outside.
+
+Run one `app` container. Rate limits and the shared health answer live in the
+app's memory, so a second copy would give every visitor a second budget.
+Compose publishes a fixed host port, so `docker compose up --scale app=2`
+refuses to start a second copy. Running several copies needs a shared
+rate-limit store first.
+
 The app reads the client address from `X-Forwarded-For`, walking it from the
 right and skipping every hop listed in `TRUSTED_PROXIES`. Behind a single
 reverse proxy that replaces the header, leave it empty. When a CDN such as
