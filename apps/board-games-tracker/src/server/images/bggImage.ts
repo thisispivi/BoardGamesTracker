@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { bggImageUrlSchema, type StoredGameImage } from "@/core";
-import { readBoundedBody } from "@/utils/readBoundedBody";
+import { readBoundedBody } from "@/server/security/readBoundedBody";
 
 const maxImageBytes = 5 * 1024 * 1024;
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);

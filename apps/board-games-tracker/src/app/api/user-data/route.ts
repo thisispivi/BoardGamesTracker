@@ -11,6 +11,10 @@ import { log } from "@/server/logger";
 import { revalidateAccountRoutes } from "@/server/revalidate";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import {
+  BodyTooLargeError,
+  readBoundedBody,
+} from "@/server/security/readBoundedBody";
 import { getSession } from "@/server/session";
 import {
   getUserDataDocument,
@@ -21,7 +25,6 @@ import {
   parseUserData,
   serializeUserData,
 } from "@/server/userData/formats";
-import { BodyTooLargeError, readBoundedBody } from "@/utils/readBoundedBody";
 
 /** Largest import file accepted, before multipart overhead. */
 const maxImportBytes = 10 * 1024 * 1024;

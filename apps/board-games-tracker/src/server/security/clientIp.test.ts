@@ -5,7 +5,11 @@ vi.mock("@/env", () => ({
   env: { TRUSTED_PROXIES: "10.0.0.0/8, 192.168.1.1, fd00::/8" },
 }));
 
-import { resolveClientIp, trustedProxies } from "@/server/security/clientIp";
+import {
+  rateLimitNetwork,
+  resolveClientIp,
+  trustedProxies,
+} from "@/server/security/clientIp";
 
 describe("resolveClientIp", () => {
   it("exposes the configured proxies to Better Auth", () => {
@@ -40,5 +44,20 @@ describe("resolveClientIp", () => {
       "TRUSTED_PROXIES contains an invalid entry: 10.0.0.0/33",
     );
     vi.doUnmock("@/env");
+  });
+});
+
+describe("rateLimitNetwork", () => {
+  it("gives every address in one IPv6 /64 the same key", () => {
+    expect(rateLimitNetwork("2001:db8:0:1::1")).toBe("2001:db8:0:1::/64");
+    expect(rateLimitNetwork("2001:DB8:0:1:ffff:1:2:3")).toBe(
+      "2001:db8:0:1::/64",
+    );
+    expect(rateLimitNetwork("2001:db8::1")).toBe("2001:db8:0:0::/64");
+  });
+
+  it("keeps IPv4 and IPv4-mapped addresses whole", () => {
+    expect(rateLimitNetwork("203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitNetwork("::ffff:203.0.113.7")).toBe("::ffff:203.0.113.7");
   });
 });

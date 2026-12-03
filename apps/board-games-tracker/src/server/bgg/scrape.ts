@@ -2,8 +2,8 @@ import "server-only";
 
 import type { BggMetadata } from "@/core";
 import { parseBggHtmlPage, parseBggJsonResponses } from "@/server/bgg/parser";
+import { readBoundedBody } from "@/server/security/readBoundedBody";
 import { getBggGameUrl } from "@/utils/bggGameUrl";
-import { readBoundedBody } from "@/utils/readBoundedBody";
 import { TtlCache } from "@/utils/ttlCache";
 
 /** Maximum public BGG page size accepted by the scraper. */

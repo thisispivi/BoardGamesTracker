@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { BodyTooLargeError, readBoundedBody } from "@/utils/readBoundedBody";
+import {
+  BodyTooLargeError,
+  readBoundedBody,
+} from "@/server/security/readBoundedBody";
 
 describe("readBoundedBody", () => {
   it("joins chunks at the exact limit and releases the reader", async () => {

@@ -64,6 +64,40 @@ const trusted = parseTrustedProxies(env.TRUSTED_PROXIES);
 export const trustedProxies = trusted.entries;
 
 /**
+ * Reduces an address to the network one host controls, for rate limiting.
+ *
+ * A single IPv6 host is routinely given a whole `/64`, so keying by the full
+ * address would hand it 2^64 separate budgets and let it evict other callers'
+ * counters. IPv4 addresses, including IPv4-mapped IPv6, are kept whole.
+ *
+ * @param address - A client address as returned by `resolveClientIp`.
+ * @returns The IPv4 address, or the IPv6 `/64` prefix in expanded lowercase form.
+ */
+export function rateLimitNetwork(address: string): string {
+  if (isIP(address) !== 6 || address.includes(".")) {
+    return address;
+  }
+  const [head = "", tail] =
+    address.toLowerCase().split("%")[0]?.split("::") ?? [];
+  const leading = head ? head.split(":") : [];
+  const trailing = tail ? tail.split(":") : [];
+  const groups =
+    tail === undefined
+      ? leading
+      : [
+          ...leading,
+          ...Array.from<string>({
+            length: 8 - leading.length - trailing.length,
+          }).fill("0"),
+          ...trailing,
+        ];
+  return `${groups
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group, 16).toString(16))
+    .join(":")}::/64`;
+}
+
+/**
  * Resolves the client address from an `X-Forwarded-For` chain.
  *
  * Each proxy appends the address it received the request from, so the chain is

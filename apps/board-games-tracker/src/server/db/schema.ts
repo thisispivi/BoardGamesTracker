@@ -255,7 +255,6 @@ export const collectionItems = pgTable(
   },
   (table) => [
     uniqueIndex("collection_user_game_unique").on(table.userId, table.gameId),
-    index("collection_user_idx").on(table.userId),
     index("collection_user_wishlist_idx").on(table.userId, table.wishlist),
     check(
       "collection_location_check",

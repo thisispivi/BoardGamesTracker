@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import type { CollectionGame } from "@/core";
-import { redactSharedGames } from "@/utils/shareRedaction";
+import { redactSharedGames } from "@/server/security/shareRedaction";
 
 const ownedGame: CollectionGame = {
   id: "6f1d0b6e-7c1f-4c2b-9a2e-2f4c8b1d0a11",

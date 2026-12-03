@@ -10,7 +10,7 @@ import { getCollection, getWishlist } from "@/server/collection";
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
 import { isCurrentlyBanned } from "@/server/security/ban";
-import { redactSharedGames } from "@/utils/shareRedaction";
+import { redactSharedGames } from "@/server/security/shareRedaction";
 
 /** A shared library with prices already removed when the owner opted out. */
 export type SharedLibrary = {

@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Escapes LIKE wildcards so user text only ever matches literally.
  *
