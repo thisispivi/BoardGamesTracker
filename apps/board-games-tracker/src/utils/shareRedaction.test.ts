@@ -80,4 +80,26 @@ describe("shared library redaction", () => {
     expect(ownedGame.notes).toBe("Sleeved, box is dented");
     expect(ownedGame.moneySpent).toBe(42.5);
   });
+
+  it("publishes exactly the public card fields, with prices on and off", () => {
+    const publicKeys = Object.keys(ownedGame).sort();
+    for (const includePrices of [true, false]) {
+      const [shared] = redactSharedGames([ownedGame], includePrices);
+      expect(Object.keys(shared ?? {}).sort()).toEqual(publicKeys);
+    }
+  });
+
+  it("drops a field it does not list, as a private field added later would be", () => {
+    const withFutureField = {
+      ...ownedGame,
+      purchaseReceipt: "Store #12, card ending 4242",
+    } as CollectionGame;
+
+    const serialized = JSON.stringify(
+      redactSharedGames([withFutureField], true),
+    );
+
+    expect(serialized).not.toContain("purchaseReceipt");
+    expect(serialized).not.toContain("4242");
+  });
 });
