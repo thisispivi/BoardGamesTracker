@@ -6,8 +6,8 @@ import { getLibraryPage } from "@/server/collection";
 import { log } from "@/server/logger";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { readBoundedBody } from "@/server/security/readBoundedBody";
 import { getSession } from "@/server/session";
-import { readBoundedBody } from "@/utils/readBoundedBody";
 
 /** Largest JSON body accepted for one request, far above any valid filter state. */
 const maxRequestBytes = 32 * 1024;

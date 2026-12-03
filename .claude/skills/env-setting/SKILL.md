@@ -37,7 +37,7 @@ Then read it through `env.KEY` and run the `check` skill.
 ## Hard rules
 
 - Never read `process.env` in application code; `src/env.ts` is the reader.
-  The exceptions are listed in `CODING_GUIDELINES.md` rule 9.9.
+  The exceptions are listed in `CODING_GUIDELINES.md` under "Server and security".
 - Server secrets never get a `NEXT_PUBLIC_` prefix.
 - Never log or return a secret.
 - Never open, print or commit `.env` or `.env.local`.

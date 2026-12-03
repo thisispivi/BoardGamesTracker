@@ -5,7 +5,7 @@ import { asc, count, eq, gt, ilike, or } from "drizzle-orm";
 import { type AdminGamesPage, type BggMetadata, maxBggId } from "@/core";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
-import { escapeLikePattern } from "@/utils/likePattern";
+import { escapeLikePattern } from "@/server/security/likePattern";
 
 const adminGamesPageSize = 20;
 

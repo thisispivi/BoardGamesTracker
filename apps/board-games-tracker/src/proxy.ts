@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { env } from "@/env";
-import { resolveClientIp } from "@/server/security/clientIp";
+import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { readSignedSessionToken } from "@/server/security/sessionCookie";
@@ -19,7 +19,6 @@ const protectedPrefixes = [
 ];
 
 const rateLimitWindowMs = 60_000;
-const globalRequestLimit = 3_000;
 const identityRequestLimit = 300;
 const errorReportingOrigin = env.NEXT_PUBLIC_SENTRY_DSN
   ? new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin
@@ -68,7 +67,8 @@ async function getCallerKey(
     return `session:${await fingerprint(sessionToken)}`;
   }
 
-  return `ip:${resolveClientIp(request.headers.get("x-forwarded-for")) ?? "unknown"}`;
+  const address = resolveClientIp(request.headers.get("x-forwarded-for"));
+  return `ip:${address ? rateLimitNetwork(address) : "unknown"}`;
 }
 
 /**
@@ -155,7 +155,7 @@ function forbidden(): NextResponse {
 }
 
 /**
- * Applies rate limits, optimistic auth redirects, and a nonce-based security policy.
+ * Applies per-caller rate limits, optimistic auth redirects, and a nonce-based security policy.
  *
  * Server Action posts must come from the application's own origin. Browsers
  * always send `Origin` on these requests, while Next.js lets an origin-less
@@ -166,10 +166,6 @@ function forbidden(): NextResponse {
  * @returns The HTTP response produced for the request.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  if (!consumeRateLimit("global", globalRequestLimit, rateLimitWindowMs)) {
-    return tooManyRequests();
-  }
-
   const sessionCookie = getSessionCookie(request, {
     cookiePrefix: "board_games_tracker",
   });

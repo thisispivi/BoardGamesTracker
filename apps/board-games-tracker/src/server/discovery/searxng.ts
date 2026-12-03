@@ -13,7 +13,7 @@ import {
   parseBoardGameImage,
   parseBoardGameResult,
 } from "@/server/discovery/resultParser";
-import { readBoundedBody } from "@/utils/readBoundedBody";
+import { readBoundedBody } from "@/server/security/readBoundedBody";
 import { normalizeSearchText } from "@/utils/search";
 
 /** Minimal result shape returned by the configured SearXNG instance. */

@@ -1,0 +1,1 @@
+DROP INDEX "collection_user_idx";

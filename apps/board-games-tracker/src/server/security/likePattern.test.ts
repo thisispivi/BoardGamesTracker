@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { escapeLikePattern } from "@/utils/likePattern";
+vi.mock("server-only", () => ({}));
+
+import { escapeLikePattern } from "@/server/security/likePattern";
 
 describe("escapeLikePattern", () => {
   it("escapes percent and underscore so they match literally", () => {

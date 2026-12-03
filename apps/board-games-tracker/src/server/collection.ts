@@ -28,12 +28,12 @@ import type {
 } from "@/core";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
+import { escapeLikePattern } from "@/server/security/likePattern";
 import {
   isFullRange,
   playerRangeBounds,
   playtimeRangeBounds,
 } from "@/utils/libraryFilters";
-import { escapeLikePattern } from "@/utils/likePattern";
 
 /** Private library section a query is scoped to. */
 type LibraryLocation = LibraryPageRequest["location"];
