@@ -1,5 +1,5 @@
 # Build from the repository root: the lockfile and pnpm-workspace.yaml live there.
-FROM node:24.22.3-slim AS workspace
+FROM node:24.23.0-slim AS workspace
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -41,7 +41,7 @@ RUN --mount=type=secret,id=sentry_auth_token,required=false \
     fi && \
     pnpm build
 
-FROM node:24.22.3-slim AS runner
+FROM node:24.23.0-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
