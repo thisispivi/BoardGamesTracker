@@ -75,7 +75,7 @@ export const libraryPageRequestSchema = z.strictObject({
 });
 
 /** Validates one serialized collection or wishlist card. */
-export const collectionGameSchema = z.object({
+export const libraryGameSchema = z.object({
   id: z.string().max(64),
   favorite: z.boolean(),
   hasPlayed: z.boolean(),
@@ -112,7 +112,7 @@ export const collectionGameSchema = z.object({
 export const libraryPageSchema = z.object({
   baseGameCount: z.number().int().min(0),
   expansionCount: z.number().int().min(0),
-  games: z.array(collectionGameSchema).max(10_000),
+  games: z.array(libraryGameSchema).max(10_000),
   nextOffset: z.number().int().min(0),
   total: z.number().int().min(0),
 });
@@ -142,7 +142,7 @@ export type LibraryPageRequest = z.infer<typeof libraryPageRequestSchema>;
 export type LibraryPageQuery = Omit<LibraryPageRequest, "location">;
 
 /** Serialized collection game rendered by the browser. */
-export type CollectionGame = z.infer<typeof collectionGameSchema>;
+export type LibraryGame = z.infer<typeof libraryGameSchema>;
 
 /** One window of library cards and the counts describing the whole view. */
 export type LibraryPage = z.infer<typeof libraryPageSchema>;

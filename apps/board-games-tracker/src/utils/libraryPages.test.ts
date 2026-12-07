@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import type { LibraryFilters, LibraryPage } from "@/core";
-import { createCollectionGame } from "@/test/collectionGame";
+import { createLibraryGame } from "@/test/collectionGame";
 import { createLibraryFilters } from "@/utils/libraryFilters";
 import { paginateLibraryGames } from "@/utils/libraryPages";
 
 const library = [
-  createCollectionGame({ bggId: 3, name: "Catan" }),
-  createCollectionGame({ bggId: 1, name: "Azul" }),
-  createCollectionGame({
+  createLibraryGame({ bggId: 3, name: "Catan" }),
+  createLibraryGame({ bggId: 1, name: "Azul" }),
+  createLibraryGame({
     bggId: 4,
     expandsBggIds: [3],
     isExpansion: true,
     name: "Catan: Seafarers",
   }),
-  createCollectionGame({ bggId: 2, name: "Brass" }),
-  createCollectionGame({
+  createLibraryGame({ bggId: 2, name: "Brass" }),
+  createLibraryGame({
     bggId: 9,
     expandsBggIds: [99],
     isExpansion: true,

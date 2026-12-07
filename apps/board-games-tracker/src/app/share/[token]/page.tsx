@@ -8,7 +8,7 @@ import { Logo } from "@/components/atoms/Logo/Logo";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { StatGrid } from "@/components/molecules/StatGrid/StatGrid";
 import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/CollectionBrowser";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { getSharedLibrary } from "@/server/sharing/sharing";
 import { cn } from "@/utils/cn";
 import { moneyNumberFormat } from "@/utils/currency";
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Properties used to render one section of a shared library. */
 type SharedSectionProps = {
   currency: string;
-  games: CollectionGame[];
+  games: LibraryGame[];
   icon: typeof BookOpen;
   sharePrices: boolean;
   title: string;
@@ -43,7 +43,7 @@ type SharedSectionProps = {
 /** Collection totals displayed on a public sharing page. */
 type SharedStatsProps = {
   currency: string;
-  games: CollectionGame[];
+  games: LibraryGame[];
   sharePrices: boolean;
 };
 

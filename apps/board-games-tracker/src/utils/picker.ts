@@ -1,4 +1,4 @@
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /**
  * Chooses an unbiased random game from an already filtered candidate set.
@@ -8,9 +8,9 @@ import type { CollectionGame } from "@/core";
  * @returns A randomly selected candidate, or null when the set is empty.
  */
 export function pickRandomGame(
-  candidates: CollectionGame[],
+  candidates: LibraryGame[],
   random: () => number = Math.random,
-): CollectionGame | null {
+): LibraryGame | null {
   if (candidates.length === 0) {
     return null;
   }

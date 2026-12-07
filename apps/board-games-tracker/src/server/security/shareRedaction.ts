@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /**
  * Strips the personal fields that are never part of a shared library.
@@ -15,9 +15,9 @@ import type { CollectionGame } from "@/core";
  * @returns Entries safe to serialize to an anonymous visitor.
  */
 export function redactSharedGames(
-  games: readonly CollectionGame[],
+  games: readonly LibraryGame[],
   includePrices: boolean,
-): CollectionGame[] {
+): LibraryGame[] {
   return games.map((game) => publicCard(game, includePrices));
 }
 
@@ -32,10 +32,7 @@ export function redactSharedGames(
  * @param includePrices - Whether the owner shares what they paid.
  * @returns The entry with play history, notes and, unless shared, prices cleared.
  */
-function publicCard(
-  game: CollectionGame,
-  includePrices: boolean,
-): CollectionGame {
+function publicCard(game: LibraryGame, includePrices: boolean): LibraryGame {
   return {
     id: game.id,
     favorite: game.favorite,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { pickRandomGame } from "@/utils/picker";
 
 /**
@@ -9,7 +9,7 @@ import { pickRandomGame } from "@/utils/picker";
  * @param overrides - Fields that distinguish the candidate under test.
  * @returns A collection game usable as a picker candidate.
  */
-function candidate(overrides: Partial<CollectionGame>): CollectionGame {
+function candidate(overrides: Partial<LibraryGame>): LibraryGame {
   return {
     bggId: 1,
     bggRating: null,

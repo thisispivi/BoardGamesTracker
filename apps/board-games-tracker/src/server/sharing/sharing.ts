@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 
-import { type CollectionGame, shareTokenSchema } from "@/core";
+import { type LibraryGame, shareTokenSchema } from "@/core";
 import { getCollection, getWishlist } from "@/server/collection/library";
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
@@ -14,11 +14,11 @@ import { redactSharedGames } from "@/server/security/shareRedaction";
 
 /** A shared library with prices already removed when the owner opted out. */
 export type SharedLibrary = {
-  collection: CollectionGame[] | null;
+  collection: LibraryGame[] | null;
   currency: string;
   name: string;
   sharePrices: boolean;
-  wishlist: CollectionGame[] | null;
+  wishlist: LibraryGame[] | null;
 };
 
 /**

@@ -7,7 +7,7 @@ import { type ReactNode, useActionState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
-import type { CollectionActionState, CollectionGame } from "@/core";
+import type { CollectionActionState, LibraryGame } from "@/core";
 import { maxNotesLength, maxRating } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { updateCollectionItemAction } from "@/server/actions/collection";
@@ -17,7 +17,7 @@ const initialState: CollectionActionState = { success: false, message: "" };
 /** Owned game, currency, and externally owned visibility of the editor. */
 type EditGameDialogProps = {
   currency: string;
-  game: CollectionGame;
+  game: LibraryGame;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 };

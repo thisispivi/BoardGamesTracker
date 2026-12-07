@@ -1,4 +1,4 @@
-import type { CollectionGame, LibraryPage, LibraryPageQuery } from "@/core";
+import type { LibraryGame, LibraryPage, LibraryPageQuery } from "@/core";
 import { libraryPageSize } from "@/core";
 import { groupCollection } from "@/utils/collectionGrouping";
 import {
@@ -21,7 +21,7 @@ export function createFirstPageQuery(): LibraryPageQuery {
  * @param games - Filtered and sorted games.
  * @returns One entry per base game with its expansions, then one per unmatched expansion.
  */
-function groupedEntries(games: CollectionGame[]): CollectionGame[][] {
+function groupedEntries(games: LibraryGame[]): LibraryGame[][] {
   const { groups, ungrouped } = groupCollection(games);
   return [
     ...groups.map((group) => [group.base, ...group.expansions]),
@@ -42,7 +42,7 @@ function groupedEntries(games: CollectionGame[]): CollectionGame[][] {
  * @returns The window's cards with the counts the endpoint would report.
  */
 export function paginateLibraryGames(
-  games: CollectionGame[],
+  games: LibraryGame[],
   query: LibraryPageQuery,
   locale: string,
 ): LibraryPage {

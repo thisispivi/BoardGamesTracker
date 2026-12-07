@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { groupCollection } from "@/utils/collectionGrouping";
 
 /**
@@ -11,7 +11,7 @@ import { groupCollection } from "@/utils/collectionGrouping";
  */
 function collectionGame(
   values: Pick<
-    CollectionGame,
+    LibraryGame,
     | "bggId"
     | "expandsBggIds"
     | "expansionBggIds"
@@ -19,7 +19,7 @@ function collectionGame(
     | "isExpansion"
     | "name"
   >,
-): CollectionGame {
+): LibraryGame {
   return {
     ...values,
     bggRating: null,

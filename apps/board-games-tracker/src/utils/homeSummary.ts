@@ -1,4 +1,4 @@
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /** Covers fanned out in the home hero. */
 export const homeShowcaseSize = 5;
@@ -19,7 +19,7 @@ export const homeWishlistPreviewSize = 4;
  * @param games - Owned base games, newest first.
  * @returns The covers to show in the home hero.
  */
-export function pickShowcase(games: CollectionGame[]): CollectionGame[] {
+export function pickShowcase(games: LibraryGame[]): LibraryGame[] {
   return games
     .toSorted(
       (left, right) =>
@@ -36,9 +36,7 @@ export function pickShowcase(games: CollectionGame[]): CollectionGame[] {
  * @param games - Owned base games.
  * @returns The heaviest rated game, or null when none is rated.
  */
-export function pickHeaviestGame(
-  games: CollectionGame[],
-): CollectionGame | null {
+export function pickHeaviestGame(games: LibraryGame[]): LibraryGame | null {
   return (
     games
       .filter((game) => (game.weight ?? 0) > 0)

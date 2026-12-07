@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CollectionGame, LibraryFilters } from "@/core";
+import type { LibraryFilters, LibraryGame } from "@/core";
 import {
   clampRange,
   countActiveFilters,
@@ -17,7 +17,7 @@ import {
  * @param overrides - Fields that distinguish the game under test.
  * @returns A collection game suitable for browser filtering tests.
  */
-function game(overrides: Partial<CollectionGame>): CollectionGame {
+function game(overrides: Partial<LibraryGame>): LibraryGame {
   return {
     bggId: 1,
     bggRating: 7.5,

@@ -1,4 +1,4 @@
-import type { CollectionGame, GameTag } from "@/core";
+import type { GameTag, LibraryGame } from "@/core";
 import { getTaxonomyLabel, isExpansionCategory } from "@/utils/gameTaxonomy";
 
 /**
@@ -13,7 +13,7 @@ import { getTaxonomyLabel, isExpansionCategory } from "@/utils/gameTaxonomy";
  * @param locale - Active application locale used for translated labels.
  * @returns Unique pills in display order, categories before mechanics.
  */
-export function buildGameTags(game: CollectionGame, locale: string): GameTag[] {
+export function buildGameTags(game: LibraryGame, locale: string): GameTag[] {
   const categories: GameTag[] = game.categories
     .filter((value) => !isExpansionCategory(value))
     .map((value) => ({

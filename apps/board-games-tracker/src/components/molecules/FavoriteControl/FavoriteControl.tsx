@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { toggleFavoriteAction } from "@/server/actions/collection";
 import { cn } from "@/utils/cn";
 
 /** Game record used by the optimistic favorite control. */
-type FavoriteControlProps = { game: CollectionGame };
+type FavoriteControlProps = { game: LibraryGame };
 
 /**
  * Favorite toggle placed beside the card actions rather than over the artwork.

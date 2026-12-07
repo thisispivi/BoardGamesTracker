@@ -3,13 +3,13 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { moneyNumberFormat } from "@/utils/currency";
 
 /** Game and currency used to display the recorded purchase cost. */
 type CollectionCostProps = {
   currency: string;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**

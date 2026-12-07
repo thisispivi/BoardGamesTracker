@@ -7,7 +7,7 @@ import { GameArtworkLink } from "@/components/molecules/GameArtworkLink/GameArtw
 import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
 import { GameTitle } from "@/components/molecules/GameTitle/GameTitle";
 import { TagRow } from "@/components/molecules/TagRow/TagRow";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { buildGameTags } from "@/utils/gameTags";
 
 /** Game, its library-specific controls, and an optional footer section. */
@@ -15,7 +15,7 @@ type GameCardShellProps = {
   actions?: ReactNode;
   children?: ReactNode;
   eager: boolean;
-  game: CollectionGame;
+  game: LibraryGame;
   meta?: ReactNode;
 };
 

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { getBggGameUrl } from "@/utils/bggGameUrl";
 import { cn } from "@/utils/cn";
 
@@ -14,7 +14,7 @@ type GameArtworkLinkProps = {
   artworkClassName?: string;
   className?: string;
   eager?: boolean;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**

@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import { WishlistCard } from "@/components/organisms/WishlistCard/WishlistCard";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -15,7 +15,7 @@ vi.mock("@/server/actions/collection", () => ({
   removeGameAction: vi.fn(),
 }));
 
-const game: CollectionGame = {
+const game: LibraryGame = {
   bggId: 224_517,
   bggRating: 8.6,
   categories: ["Economic", "Expansion for Base-game"],
