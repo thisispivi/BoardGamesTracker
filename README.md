@@ -132,7 +132,7 @@ Registration closes after that first account. Set `ALLOW_SIGN_UP=true` in
 
 ### Development
 
-You need Node.js 24.18 or newer, pnpm 12.21 or newer, a PostgreSQL database,
+You need Node.js 26.14 or newer, pnpm 12.26 or newer, a PostgreSQL database,
 and a SearXNG instance you can reach.
 
 1. Install and copy the settings template:

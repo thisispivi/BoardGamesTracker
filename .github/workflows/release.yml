@@ -113,7 +113,7 @@ jobs:
           persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          runtime: node@24.22.0
+          runtime: node@26.14.0
           cache: true
           cache-dependency-path: pnpm-lock.yaml
           package-json-file: package.json

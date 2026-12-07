@@ -1,10 +1,10 @@
 {
   "name": "board-games-tracker-workspace",
   "private": true,
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
-    "node": ">=24.18.0",
-    "pnpm": ">=12.21.0"
+    "node": ">=26.14.0",
+    "pnpm": ">=12.26.0"
   },
   "scripts": {
     "demo:build": "pnpm --filter board-games-tracker demo:build",
