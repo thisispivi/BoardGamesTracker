@@ -7,6 +7,11 @@ import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
 import { Button } from "@/components/atoms/Button/Button";
+import {
+  accountNameLengthRange,
+  maxEmailLength,
+  passwordLengthRange,
+} from "@/core";
 
 /** Authentication modes available from the public account form. */
 type AuthMode = "forgot" | "login" | "signup";
@@ -231,8 +236,8 @@ export function AuthForm({
             <input
               autoComplete="name"
               className="bg-card mt-2 h-12 w-full rounded-lg border px-4 font-normal"
-              maxLength={80}
-              minLength={2}
+              maxLength={accountNameLengthRange.max}
+              minLength={accountNameLengthRange.min}
               name="name"
               placeholder={t("namePlaceholder")}
               required
@@ -244,7 +249,7 @@ export function AuthForm({
           <input
             autoComplete="email"
             className="bg-card mt-2 h-12 w-full rounded-lg border px-4 font-normal"
-            maxLength={254}
+            maxLength={maxEmailLength}
             name="email"
             placeholder={t("emailPlaceholder")}
             required
@@ -260,8 +265,8 @@ export function AuthForm({
                   mode === "signup" ? "new-password" : "current-password"
                 }
                 className="bg-card h-12 w-full rounded-lg border px-4 pr-12 font-normal"
-                maxLength={128}
-                minLength={12}
+                maxLength={passwordLengthRange.max}
+                minLength={passwordLengthRange.min}
                 name="password"
                 placeholder={t("passwordPlaceholder")}
                 required

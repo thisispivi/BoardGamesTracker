@@ -8,6 +8,7 @@ import { type ReactNode, useActionState } from "react";
 import { Button } from "@/components/atoms/Button/Button";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
 import type { CollectionActionState, CollectionGame } from "@/core";
+import { maxNotesLength, maxRating } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { updateCollectionItemAction } from "@/server/actions/collection";
 
@@ -87,7 +88,7 @@ export function EditGameDialog({
                       <input
                         className="field-input"
                         defaultValue={game.personalRating ?? ""}
-                        max={10}
+                        max={maxRating}
                         min={0}
                         name="personalRating"
                         step="0.1"
@@ -105,7 +106,7 @@ export function EditGameDialog({
                 <textarea
                   className="field-input min-h-28 py-3"
                   defaultValue={game.notes}
-                  maxLength={4_000}
+                  maxLength={maxNotesLength}
                   name="notes"
                   rows={4}
                 />

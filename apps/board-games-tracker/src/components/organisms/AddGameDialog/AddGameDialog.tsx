@@ -18,9 +18,14 @@ import {
   type GameDiscoveryResult,
   gameMetadataResponseSchema,
   gameSearchResponseSchema,
+  gameWeightRange,
   latestPublicationYear,
   maxGameDescriptionLength,
+  maxImageUrlLength,
+  maxPlayerCount,
+  maxPlaytimeMinutes,
   maxTaxonomyListLength,
+  searchQueryLengthRange,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { addGameAction } from "@/server/actions/collection";
@@ -265,8 +270,8 @@ export function AddGameDialog({
                   <input
                     autoFocus
                     className="bg-background h-12 w-full rounded-lg border pr-12 pl-11 transition"
-                    maxLength={500}
-                    minLength={3}
+                    maxLength={searchQueryLengthRange.max}
+                    minLength={searchQueryLengthRange.min}
                     onChange={(event) => changeQuery(event.target.value)}
                     placeholder={t("add.searchPlaceholder")}
                     value={query}
@@ -430,7 +435,7 @@ function SelectedGameForm({
           <input
             className="field-input"
             defaultValue={details?.minPlayers ?? 1}
-            max={99}
+            max={maxPlayerCount}
             min={1}
             name="minPlayers"
             required
@@ -441,7 +446,7 @@ function SelectedGameForm({
           <input
             className="field-input"
             defaultValue={details?.maxPlayers ?? 4}
-            max={99}
+            max={maxPlayerCount}
             min={1}
             name="maxPlayers"
             required
@@ -452,7 +457,7 @@ function SelectedGameForm({
           <input
             className="field-input"
             defaultValue={details?.minPlaytime ?? 30}
-            max={10_000}
+            max={maxPlaytimeMinutes}
             min={0}
             name="minPlaytime"
             required
@@ -463,7 +468,7 @@ function SelectedGameForm({
           <input
             className="field-input"
             defaultValue={details?.maxPlaytime ?? 60}
-            max={10_000}
+            max={maxPlaytimeMinutes}
             min={0}
             name="maxPlaytime"
             required
@@ -474,8 +479,8 @@ function SelectedGameForm({
           <input
             className="field-input"
             defaultValue={details?.weight ?? 2.5}
-            max={5}
-            min={1}
+            max={gameWeightRange.max}
+            min={gameWeightRange.min}
             name="weight"
             step="any"
             type="number"
@@ -504,7 +509,7 @@ function SelectedGameForm({
         <input
           className="field-input"
           defaultValue={details?.mechanics.join(", ") ?? ""}
-          maxLength={1_000}
+          maxLength={maxTaxonomyListLength}
           name="mechanics"
           placeholder={t("add.mechanicsPlaceholder")}
         />
@@ -513,7 +518,7 @@ function SelectedGameForm({
         <input
           className="field-input"
           defaultValue={details?.families.join(", ") ?? ""}
-          maxLength={1_000}
+          maxLength={maxTaxonomyListLength}
           name="families"
           placeholder={t("add.familiesPlaceholder")}
         />
@@ -522,7 +527,7 @@ function SelectedGameForm({
         <input
           className="field-input"
           defaultValue={details?.imageUrl ?? selected.imageUrl ?? ""}
-          maxLength={2_000}
+          maxLength={maxImageUrlLength}
           name="imageUrl"
           placeholder={t("add.artworkPlaceholder")}
           type="url"

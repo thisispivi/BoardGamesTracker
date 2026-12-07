@@ -5,6 +5,8 @@ import {
   gameDescriptionSchema,
   gameNameSchema,
   gameWeightRange,
+  maxRating,
+  passwordLengthRange,
   playerCountSchema,
   playtimeMinutesSchema,
   refineGameRanges,
@@ -32,12 +34,15 @@ export const passwordResetTokenSchema = z.object({
 });
 
 /** Validates a replacement password, matching the Better Auth policy. */
-export const newPasswordSchema = z.string().min(12).max(128);
+export const newPasswordSchema = z
+  .string()
+  .min(passwordLengthRange.min)
+  .max(passwordLengthRange.max);
 
 /** Validates administrator edits to shared board-game metadata. */
 export const gameMetadataSchema = z
   .object({
-    bggRating: z.coerce.number().min(0).max(10).nullable(),
+    bggRating: z.coerce.number().min(0).max(maxRating).nullable(),
     categories: taxonomyListSchema.default(""),
     description: gameDescriptionSchema.default(""),
     families: taxonomyListSchema.default(""),

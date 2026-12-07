@@ -8,6 +8,7 @@ import { type ReactNode, type SubmitEvent, useState } from "react";
 import { authClient } from "@/client/authClient";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
+import { passwordLengthRange } from "@/core";
 
 /** Tokenized properties for the SMTP password-reset form. */
 type MailResetPasswordFormProps = {
@@ -89,8 +90,8 @@ export function MailResetPasswordForm({
         <input
           autoComplete="new-password"
           className="field-input"
-          maxLength={128}
-          minLength={12}
+          maxLength={passwordLengthRange.max}
+          minLength={passwordLengthRange.min}
           name="newPassword"
           required
           type="password"
@@ -101,8 +102,8 @@ export function MailResetPasswordForm({
         <input
           autoComplete="new-password"
           className="field-input"
-          maxLength={128}
-          minLength={12}
+          maxLength={passwordLengthRange.max}
+          minLength={passwordLengthRange.min}
           name="confirmation"
           required
           type="password"

@@ -24,7 +24,14 @@ import {
   type AdminGamesPage,
   type CollectionActionState,
   earliestPublicationYear,
+  gameWeightRange,
   latestPublicationYear,
+  maxGameDescriptionLength,
+  maxGameNameLength,
+  maxPlayerCount,
+  maxPlaytimeMinutes,
+  maxRating,
+  maxTaxonomyListLength,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import {
@@ -126,7 +133,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                 <input
                   className="field-input"
                   defaultValue={game.name}
-                  maxLength={160}
+                  maxLength={maxGameNameLength}
                   name="name"
                   required
                 />
@@ -146,7 +153,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.minPlayers}
-                    max={99}
+                    max={maxPlayerCount}
                     min={1}
                     name="minPlayers"
                     required
@@ -157,7 +164,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.maxPlayers}
-                    max={99}
+                    max={maxPlayerCount}
                     min={1}
                     name="maxPlayers"
                     required
@@ -168,7 +175,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.minPlaytime}
-                    max={10_000}
+                    max={maxPlaytimeMinutes}
                     min={0}
                     name="minPlaytime"
                     required
@@ -179,7 +186,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.maxPlaytime}
-                    max={10_000}
+                    max={maxPlaytimeMinutes}
                     min={0}
                     name="maxPlaytime"
                     required
@@ -190,7 +197,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.weight ?? ""}
-                    max={5}
+                    max={gameWeightRange.max}
                     min={0}
                     name="weight"
                     step="any"
@@ -203,7 +210,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                   <input
                     className="field-input"
                     defaultValue={game.bggRating ?? ""}
-                    max={10}
+                    max={maxRating}
                     min={0}
                     name="bggRating"
                     step={0.01}
@@ -225,7 +232,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                 <input
                   className="field-input"
                   defaultValue={game.categories.join(", ")}
-                  maxLength={1_000}
+                  maxLength={maxTaxonomyListLength}
                   name="categories"
                 />
               </LabeledField>
@@ -233,7 +240,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                 <input
                   className="field-input"
                   defaultValue={game.mechanics.join(", ")}
-                  maxLength={1_000}
+                  maxLength={maxTaxonomyListLength}
                   name="mechanics"
                 />
               </LabeledField>
@@ -241,7 +248,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                 <input
                   className="field-input"
                   defaultValue={game.families.join(", ")}
-                  maxLength={1_000}
+                  maxLength={maxTaxonomyListLength}
                   name="families"
                 />
               </LabeledField>
@@ -249,7 +256,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
                 <textarea
                   className="field-input min-h-24 py-3"
                   defaultValue={game.description}
-                  maxLength={10_000}
+                  maxLength={maxGameDescriptionLength}
                   name="description"
                   rows={4}
                 />
