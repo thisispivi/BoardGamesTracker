@@ -19,6 +19,8 @@ import {
   gameMetadataResponseSchema,
   gameSearchResponseSchema,
   latestPublicationYear,
+  maxGameDescriptionLength,
+  maxTaxonomyListLength,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { addGameAction } from "@/server/actions/collection";
@@ -462,7 +464,7 @@ function SelectedGameForm({
             className="field-input"
             defaultValue={details?.maxPlaytime ?? 60}
             max={10_000}
-            min={1}
+            min={0}
             name="maxPlaytime"
             required
             type="number"
@@ -493,7 +495,7 @@ function SelectedGameForm({
         <input
           className="field-input"
           defaultValue={details?.categories.join(", ") ?? ""}
-          maxLength={500}
+          maxLength={maxTaxonomyListLength}
           name="categories"
           placeholder={t("add.categoriesPlaceholder")}
         />
@@ -529,8 +531,10 @@ function SelectedGameForm({
       <LabeledField label={t("add.description")}>
         <textarea
           className="field-input min-h-24 py-3"
-          defaultValue={details?.description.slice(0, 2_000) ?? ""}
-          maxLength={2_000}
+          defaultValue={
+            details?.description.slice(0, maxGameDescriptionLength) ?? ""
+          }
+          maxLength={maxGameDescriptionLength}
           name="description"
           placeholder={t("add.descriptionPlaceholder")}
           rows={3}
