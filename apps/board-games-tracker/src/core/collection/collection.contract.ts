@@ -5,6 +5,8 @@ import {
   emptyAsNull,
   gameDescriptionSchema,
   gameWeightRange,
+  maxNotesLength,
+  maxRating,
   moneySpentSchema,
   playerCountSchema,
   playtimeMinutesSchema,
@@ -71,8 +73,8 @@ export const editCollectionItemSchema = z
   .object({
     ...purchaseFields,
     itemId: itemIdSchema,
-    notes: z.string().trim().max(4_000),
-    personalRating: emptyAsNull(z.coerce.number().min(0).max(10)),
+    notes: z.string().trim().max(maxNotesLength),
+    personalRating: emptyAsNull(z.coerce.number().min(0).max(maxRating)),
   })
   .transform(clearGiftedSpend);
 

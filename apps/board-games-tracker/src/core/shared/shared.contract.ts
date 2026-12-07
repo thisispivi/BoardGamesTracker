@@ -20,6 +20,27 @@ export const latestPublicationYear = 2200;
 /** Largest purchase price a collection entry may record. */
 export const maxMoneySpent = 999_999_999.99;
 
+/** Shortest and longest password the account policy accepts. */
+export const passwordLengthRange = { max: 128, min: 12 } as const;
+
+/** Shortest and longest display name the sign-up form accepts. */
+export const accountNameLengthRange = { max: 80, min: 2 } as const;
+
+/** Longest email address the sign-up form accepts, the SMTP path limit. */
+export const maxEmailLength = 254;
+
+/** Longest private note on a collection entry. */
+export const maxNotesLength = 4_000;
+
+/** Longest game title any catalog source stores. */
+export const maxGameNameLength = 160;
+
+/** Longest artwork URL a game may store. */
+export const maxImageUrlLength = 2_000;
+
+/** Highest BoardGameGeek or personal rating. */
+export const maxRating = 10;
+
 /** Longest game description any catalog source stores, BoardGameGeek's included. */
 export const maxGameDescriptionLength = 10_000;
 
@@ -39,7 +60,7 @@ export const gameWeightRange = { max: 5, min: 1 } as const;
 export const bggIdSchema = z.number().int().min(1).max(maxBggId);
 
 /** Validates a game title as every catalog source stores it. */
-export const gameNameSchema = z.string().trim().min(1).max(160);
+export const gameNameSchema = z.string().trim().min(1).max(maxGameNameLength);
 
 /** Validates a publication year inside the range the catalog recognizes. */
 export const yearPublishedSchema = z
@@ -93,7 +114,7 @@ export const booleanStringSchema = z
  */
 export const bggImageUrlSchema = z
   .url()
-  .max(2_000)
+  .max(maxImageUrlLength)
   .refine((value) => {
     const url = URL.parse(value);
     return (

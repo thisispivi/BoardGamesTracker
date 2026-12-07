@@ -12,6 +12,7 @@ import { admin } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { after } from "next/server";
 
+import { passwordLengthRange } from "@/core";
 import { env } from "@/env";
 import { isBootstrapRequired } from "@/server/bootstrap";
 import { db } from "@/server/db";
@@ -44,8 +45,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: false,
-    minPasswordLength: 12,
-    maxPasswordLength: 128,
+    minPasswordLength: passwordLengthRange.min,
+    maxPasswordLength: passwordLengthRange.max,
     autoSignIn: !mailEnabled,
     revokeSessionsOnPasswordReset: true,
     requireEmailVerification: mailEnabled,

@@ -8,6 +8,7 @@ import { type ReactNode, useActionState } from "react";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import type { CollectionActionState } from "@/core";
+import { passwordLengthRange } from "@/core";
 import { resetPasswordAction } from "@/server/actions/passwordReset";
 
 const initialState: CollectionActionState = { success: false, message: "" };
@@ -55,8 +56,8 @@ export function ResetPasswordForm({
         <input
           autoComplete="new-password"
           className="field-input"
-          maxLength={128}
-          minLength={12}
+          maxLength={passwordLengthRange.max}
+          minLength={passwordLengthRange.min}
           name="password"
           required
           type="password"

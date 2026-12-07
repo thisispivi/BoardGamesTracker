@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { authClient } from "@/client/authClient";
 import { Button } from "@/components/atoms/Button/Button";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
+import { passwordLengthRange } from "@/core";
 import { cn } from "@/utils/cn";
 
 /** Account preferences displayed and edited by the settings card. */
@@ -200,8 +201,8 @@ export function AccountSettingsCard({
               <input
                 autoComplete="new-password"
                 className="field-input"
-                maxLength={128}
-                minLength={12}
+                maxLength={passwordLengthRange.max}
+                minLength={passwordLengthRange.min}
                 name="newPassword"
                 required
                 type="password"

@@ -5,7 +5,14 @@ import { libraryPageSchema } from "@/core/collection/library.contract";
 import { gameDiscoveryResultSchema } from "@/core/discovery/discovery.contract";
 
 /** Validates a bounded game-discovery query. */
-export const querySchema = z.string().trim().min(3).max(500);
+/** Shortest and longest BoardGameGeek search a user may run. */
+export const searchQueryLengthRange = { max: 500, min: 3 } as const;
+
+export const querySchema = z
+  .string()
+  .trim()
+  .min(searchQueryLengthRange.min)
+  .max(searchQueryLengthRange.max);
 
 /** Validates a SHA-256 game-image checksum. */
 export const checksumSchema = z.string().regex(/^[a-f0-9]{64}$/);
