@@ -2,8 +2,13 @@ import { z } from "zod";
 
 import {
   booleanStringSchema,
+  gameDescriptionSchema,
   gameNameSchema,
+  gameWeightRange,
+  playerCountSchema,
+  playtimeMinutesSchema,
   refineGameRanges,
+  taxonomyListSchema,
   yearPublishedSchema,
 } from "@/core/shared/shared.contract";
 
@@ -33,18 +38,18 @@ export const newPasswordSchema = z.string().min(12).max(128);
 export const gameMetadataSchema = z
   .object({
     bggRating: z.coerce.number().min(0).max(10).nullable(),
-    categories: z.string().max(1_000).default(""),
-    description: z.string().max(10_000).default(""),
-    families: z.string().max(1_000).default(""),
+    categories: taxonomyListSchema.default(""),
+    description: gameDescriptionSchema.default(""),
+    families: taxonomyListSchema.default(""),
     gameId: z.uuid(),
     isExpansion: booleanStringSchema,
-    maxPlayers: z.coerce.number().int().min(1).max(99),
-    maxPlaytime: z.coerce.number().int().min(0).max(10_000),
-    mechanics: z.string().max(1_000).default(""),
-    minPlayers: z.coerce.number().int().min(1).max(99),
-    minPlaytime: z.coerce.number().int().min(0).max(10_000),
+    maxPlayers: playerCountSchema,
+    maxPlaytime: playtimeMinutesSchema,
+    mechanics: taxonomyListSchema.default(""),
+    minPlayers: playerCountSchema,
+    minPlaytime: playtimeMinutesSchema,
     name: gameNameSchema,
-    weight: z.coerce.number().min(0).max(5).nullable(),
+    weight: z.coerce.number().min(0).max(gameWeightRange.max).nullable(),
     yearPublished: z.coerce.number().pipe(yearPublishedSchema).nullable(),
   })
   .superRefine(refineGameRanges);

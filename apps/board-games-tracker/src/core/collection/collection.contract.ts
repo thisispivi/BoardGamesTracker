@@ -3,8 +3,13 @@ import { z } from "zod";
 import {
   bggImageUrlSchema,
   emptyAsNull,
+  gameDescriptionSchema,
+  gameWeightRange,
   moneySpentSchema,
+  playerCountSchema,
+  playtimeMinutesSchema,
   refineGameRanges,
+  taxonomyListSchema,
   yearPublishedSchema,
 } from "@/core/shared/shared.contract";
 
@@ -44,16 +49,18 @@ function clearGiftedSpend<
 export const gameDetailsSchema = z
   .object({
     ...purchaseFields,
-    categories: z.string().trim().max(500),
-    description: z.string().trim().max(2_000),
-    families: z.string().trim().max(1_000),
+    categories: taxonomyListSchema,
+    description: gameDescriptionSchema,
+    families: taxonomyListSchema,
     imageUrl: emptyAsNull(bggImageUrlSchema),
-    maxPlayers: z.coerce.number().int().min(1).max(99),
-    maxPlaytime: z.coerce.number().int().min(1).max(10_000),
-    mechanics: z.string().trim().max(1_000),
-    minPlayers: z.coerce.number().int().min(1).max(99),
-    minPlaytime: z.coerce.number().int().min(0).max(10_000),
-    weight: emptyAsNull(z.coerce.number().min(1).max(5)),
+    maxPlayers: playerCountSchema,
+    maxPlaytime: playtimeMinutesSchema,
+    mechanics: taxonomyListSchema,
+    minPlayers: playerCountSchema,
+    minPlaytime: playtimeMinutesSchema,
+    weight: emptyAsNull(
+      z.coerce.number().min(gameWeightRange.min).max(gameWeightRange.max),
+    ),
     yearPublished: emptyAsNull(z.coerce.number().pipe(yearPublishedSchema)),
   })
   .superRefine(refineGameRanges)

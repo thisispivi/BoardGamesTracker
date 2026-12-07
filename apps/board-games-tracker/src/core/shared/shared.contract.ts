@@ -20,6 +20,21 @@ export const latestPublicationYear = 2200;
 /** Largest purchase price a collection entry may record. */
 export const maxMoneySpent = 999_999_999.99;
 
+/** Longest game description any catalog source stores, BoardGameGeek's included. */
+export const maxGameDescriptionLength = 10_000;
+
+/** Longest comma-separated category, mechanic, or family list a form submits. */
+export const maxTaxonomyListLength = 1_000;
+
+/** Most players a game may list. */
+export const maxPlayerCount = 99;
+
+/** Longest playtime a game may list, in minutes. */
+export const maxPlaytimeMinutes = 10_000;
+
+/** Lowest and highest BoardGameGeek complexity ratings. */
+export const gameWeightRange = { max: 5, min: 1 } as const;
+
 /** Validates a BoardGameGeek object identifier. */
 export const bggIdSchema = z.number().int().min(1).max(maxBggId);
 
@@ -32,6 +47,29 @@ export const yearPublishedSchema = z
   .int()
   .min(earliestPublicationYear)
   .max(latestPublicationYear);
+
+/** Validates a player count submitted by a game form. */
+export const playerCountSchema = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .max(maxPlayerCount);
+
+/** Validates a playtime in minutes submitted by a game form; 0 means unknown. */
+export const playtimeMinutesSchema = z.coerce
+  .number()
+  .int()
+  .min(0)
+  .max(maxPlaytimeMinutes);
+
+/** Validates a game description submitted by a game form. */
+export const gameDescriptionSchema = z
+  .string()
+  .trim()
+  .max(maxGameDescriptionLength);
+
+/** Validates a comma-separated taxonomy list submitted by a game form. */
+export const taxonomyListSchema = z.string().trim().max(maxTaxonomyListLength);
 
 /** Validates a non-negative purchase price. */
 export const moneySpentSchema = z.number().min(0).max(maxMoneySpent);
