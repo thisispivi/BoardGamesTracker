@@ -31,9 +31,34 @@ export default defineConfig({
         statements: 81,
       },
     },
-    environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}", "messages/**/*.test.{ts,tsx}"],
-    setupFiles: ["./src/test/setup.ts"],
+    /*
+     * Only components and hooks need a DOM; building jsdom for every server
+     * and utility test was half of the suite's run time.
+     */
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "dom",
+          environment: "jsdom",
+          include: [
+            "src/**/*.test.tsx",
+            "src/hooks/**/*.test.ts",
+            "messages/**/*.test.tsx",
+          ],
+          setupFiles: ["./src/test/setup.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: ["src/**/*.test.ts", "messages/**/*.test.ts"],
+          exclude: ["src/hooks/**"],
+        },
+      },
+    ],
     testTimeout: 10_000,
   },
 });
