@@ -3,7 +3,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 
 import type { TransactionalMail, TransactionalMailInput } from "@/core";
-import type { AppLocale } from "@/core";
+import { type AppLocale, localeSchema } from "@/core";
 import { defaultLocale, isLocale, readLocaleCookie } from "@/i18n/config";
 
 /** Light-theme palette mirroring the application tokens in `globals.css`. */
@@ -65,7 +65,11 @@ export function getMailLocale(request?: Request): AppLocale {
     ?.split(",")[0]
     ?.trim()
     .toLowerCase();
-  return primary === "it" || primary?.startsWith("it-") ? "it" : defaultLocale;
+  return (
+    localeSchema.options.find(
+      (locale) => primary === locale || primary?.startsWith(`${locale}-`),
+    ) ?? defaultLocale
+  );
 }
 
 /**

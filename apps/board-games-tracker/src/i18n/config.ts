@@ -4,6 +4,16 @@ import { type AppLocale, localeSchema } from "@/core";
 export const defaultLocale = "en" as const satisfies AppLocale;
 
 /**
+ * How each supported locale presents itself in the language picker: its own
+ * name, and the country whose flag stands for it. Keyed by `AppLocale`, so a
+ * new locale does not type-check until it has an entry here.
+ */
+export const localeLabels = {
+  en: { country: "gb", label: "English" },
+  it: { country: "it", label: "Italiano" },
+} as const satisfies Record<AppLocale, { country: string; label: string }>;
+
+/**
  * Narrows an arbitrary value to a supported locale.
  *
  * @param value - A locale read from a preference cookie or a caller argument.
