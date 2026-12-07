@@ -7,10 +7,10 @@ import { type ReactNode, useActionState, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import type { CollectionActionState } from "@/core";
+import { clearCollectionConfirmation } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { clearLibraryAction } from "@/server/actions/collection";
 import { cn } from "@/utils/cn";
-import { clearCollectionConfirmation } from "@/utils/collectionConfirmation";
 
 const initialState: CollectionActionState = { success: false, message: "" };
 

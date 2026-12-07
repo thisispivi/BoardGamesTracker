@@ -23,9 +23,7 @@ vi.mock("@/server/auth/passwordReset", () => ({
   applyPasswordReset,
   verifyPasswordResetToken,
 }));
-vi.mock("@/server/security/accountAccess", () => ({
-  isUserCurrentlyBanned,
-}));
+vi.mock("@/server/security/ban", () => ({ isUserCurrentlyBanned }));
 vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 
 import { resetPasswordAction } from "@/server/actions/passwordReset";

@@ -44,6 +44,7 @@ vi.mock("@/server/discovery/selectionToken", () => ({
 }));
 
 import { userDataDocumentSchema } from "@/core";
+import { clearCollectionConfirmation } from "@/core";
 import {
   addGameAction,
   clearLibraryAction,
@@ -67,7 +68,6 @@ import {
   importUserDataDocument,
 } from "@/server/userData/data";
 import { setupTestDatabase, testDb } from "@/test/database";
-import { clearCollectionConfirmation } from "@/utils/collectionConfirmation";
 
 const gameId = "00000000-0000-4000-8000-000000000013";
 const itemId = "00000000-0000-4000-8000-000000000014";

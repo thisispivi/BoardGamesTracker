@@ -15,6 +15,9 @@ import {
   yearPublishedSchema,
 } from "@/core/shared/shared.contract";
 
+/** Word the user types to confirm clearing a whole library. */
+export const clearCollectionConfirmation = "DELETE";
+
 /** Validates a collection-item identifier. */
 export const itemIdSchema = z.uuid();
 
