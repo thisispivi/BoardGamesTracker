@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { and, eq, or, sql } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 

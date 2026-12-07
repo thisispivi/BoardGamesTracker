@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 

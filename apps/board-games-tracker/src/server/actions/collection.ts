@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
