@@ -18,6 +18,7 @@ import {
   libraryDestinationSchema,
   purchaseCollectionItemSchema,
 } from "@/core";
+import { clearCollectionConfirmation } from "@/core";
 import { writeAuditEvent } from "@/server/audit";
 import { importScrapeBudgetMs, scrapeBggMetadata } from "@/server/bgg/scrape";
 import { db } from "@/server/db";
@@ -33,7 +34,6 @@ import {
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
-import { clearCollectionConfirmation } from "@/utils/collectionConfirmation";
 import {
   hasExpansionCategory,
   parseTaxonomyLabels,

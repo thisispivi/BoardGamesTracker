@@ -11,7 +11,7 @@ import {
   applyPasswordReset,
   verifyPasswordResetToken,
 } from "@/server/auth/passwordReset";
-import { isUserCurrentlyBanned } from "@/server/security/accountAccess";
+import { isUserCurrentlyBanned } from "@/server/security/ban";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
