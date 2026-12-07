@@ -14,9 +14,9 @@ import { ClearLibraryCard } from "@/components/organisms/ClearLibraryCard/ClearL
 import { SharingCard } from "@/components/organisms/SharingCard/SharingCard";
 import { UserDataCard } from "@/components/organisms/UserDataCard/UserDataCard";
 import { env } from "@/env";
-import { getCollection } from "@/server/collection";
+import { getCollection } from "@/server/collection/library";
 import { isMailConfigured } from "@/server/mail/config";
-import { getUserPreferences } from "@/server/preferences";
+import { getUserPreferences } from "@/server/preferences/preferences";
 import { requireUser } from "@/server/session";
 
 /**

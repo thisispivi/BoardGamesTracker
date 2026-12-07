@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { cache } from "react";
 
 import { type CollectionGame, shareTokenSchema } from "@/core";
-import { getCollection, getWishlist } from "@/server/collection";
+import { getCollection, getWishlist } from "@/server/collection/library";
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
 import { isCurrentlyBanned } from "@/server/security/ban";

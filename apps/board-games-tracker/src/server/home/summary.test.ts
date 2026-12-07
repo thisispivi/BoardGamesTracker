@@ -6,7 +6,7 @@ vi.mock("@/server/db", async () => ({
 }));
 
 import { collectionItems, games, user } from "@/server/db/schema";
-import { getHomeSummary } from "@/server/home";
+import { getHomeSummary } from "@/server/home/summary";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 /**

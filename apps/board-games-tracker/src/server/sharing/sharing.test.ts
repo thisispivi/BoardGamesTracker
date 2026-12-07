@@ -6,7 +6,7 @@ vi.mock("@/server/db", async () => ({
 }));
 
 import { collectionItems, games, user } from "@/server/db/schema";
-import { getSharedLibrary } from "@/server/sharing";
+import { getSharedLibrary } from "@/server/sharing/sharing";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 /** A well-formed token the owner publishes. */

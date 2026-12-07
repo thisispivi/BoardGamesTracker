@@ -7,7 +7,7 @@ const { getLibraryPage, getSession } = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
-vi.mock("@/server/collection", () => ({ getLibraryPage }));
+vi.mock("@/server/collection/library", () => ({ getLibraryPage }));
 vi.mock("@/server/logger", () => ({ log: vi.fn() }));
 vi.mock("@/server/security/origin", () => ({
   hasTrustedOrigin: (request: Request) =>

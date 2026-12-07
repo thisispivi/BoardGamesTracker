@@ -7,8 +7,11 @@ import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
 import { AddGameDialog } from "@/components/organisms/AddGameDialog/AddGameDialog";
 import { WishlistBrowser } from "@/components/organisms/WishlistBrowser/WishlistBrowser";
-import { getLibraryFacetGames, getLibraryPage } from "@/server/collection";
-import { getUserPreferences } from "@/server/preferences";
+import {
+  getLibraryFacetGames,
+  getLibraryPage,
+} from "@/server/collection/library";
+import { getUserPreferences } from "@/server/preferences/preferences";
 import { requireUser } from "@/server/session";
 import { createFirstPageQuery } from "@/utils/libraryPages";
 

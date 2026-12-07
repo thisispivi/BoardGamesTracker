@@ -6,7 +6,7 @@ vi.mock("@/server/db", async () => ({
 }));
 
 import type { LibraryFilters, LibraryPageRequest } from "@/core";
-import { getLibraryPage } from "@/server/collection";
+import { getLibraryPage } from "@/server/collection/library";
 import { collectionItems, games, user } from "@/server/db/schema";
 import { setupTestDatabase, testDb } from "@/test/database";
 import { createLibraryFilters } from "@/utils/libraryFilters";

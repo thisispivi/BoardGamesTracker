@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { CollectionStatistics } from "@/components/organisms/CollectionStatistics/CollectionStatistics";
-import { getCollection } from "@/server/collection";
-import { getUserPreferences } from "@/server/preferences";
+import { getCollection } from "@/server/collection/library";
+import { getUserPreferences } from "@/server/preferences/preferences";
 import { requireUser } from "@/server/session";
 
 /**

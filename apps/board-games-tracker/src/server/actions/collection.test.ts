@@ -62,7 +62,7 @@ import {
 } from "@/server/actions/preferences";
 import { scrapeBggMetadata } from "@/server/bgg/scrape";
 import { collectionItems, games, user } from "@/server/db/schema";
-import { getSharedLibrary } from "@/server/sharing";
+import { getSharedLibrary } from "@/server/sharing/sharing";
 import {
   getUserDataDocument,
   importUserDataDocument,

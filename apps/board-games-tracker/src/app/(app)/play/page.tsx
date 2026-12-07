@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { GamePicker } from "@/components/organisms/GamePicker/GamePicker";
-import { getCollection } from "@/server/collection";
+import { getCollection } from "@/server/collection/library";
 import { requireUser } from "@/server/session";
 
 /**
