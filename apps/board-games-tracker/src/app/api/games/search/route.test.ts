@@ -18,6 +18,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 import { GET } from "@/app/api/games/search/route";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 /**
  * Builds a search request for the given query.
@@ -55,7 +56,10 @@ describe("GET /api/games/search", () => {
     const response = await GET(searchRequest("Catan"));
 
     expect(response.status).toBe(429);
-    expect(consumeRateLimit).toHaveBeenCalledWith("search:owner", 20, 60_000);
+    expect(consumeRateLimit).toHaveBeenCalledWith(
+      "search:owner",
+      rateLimits.gameSearch,
+    );
     expect(searchBoardGames).not.toHaveBeenCalled();
   });
 

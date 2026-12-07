@@ -6,6 +6,7 @@ import { env } from "@/env";
 import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { readSignedSessionToken } from "@/server/security/sessionCookie";
 
 const protectedPrefixes = [
@@ -18,8 +19,6 @@ const protectedPrefixes = [
   "/admin",
 ];
 
-const rateLimitWindowMs = 60_000;
-const identityRequestLimit = 300;
 const errorReportingOrigin = env.NEXT_PUBLIC_SENTRY_DSN
   ? new URL(env.NEXT_PUBLIC_SENTRY_DSN).origin
   : undefined;
@@ -136,7 +135,7 @@ function tooManyRequests(): NextResponse {
   return new NextResponse("Too Many Requests", {
     status: 429,
     headers: {
-      "Retry-After": String(rateLimitWindowMs / 1_000),
+      "Retry-After": String(rateLimits.proxyRequests.windowMs / 1_000),
       "Content-Type": "text/plain; charset=utf-8",
     },
   });
@@ -170,7 +169,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     cookiePrefix: "board_games_tracker",
   });
   const callerKey = await getCallerKey(request, sessionCookie);
-  if (!consumeRateLimit(callerKey, identityRequestLimit, rateLimitWindowMs)) {
+  if (!consumeRateLimit(callerKey, rateLimits.proxyRequests)) {
     return tooManyRequests();
   }
 

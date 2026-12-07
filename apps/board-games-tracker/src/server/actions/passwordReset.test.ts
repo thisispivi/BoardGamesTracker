@@ -14,6 +14,7 @@ const {
   writeAuditEvent: vi.fn(),
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
 }));
@@ -28,6 +29,7 @@ vi.mock("@/server/security/accountAccess", () => ({
 vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 
 import { resetPasswordAction } from "@/server/actions/passwordReset";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 /**
  * Builds a valid reset submission for action-level authorization tests.
@@ -98,8 +100,7 @@ describe("resetPasswordAction", () => {
 
     expect(consumeRateLimit).toHaveBeenCalledWith(
       "passwordReset:user-1",
-      expect.any(Number),
-      expect.any(Number),
+      rateLimits.passwordResetAccount,
     );
   });
 
@@ -110,8 +111,7 @@ describe("resetPasswordAction", () => {
 
     expect(consumeRateLimit).not.toHaveBeenCalledWith(
       expect.stringContaining("passwordReset:"),
-      expect.any(Number),
-      expect.any(Number),
+      expect.anything(),
     );
   });
 

@@ -6,6 +6,7 @@ import { parseBoardGameUrl } from "@/server/discovery/resultParser";
 import { searchBoardGames } from "@/server/discovery/search";
 import { log } from "@/server/logger";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { getSession } from "@/server/session";
 
 /**
@@ -20,7 +21,7 @@ export async function GET(request: Request): Promise<Response> {
   if (!session) {
     return Response.json({ error: t("search.unauthorized") }, { status: 401 });
   }
-  if (!consumeRateLimit(`search:${session.user.id}`, 20, 60_000)) {
+  if (!consumeRateLimit(`search:${session.user.id}`, rateLimits.gameSearch)) {
     return Response.json({ error: t("search.tooMany") }, { status: 429 });
   }
 

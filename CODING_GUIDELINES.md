@@ -109,8 +109,9 @@ drizzle/          Generated migrations; never edit by hand
 - Server actions: `"use server"`, `requireUser()` or `requireAdmin()` first,
   validate second, act third. Public actions are rate-limited instead.
 - Rate-limit every unauthenticated or cheap-to-repeat path with
-  `consumeRateLimit`. Callers are keyed by session, or by client address with
-  IPv6 reduced to its `/64`.
+  `consumeRateLimit` and a policy from
+  `src/server/security/rateLimitPolicies.ts`, never inline numbers. Callers
+  are keyed by session, or by client address with IPv6 reduced to its `/64`.
 - Route handlers return 401 without a session; state-changing requests also
   check `hasTrustedOrigin`. Read uploads with `readBoundedBody` and a cap.
 - Redact at the source. Shared libraries are built field by field from an

@@ -11,6 +11,7 @@ import { log } from "@/server/logger";
 import { revalidateAccountRoutes } from "@/server/revalidate";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import {
   BodyTooLargeError,
   readBoundedBody,
@@ -30,25 +31,6 @@ import {
 const maxImportBytes = 10 * 1024 * 1024;
 
 /**
- * Allowance for whole-account transfers.
- *
- * Both directions read or rewrite the caller's entire library, and a workbook
- * export is the most expensive response the application produces, so the limit
- * is well below what an interactive user needs.
- */
-const transferLimit = 10;
-const transferWindowMs = 10 * 60_000;
-
-/**
- * Allowance for imports, matching the BoardGameGeek CSV import.
- *
- * Each import may fetch metadata for up to 2,000 unknown games from
- * BoardGameGeek, so a looser limit would let one account make the server hammer
- * BoardGameGeek and get its address blocked for every user.
- */
-const importLimit = 2;
-
-/**
  * Exports only the signed-in user's portable application data.
  *
  * @param request - The incoming request.
@@ -61,8 +43,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   if (
     !consumeRateLimit(
       `userDataExport:${session.user.id}`,
-      transferLimit,
-      transferWindowMs,
+      rateLimits.userDataExport,
     )
   ) {
     return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
@@ -111,8 +92,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (
     !consumeRateLimit(
       `userDataImport:${session.user.id}`,
-      importLimit,
-      transferWindowMs,
+      rateLimits.collectionImport,
     )
   ) {
     return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
