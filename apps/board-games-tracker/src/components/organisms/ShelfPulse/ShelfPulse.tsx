@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { CollectionGame, HomeSummary } from "@/core";
+import { moneyNumberFormat } from "@/utils/currency";
 import { weightNumberFormat } from "@/utils/weightFormat";
 
 /** Radius of the played ring inside its 100-unit view box. */
@@ -71,11 +72,7 @@ export function ShelfPulse({ currency, summary }: ShelfPulseProps): ReactNode {
             {t("dashboard.spent")}
           </p>
           <p className="font-display mt-2 truncate text-2xl font-bold tabular-nums">
-            {format.number(summary.totalSpent, {
-              currency,
-              maximumFractionDigits: 2,
-              style: "currency",
-            })}
+            {format.number(summary.totalSpent, moneyNumberFormat(currency))}
           </p>
         </div>
 

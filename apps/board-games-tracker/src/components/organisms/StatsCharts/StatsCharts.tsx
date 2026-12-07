@@ -30,6 +30,7 @@ import type {
 import { priceBandBounds, priceBands } from "@/core";
 import { useCurrencyFormatter } from "@/hooks/useCurrencyFormatter";
 import { cn } from "@/utils/cn";
+import { moneyNumberFormat } from "@/utils/currency";
 import { fittingCornerRadius } from "@/utils/fittingCornerRadius";
 import { getTaxonomyLabel } from "@/utils/gameTaxonomy";
 import { weightNumberFormat } from "@/utils/weightFormat";
@@ -179,11 +180,7 @@ export function StatsCharts({
    * @returns The localized amount without decimals.
    */
   function formatPriceBound(value: number): string {
-    return format.number(value, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    });
+    return format.number(value, moneyNumberFormat(currency, 0));
   }
 
   /**

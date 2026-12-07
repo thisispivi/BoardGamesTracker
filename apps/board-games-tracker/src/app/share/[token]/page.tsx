@@ -11,6 +11,7 @@ import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/Coll
 import type { CollectionGame } from "@/core";
 import { getSharedLibrary } from "@/server/sharing";
 import { cn } from "@/utils/cn";
+import { moneyNumberFormat } from "@/utils/currency";
 
 /** Properties supplied to the tokenized public-library route. */
 type SharedLibraryPageProps = {
@@ -84,10 +85,7 @@ async function SharedStats({ currency, games, sharePrices }: SharedStatsProps) {
               {
                 icon: Banknote,
                 label: t("sharing.moneySpent"),
-                value: format.number(spent, {
-                  currency,
-                  style: "currency",
-                }),
+                value: format.number(spent, moneyNumberFormat(currency)),
               },
             ]
           : []),
