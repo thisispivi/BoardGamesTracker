@@ -20,8 +20,6 @@ vi.mock("@/server/actions/preferences", () => ({
 
 /**
  * Renders the control inside the English message provider used by every suite.
- *
- * @returns Nothing.
  */
 function renderControl(): void {
   render(
@@ -33,8 +31,6 @@ function renderControl(): void {
 
 /**
  * Renders the control inside a modal drawer matching the mobile navigation.
- *
- * @returns Nothing.
  */
 function renderDrawerControl(): void {
   render(

@@ -17,7 +17,7 @@ type WishlistSpotlightProps = {
 /**
  * Previews the wishlist as a small overlapping stack of its newest covers.
  *
- * @param root0 - Properties that configure the preview.
+ * @param root0 - Props.
  * @param root0.count - Games saved on the wishlist in total.
  * @param root0.games - Newest wishlist games, shown front to back.
  * @returns A panel with the covers, the wishlist size, and a link to it.

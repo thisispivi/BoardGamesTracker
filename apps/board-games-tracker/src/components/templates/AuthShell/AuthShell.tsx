@@ -18,7 +18,7 @@ type AuthShellProps = {
  * background, language switch, and theme toggle stay identical wherever a
  * signed-out visitor lands.
  *
- * @param root0 - Properties that configure auth shell.
+ * @param root0 - Props.
  * @param root0.children - Content rendered inside the centered column.
  * @param root0.className - Optional classes merged with the centered column.
  * @returns The rendered signed-out page frame.

@@ -13,8 +13,6 @@ const observations = new Set<() => void>();
  * A heading that moved into or out of the tooltip is a different element, so
  * this is what distinguishes an observer following the rendered heading from
  * one left watching the element it replaced.
- *
- * @returns Nothing.
  */
 function relayout(): void {
   act(() => {
@@ -32,7 +30,6 @@ function relayout(): void {
  *
  * @param scrollWidth - Width the heading content would need to fit on one line.
  * @param clientWidth - Width the heading is actually given.
- * @returns Nothing.
  */
 function stubLayout(scrollWidth: number, clientWidth: number): void {
   for (const [property, value] of [
@@ -57,8 +54,6 @@ function stubLayout(scrollWidth: number, clientWidth: number): void {
 
     /**
      * Measures immediately and on every later relayout.
-     *
-     * @returns Nothing.
      */
     observe(): void {
       observations.add(this.measure);
@@ -67,8 +62,6 @@ function stubLayout(scrollWidth: number, clientWidth: number): void {
 
     /**
      * Stops reporting measurements for this observer.
-     *
-     * @returns Nothing.
      */
     disconnect(): void {
       observations.delete(this.measure);
@@ -76,8 +69,6 @@ function stubLayout(scrollWidth: number, clientWidth: number): void {
 
     /**
      * Stops reporting measurements, which this stub does per observer.
-     *
-     * @returns Nothing.
      */
     unobserve(): void {
       this.disconnect();
@@ -85,8 +76,6 @@ function stubLayout(scrollWidth: number, clientWidth: number): void {
 
     /**
      * Reports one entry-free measurement to the observed component.
-     *
-     * @returns Nothing.
      */
     private readonly measure = (): void => {
       this.callback([], this);

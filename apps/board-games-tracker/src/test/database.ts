@@ -14,8 +14,6 @@ export const testDb = drizzle(testDatabase, { schema });
 /**
  * Registers suite hooks that apply the checked-in production migrations before
  * the first test and close the runtime after the last one.
- *
- * @returns Nothing.
  */
 export function setupTestDatabase(): void {
   beforeAll(async () => {

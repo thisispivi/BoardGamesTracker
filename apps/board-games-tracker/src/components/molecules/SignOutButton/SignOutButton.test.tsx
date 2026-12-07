@@ -29,8 +29,6 @@ afterEach(() => {
 
 /**
  * Renders the button inside the translation provider it depends on.
- *
- * @returns Nothing.
  */
 function renderButton(): void {
   render(

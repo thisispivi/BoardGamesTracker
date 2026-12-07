@@ -26,7 +26,7 @@ type LibraryInfiniteLoaderProps = {
  * Automatic loading pauses after a failure, so an unreachable server is not
  * requested in a loop; the visitor retries explicitly instead.
  *
- * @param root0 - Properties that configure the scroll sentinel.
+ * @param root0 - Props.
  * @param root0.hasFailed - Whether the last request failed.
  * @param root0.hasMore - Whether the server reports another page.
  * @param root0.isLoading - Whether a request is already in flight.

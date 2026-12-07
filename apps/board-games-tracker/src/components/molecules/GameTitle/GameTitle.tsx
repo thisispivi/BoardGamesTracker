@@ -19,7 +19,7 @@ type GameTitleProps = {
  * of the name. Clipping is a layout decision only: the element always holds the
  * complete name, so assistive technology reads it whether or not it fits.
  *
- * @param root0 - Properties that configure the title.
+ * @param root0 - Props.
  * @param root0.as - Element to render, so a secondary name is not a heading.
  * @param root0.className - Optional classes merged with the element styles.
  * @param root0.name - Game name displayed by the element.

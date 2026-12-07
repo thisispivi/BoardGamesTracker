@@ -17,7 +17,7 @@ type TagPillProps = {
 /**
  * Renders one taxonomy label, tinted by the facet it belongs to.
  *
- * @param root0 - Properties that configure the pill.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the pill styles.
  * @param root0.tag - Label and facet shown by the pill.
  * @returns A single taxonomy pill.
@@ -66,7 +66,7 @@ type TagRowProps = {
  * Every pill stays in the accessibility tree through the overflow tooltip, so
  * hiding pills is a layout decision rather than a loss of information.
  *
- * @param root0 - Properties that configure the row.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the row styles.
  * @param root0.tags - Taxonomy labels available to the row, in display order.
  * @returns A single-line pill row, or null when the game has no taxonomy.

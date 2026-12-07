@@ -56,7 +56,6 @@ const expansion: CollectionGame = {
  * Renders a card inside the English message provider used by every suite.
  *
  * @param node - Card element under test.
- * @returns Nothing.
  */
 function renderCard(node: React.ReactElement): void {
   render(

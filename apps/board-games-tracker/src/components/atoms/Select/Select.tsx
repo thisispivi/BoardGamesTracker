@@ -21,7 +21,7 @@ type SelectProps = {
 /**
  * Animated, theme-aware select control backed by Radix primitives.
  *
- * @param root0 - Properties that configure select.
+ * @param root0 - Props.
  * @param root0.ariaLabel - Accessible name announced for the control.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.defaultValue - Initial value shown before the user changes the selection.

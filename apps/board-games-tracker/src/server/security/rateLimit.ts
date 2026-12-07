@@ -47,7 +47,6 @@ function getStore(key: string): RateLimitStore {
  * @param store - The namespace store to prune.
  * @param now - Current timestamp used to evaluate and refresh the rate-limit window.
  * @param enforceCapacity - Whether the in-memory limiter must evict excess keys.
- * @returns Nothing.
  */
 function sweepEntries(
   store: RateLimitStore,

@@ -42,7 +42,7 @@ type ShareToggleProps = {
 /**
  * One labelled sharing switch with its explanatory help text.
  *
- * @param root0 - Properties that configure share toggle.
+ * @param root0 - Props.
  * @param root0.checked - Whether the sharing option is enabled.
  * @param root0.description - Localized explanatory text shown to the user.
  * @param root0.disabled - Whether the control must reject interaction.
@@ -84,7 +84,7 @@ function ShareToggle({
 /**
  * Opt-in controls for publishing a collection, a wishlist, and their prices.
  *
- * @param root0 - Properties that configure sharing card.
+ * @param root0 - Props.
  * @param root0.className - Classes merged with the card, typically its grid placement.
  * @param root0.appUrl - Public base URL used to build the sharing link.
  * @param root0.shareCollection - Whether owned games are visible on the public page.
@@ -124,7 +124,6 @@ export function SharingCard({
    * Saves every switch together so prices can never outlive what they describe.
    *
    * @param next - The switch positions to persist.
-   * @returns Nothing.
    */
   function save(next: SharingState): void {
     const prices = (next.collection || next.wishlist) && next.prices;
@@ -148,8 +147,6 @@ export function SharingCard({
 
   /**
    * Rotates the token, invalidating every link already handed out.
-   *
-   * @returns Nothing.
    */
   function regenerate(): void {
     startTransition(async () => {
@@ -166,8 +163,6 @@ export function SharingCard({
 
   /**
    * Copies the sharing link, reporting a denied clipboard rather than failing.
-   *
-   * @returns Nothing.
    */
   function copyLink(): void {
     startTransition(async () => {

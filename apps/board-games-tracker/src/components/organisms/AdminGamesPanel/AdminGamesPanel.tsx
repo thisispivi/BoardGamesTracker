@@ -58,7 +58,7 @@ type EditDialogProps = {
 /**
  * Editable form for one shared game's metadata.
  *
- * @param root0 - Properties that configure edit game metadata dialog.
+ * @param root0 - Props.
  * @param root0.game - Game record displayed or changed by the component.
  * @param root0.onClose - Callback that dismisses the dialog.
  * @returns The rendered edit game metadata dialog.
@@ -303,7 +303,7 @@ type CatalogRefreshProgress = {
  * visible. Leaving the page stops the walk after the batch in flight; games
  * refreshed by then keep their new metadata.
  *
- * @param root0 - Properties that configure the catalog header.
+ * @param root0 - Props.
  * @param root0.onFinished - Callback run once the walk stops, whether it completed or failed.
  * @returns The section title, the refresh button, its confirmation dialog, and a progress bar with a live count while refreshing.
  */
@@ -431,7 +431,7 @@ function CatalogHeader({ onFinished }: CatalogHeaderProps): ReactNode {
 /**
  * Searchable, paginated list of every shared game with a metadata editor.
  *
- * @param root0 - Properties that configure admin games panel.
+ * @param root0 - Props.
  * @param root0.initialPage - First server-rendered page of paginated records.
  * @returns The rendered admin games panel.
  */
@@ -451,7 +451,6 @@ export function AdminGamesPanel({
    *
    * @param page - One-based page number to request.
    * @param search - Current game-name filter.
-   * @returns Nothing.
    */
   function loadPage(page: number, search: string): void {
     if (pending || page < 1 || page > result.pages) return;

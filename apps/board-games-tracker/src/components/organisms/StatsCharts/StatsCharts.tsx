@@ -108,7 +108,7 @@ type TooltipEntry = {
 /**
  * Responsive, accessible visual summaries for collection statistics.
  *
- * @param root0 - Properties that configure stats charts.
+ * @param root0 - Props.
  * @param root0.categories - BoardGameGeek categories associated with the games.
  * @param root0.complexity - Complexity distribution rendered by the charts.
  * @param root0.currency - ISO currency code used to format monetary values.
@@ -451,7 +451,7 @@ type ChartCardProps = {
 /**
  * Translucent chart frame with a softly tinted plotting area.
  *
- * @param root0 - Properties that configure chart card.
+ * @param root0 - Props.
  * @param root0.children - Content rendered inside the component.
  * @param root0.className - Optional classes merged with the component styles, typically a column span.
  * @param root0.compact - Whether the plotting area uses the shorter height suited to a handful of ranked rows.
@@ -508,7 +508,7 @@ type RankingChartProps = {
  * own spacing rule the axis drops every other name once the rows are close
  * together, which leaves half the ranking unreadable.
  *
- * @param root0 - Properties that configure ranking chart.
+ * @param root0 - Props.
  * @param root0.color - Fill painted on every bar of the chart.
  * @param root0.data - Labeled values drawn in their given order.
  * @param root0.domain - Value-axis bounds, from zero to just past the largest value unless a fixed scale applies.
@@ -579,7 +579,7 @@ type RankingTickProps = {
  * instead let a wide-glyph name spill its ellipsis over the first bar, since
  * the same count measures wider in capitals than in lower case.
  *
- * @param root0 - Properties that configure ranking tick.
+ * @param root0 - Props.
  * @param root0.payload - Axis entry carrying the label of the row.
  * @param root0.y - Vertical center of the row, in pixels.
  * @returns The label of one ranked row.
@@ -609,7 +609,7 @@ type ColumnChartProps = {
 /**
  * Vertical columns suited to short ordered labels such as table sizes.
  *
- * @param root0 - Properties that configure column chart.
+ * @param root0 - Props.
  * @param root0.color - Fill painted on every column of the chart.
  * @param root0.data - Labeled counts drawn in their natural order.
  * @param root0.valueFormatter - Function that formats a value for the tooltip.
@@ -665,7 +665,7 @@ type ChartTooltipProps = {
 /**
  * Theme-aware tooltip shared by every chart on the page.
  *
- * @param root0 - Properties that configure chart tooltip.
+ * @param root0 - Props.
  * @param root0.active - Whether the tooltip is currently visible.
  * @param root0.label - Localized label displayed by the control.
  * @param root0.payload - Chart entries supplied for the active data point.
@@ -708,7 +708,7 @@ type ChartGridProps = {
 /**
  * Quiet grid lines that respect both application themes.
  *
- * @param root0 - Properties that configure chart grid.
+ * @param root0 - Props.
  * @param root0.horizontal - Whether lines run across the value axis of a column chart instead of a bar chart.
  * @returns Theme-aware Cartesian grid lines.
  */

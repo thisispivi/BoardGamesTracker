@@ -20,8 +20,6 @@ export function ThemeToggle(): ReactNode {
 
   /**
    * Switches between light and dark themes and persists the selection.
-   *
-   * @returns Nothing.
    */
   function toggleTheme(): void {
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";

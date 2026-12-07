@@ -14,7 +14,7 @@ type AuditLogPanelProps = { initialPage: AuditLogPage };
 /**
  * Paginated audit log that updates only its own scrollable result region.
  *
- * @param root0 - Properties that configure audit log panel.
+ * @param root0 - Props.
  * @param root0.initialPage - First server-rendered page of paginated records.
  * @returns The rendered audit log panel.
  */
@@ -28,7 +28,6 @@ export function AuditLogPanel({ initialPage }: AuditLogPanelProps): ReactNode {
    * Loads one audit page while preserving the currently rendered results.
    *
    * @param page - One-based audit page number to request.
-   * @returns Nothing.
    */
   function loadPage(page: number): void {
     if (pending || page < 1 || page > result.pages) return;

@@ -79,7 +79,6 @@ describe("isCurrentlyBanned", () => {
  * @param ban - Ban columns written for the account.
  * @param ban.banExpires - When the ban lifts, or null for no expiry.
  * @param ban.banned - Whether the account is banned.
- * @returns Nothing.
  */
 async function storeAccount(ban: {
   banExpires: Date | null;

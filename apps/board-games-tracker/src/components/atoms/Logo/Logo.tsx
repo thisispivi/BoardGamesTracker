@@ -14,7 +14,7 @@ type LogoProps = {
 /**
  * Board Games Tracker wordmark and compact geometric mark.
  *
- * @param root0 - Properties that configure logo.
+ * @param root0 - Props.
  * @param root0.assetBasePath - Static deployment prefix for the logo asset.
  * @param root0.compact - Whether to use the condensed presentation.
  * @param root0.className - Optional classes merged with the component styles.

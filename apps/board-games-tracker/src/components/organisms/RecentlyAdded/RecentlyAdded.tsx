@@ -12,7 +12,7 @@ type RecentlyAddedProps = {
 /**
  * Lists the latest additions to the collection with how long ago each arrived.
  *
- * @param root0 - Properties that configure the list.
+ * @param root0 - Props.
  * @param root0.items - Recently added games with their addition time.
  * @returns A titled list of recent additions.
  */

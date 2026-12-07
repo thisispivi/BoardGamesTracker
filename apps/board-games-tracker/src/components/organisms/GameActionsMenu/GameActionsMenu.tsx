@@ -29,7 +29,7 @@ type GameActionsMenuProps = {
  * The menu closes before either dialog opens, so focus moves from the trigger
  * into the dialog instead of into a control that is about to unmount.
  *
- * @param root0 - Properties that configure the actions menu.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.game - Game record the actions apply to.
  * @returns The rendered actions menu together with the dialogs it opens.

@@ -22,7 +22,6 @@ vi.mock("@/components/templates/AuthShell/AuthShell", () => ({
  *
  * @param error - Error handed to the boundary by Next.js.
  * @param reset - Callback that asks Next.js to retry the boundary.
- * @returns Nothing.
  */
 function renderBoundary(
   error: Error & { digest?: string },

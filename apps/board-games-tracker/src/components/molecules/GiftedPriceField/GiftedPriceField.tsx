@@ -20,7 +20,7 @@ type GiftedPriceFieldProps = {
 /**
  * Coupled gifted and price controls that always submit a consistent value pair.
  *
- * @param root0 - Properties that configure gifted price field.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.companionField - Related form field cleared when the game is marked as gifted.

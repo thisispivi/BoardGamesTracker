@@ -29,7 +29,7 @@ type LibraryToolbarProps = {
  * else lives in the filter sheet its button opens, which keeps the count of
  * applied filters visible here.
  *
- * @param root0 - Properties that configure the compact browsing toolbar.
+ * @param root0 - Props.
  * @param root0.action - Optional add-game control omitted from read-only libraries.
  * @param root0.filters - Current state used for search and the active-filter badge.
  * @param root0.onOpenFilters - Callback that opens the filter sheet.

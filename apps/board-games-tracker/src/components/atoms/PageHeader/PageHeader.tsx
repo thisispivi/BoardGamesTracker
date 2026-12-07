@@ -11,7 +11,7 @@ type PageHeaderProps = {
 /**
  * Consistent title, eyebrow, description, and action region.
  *
- * @param root0 - Properties that configure page header.
+ * @param root0 - Props.
  * @param root0.eyebrow - Optional context displayed above the page title.
  * @param root0.title - Localized heading displayed by the component.
  * @param root0.description - Localized explanatory text shown to the user.

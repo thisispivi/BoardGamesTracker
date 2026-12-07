@@ -19,7 +19,7 @@ type ProvidersProps = {
 /**
  * Client-side application providers.
  *
- * @param root0 - Properties that configure providers.
+ * @param root0 - Props.
  * @param root0.children - Content rendered inside the component.
  * @param root0.initialTheme - Theme resolved on the server for the first render.
  * @param root0.nonce - The request nonce that authorizes the theme script.

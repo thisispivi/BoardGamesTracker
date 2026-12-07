@@ -35,7 +35,7 @@ type AdminUserActionsProps = {
 /**
  * Guarded administrator controls for one user record.
  *
- * @param root0 - Properties that configure admin user actions.
+ * @param root0 - Props.
  * @param root0.user - Authenticated user displayed by the application shell.
  * @param root0.isSelf - Whether the managed account belongs to the current administrator.
  * @returns The rendered admin user actions.
@@ -53,8 +53,6 @@ export function AdminUserActions({
    *
    * The link is a credential, so it is never rendered: it goes to the clipboard
    * and nowhere else, which also keeps it off any shoulder-surfer's screen.
-   *
-   * @returns Nothing.
    */
   function copyResetLink(): void {
     const formData = new FormData();

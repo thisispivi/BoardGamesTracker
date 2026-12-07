@@ -21,7 +21,7 @@ type HomeHeroProps = {
  * An empty shelf swaps the picker and collection links for the two ways to
  * start one: adding a game by name or importing a BoardGameGeek export.
  *
- * @param root0 - Properties that configure the home hero.
+ * @param root0 - Props.
  * @param root0.emptyActions - Account-specific controls shown when the shelf is empty.
  * @param root0.firstName - Name used in the greeting.
  * @param root0.summary - Library snapshot supplying counts and covers.

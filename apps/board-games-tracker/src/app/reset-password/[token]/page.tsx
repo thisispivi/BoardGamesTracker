@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Lets a locked-out account owner choose a new password from a signed link.
  *
- * @param root0 - Properties that configure reset password page.
+ * @param root0 - Props.
  * @param root0.params - Dynamic route parameters supplied by Next.js.
  * @returns The rendered reset password page.
  */

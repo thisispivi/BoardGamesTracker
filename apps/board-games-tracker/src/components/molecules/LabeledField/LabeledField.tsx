@@ -9,7 +9,7 @@ type LabeledFieldProps = {
 /**
  * Wraps a form control in a label so the control gets its accessible name.
  *
- * @param root0 - Properties that configure one labelled field.
+ * @param root0 - Props.
  * @param root0.children - The input, select or textarea being labelled.
  * @param root0.label - Localized label shown above the control.
  * @returns The labelled field.

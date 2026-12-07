@@ -21,7 +21,7 @@ type GameFactsProps = {
  * Complexity keeps every meaningful decimal BoardGameGeek publishes, because
  * the bands used elsewhere in the app are derived from that exact value.
  *
- * @param root0 - Properties that configure the metadata row.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the row styles.
  * @param root0.game - Game whose table requirements are summarized.
  * @returns A compact, accessible list of game facts.

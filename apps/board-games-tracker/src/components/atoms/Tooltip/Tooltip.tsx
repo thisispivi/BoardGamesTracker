@@ -12,7 +12,7 @@ type TooltipProps = {
 /**
  * Accessible themed tooltip with consistent timing, spacing, and animation.
  *
- * @param root0 - Properties that configure tooltip.
+ * @param root0 - Props.
  * @param root0.children - Content rendered inside the component.
  * @param root0.content - Content displayed inside the tooltip.
  * @returns The rendered tooltip.

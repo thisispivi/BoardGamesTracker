@@ -24,7 +24,6 @@ const sensitiveKey =
  * @param level - Severity used for the structured log entry.
  * @param message - Stable event name recorded by the logger.
  * @param context - Scalar fields to record; secret-looking keys are dropped.
- * @returns Nothing.
  */
 export function log(
   level: LogLevel,

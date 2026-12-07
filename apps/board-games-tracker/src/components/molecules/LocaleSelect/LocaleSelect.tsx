@@ -11,7 +11,7 @@ type LocaleSelectProps = {
 /**
  * Server-backed language preference control.
  *
- * @param root0 - Properties that configure locale select.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the control wrapper.
  * @returns The rendered locale select.
  */

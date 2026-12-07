@@ -37,7 +37,7 @@ function loadWishlistPage(
 /**
  * Browses a filtered wishlist that loads further pages while scrolling.
  *
- * @param root0 - Properties that configure wishlist browser.
+ * @param root0 - Props.
  * @param root0.currency - The user's display currency.
  * @param root0.facetGames - Lightweight metadata used to populate complete filter choices.
  * @param root0.initialPage - Server-rendered first wishlist page.

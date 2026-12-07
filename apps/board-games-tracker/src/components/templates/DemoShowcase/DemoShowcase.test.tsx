@@ -40,7 +40,6 @@ function matchNoMedia(query: string): MediaQueryList {
  * Renders one page of the static demo.
  *
  * @param view - Demo page to render; the collection by default.
- * @returns Nothing.
  */
 function renderDemo(view: DemoView = "collection"): void {
   render(

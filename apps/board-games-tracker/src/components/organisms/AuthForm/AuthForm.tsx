@@ -47,7 +47,7 @@ type AuthFormProps = {
 /**
  * Email/password login, registration, and recovery form.
  *
- * @param root0 - Properties that configure auth form.
+ * @param root0 - Props.
  * @param root0.initialMode - Authentication mode shown when the form opens.
  * @param root0.allowSignUp - Whether the sign-up mode is available.
  * @param root0.bootstrapRequired - Whether the first administrator account still needs to be created.
@@ -69,8 +69,6 @@ export function AuthForm({
 
   /**
    * Returns the form to sign-in mode and clears completed-action notices.
-   *
-   * @returns Nothing.
    */
   function showSignIn(): void {
     setNotice(null);

@@ -62,7 +62,6 @@ function bggMetadata(bggId: number, name: string): BggMetadata {
  * Stores shared games holding placeholder metadata.
  *
  * @param bggIds - BoardGameGeek identifiers of the games to store.
- * @returns Nothing.
  */
 async function seedGames(bggIds: number[]): Promise<void> {
   await testDb
