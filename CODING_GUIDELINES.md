@@ -52,7 +52,9 @@ drizzle/          Generated migrations; never edit by hand
   React is in the wrong place; `helpers.ts` and `misc.ts` do not exist.
 - No barrels except `src/core/index.ts`. Import through `@/`, never `../`.
 - One component per file, named after it. Before adding a component, check
-  whether an existing one takes a prop instead.
+  whether an existing one takes a prop instead. A small private render helper
+  may stay beside its only user; once a second file needs it, it moves to its
+  own file at the right layer.
 
 | You are adding                      | It goes in                                         |
 | ----------------------------------- | -------------------------------------------------- |
