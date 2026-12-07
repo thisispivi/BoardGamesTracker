@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { libraryPageRequestSchema } from "@/core";
-import { getLibraryPage } from "@/server/collection";
+import { getLibraryPage } from "@/server/collection/library";
 import { log } from "@/server/logger";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";

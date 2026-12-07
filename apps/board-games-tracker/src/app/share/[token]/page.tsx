@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { StatGrid } from "@/components/molecules/StatGrid/StatGrid";
 import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/CollectionBrowser";
 import type { CollectionGame } from "@/core";
-import { getSharedLibrary } from "@/server/sharing";
+import { getSharedLibrary } from "@/server/sharing/sharing";
 import { cn } from "@/utils/cn";
 import { moneyNumberFormat } from "@/utils/currency";
 

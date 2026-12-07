@@ -9,8 +9,8 @@ import { RecentlyAdded } from "@/components/organisms/RecentlyAdded/RecentlyAdde
 import { ShelfPulse } from "@/components/organisms/ShelfPulse/ShelfPulse";
 import { UnplayedRail } from "@/components/organisms/UnplayedRail/UnplayedRail";
 import { WishlistSpotlight } from "@/components/organisms/WishlistSpotlight/WishlistSpotlight";
-import { getHomeSummary } from "@/server/home";
-import { getUserPreferences } from "@/server/preferences";
+import { getHomeSummary } from "@/server/home/summary";
+import { getUserPreferences } from "@/server/preferences/preferences";
 import { requireUser } from "@/server/session";
 
 /**

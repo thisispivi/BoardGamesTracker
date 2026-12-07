@@ -20,7 +20,7 @@ import { resolveClientIp } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
-import { createShareToken } from "@/server/sharing";
+import { createShareToken } from "@/server/sharing/sharing";
 import { oneYearSeconds } from "@/utils/duration";
 
 /**
