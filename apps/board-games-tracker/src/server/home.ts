@@ -11,18 +11,12 @@ import {
 } from "@/server/collection";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
-
-/** Covers fanned out in the home hero. */
-const showcaseSize = 5;
-
-/** Unplayed base games offered in the home rail. */
-const unplayedSize = 12;
-
-/** Latest collection additions listed on the home page. */
-const recentSize = 5;
-
-/** Wishlist covers previewed on the home page. */
-const wishlistPreviewSize = 4;
+import {
+  homeRecentSize,
+  homeShowcaseSize,
+  homeUnplayedSize,
+  homeWishlistPreviewSize,
+} from "@/utils/homeSummary";
 
 /**
  * Counts the library rows matching a predicate.
@@ -82,13 +76,13 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
           sql`(${games.imageChecksum} is not null or ${games.imageUrl} is not null) desc`,
           ...newestFirst,
         ],
-        showcaseSize,
+        homeShowcaseSize,
         0,
       ),
       selectCards(
         and(ownedBaseGame, eq(collectionItems.hasPlayed, false)),
         newestFirst,
-        unplayedSize,
+        homeUnplayedSize,
         0,
       ),
       db
@@ -97,7 +91,7 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
         .innerJoin(games, eq(collectionItems.gameId, games.id))
         .where(owned)
         .orderBy(...newestFirst)
-        .limit(recentSize),
+        .limit(homeRecentSize),
       selectCards(
         and(ownedBaseGame, gt(games.weight, 0)),
         [desc(games.weight), asc(games.name), asc(collectionItems.id)],
@@ -107,7 +101,7 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
       selectCards(
         locationCondition(userId, "wishlist"),
         newestFirst,
-        wishlistPreviewSize,
+        homeWishlistPreviewSize,
         0,
       ),
     ]);
