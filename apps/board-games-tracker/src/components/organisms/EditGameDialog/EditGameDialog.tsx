@@ -28,7 +28,7 @@ type EditGameDialogProps = {
  * Visibility belongs to the caller so the editor can be opened from a menu item
  * that unmounts itself, which a self-owned trigger could not survive.
  *
- * @param root0 - Properties that configure edit game dialog.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.game - Game record displayed or changed by the component.
  * @param root0.onOpenChange - Callback invoked with the next visibility of the editor.

@@ -23,7 +23,7 @@ type GameArtworkLinkProps = {
  * Nothing is drawn over the artwork, so the box stays readable at the small
  * sizes the library cards use; every action lives beside the image instead.
  *
- * @param root0 - Properties that configure the artwork link.
+ * @param root0 - Props.
  * @param root0.artworkClassName - Optional classes merged with the artwork box, for example to follow the link's height instead of staying square.
  * @param root0.className - Optional classes merged with the artwork size.
  * @param root0.eager - Whether the artwork should load with high priority.

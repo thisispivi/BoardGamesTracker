@@ -133,7 +133,7 @@ type GameFiltersProps = {
  * The layout responds to its container rather than the viewport, so one panel
  * serves the page-wide library and picker areas and the narrower filter sheet.
  *
- * @param root0 - Properties that configure the controlled filter panel.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.filters - Current filter and ordering state.
  * @param root0.games - Games used to derive the available taxonomy options.
@@ -425,7 +425,7 @@ type FilterFieldProps = {
 /**
  * Labels one filter control so the facet being narrowed is always identifiable.
  *
- * @param root0 - Properties that configure filter field.
+ * @param root0 - Props.
  * @param root0.children - The filter control the label describes.
  * @param root0.count - Number of active selections shown beside the label.
  * @param root0.hint - Summary shown when the control is not narrowing anything, or empty.

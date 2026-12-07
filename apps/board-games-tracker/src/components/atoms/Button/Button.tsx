@@ -34,7 +34,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
 /**
  * Reusable button primitive with product variants.
  *
- * @param root0 - Properties that configure button.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.variant - Product color variant applied to the control.
  * @param root0.size - Product size variant applied to the control.

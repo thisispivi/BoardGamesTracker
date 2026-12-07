@@ -10,7 +10,7 @@ type LibraryPageSkeletonProps = {
 /**
  * Reserves the page header, filter panel, and first card rows during navigation.
  *
- * @param root0 - Properties that describe the pending library page.
+ * @param root0 - Props.
  * @param root0.label - Localized loading text announced to assistive technology.
  * @returns A non-interactive skeleton matching the eventual library layout.
  */

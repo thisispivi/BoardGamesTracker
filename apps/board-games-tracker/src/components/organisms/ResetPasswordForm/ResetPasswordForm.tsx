@@ -21,7 +21,7 @@ type ResetPasswordFormProps = {
 /**
  * New-password form for an administrator-issued reset link.
  *
- * @param root0 - Properties that configure reset password form.
+ * @param root0 - Props.
  * @param root0.token - Password-reset token read from the route.
  * @returns The rendered reset password form.
  */

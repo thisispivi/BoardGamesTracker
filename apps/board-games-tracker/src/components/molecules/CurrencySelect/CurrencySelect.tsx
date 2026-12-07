@@ -17,7 +17,7 @@ type CurrencySelectProps = {
 /**
  * Immediately saves a supported ISO currency preference.
  *
- * @param root0 - Properties that configure currency select.
+ * @param root0 - Props.
  * @param root0.initialCurrency - Currency stored for the current user.
  * @returns The rendered currency select.
  */
@@ -33,7 +33,6 @@ export function CurrencySelect({
    * Persists a supported currency and refreshes server-rendered values.
    *
    * @param value - ISO currency code selected by the user.
-   * @returns Nothing.
    */
   function changeCurrency(value: string): void {
     if (!isCurrency(value)) return;

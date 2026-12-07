@@ -39,7 +39,7 @@ type LibraryFactProps = {
 /**
  * Prints one library figure above its caption.
  *
- * @param root0 - Properties that configure the figure.
+ * @param root0 - Props.
  * @param root0.icon - Pictogram shown beside the caption.
  * @param root0.label - Localized caption for the figure.
  * @param root0.value - Formatted figure, already localized.

@@ -27,7 +27,7 @@ type LibraryControlsProps = {
  * and the full panel opens on request in a sheet that sits below select and
  * popover layers. Both surfaces edit one controlled state.
  *
- * @param root0 - Properties that configure the library controls.
+ * @param root0 - Props.
  * @param root0.action - Add-game control shown in the bar, omitted from read-only libraries.
  * @param root0.filters - Current filter and ordering state.
  * @param root0.games - Games used to derive the available taxonomy options.

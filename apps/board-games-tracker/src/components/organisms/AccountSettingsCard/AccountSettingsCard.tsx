@@ -27,7 +27,7 @@ type AccountSettingsCardProps = {
 /**
  * Lets an account owner update credentials or permanently delete the account.
  *
- * @param root0 - Properties that configure the account settings card.
+ * @param root0 - Props.
  * @param root0.className - Classes merged with the card, typically its grid placement.
  * @param root0.email - The account's current email address.
  * @param root0.mailEnabled - Whether sensitive account actions require email confirmation.
@@ -47,7 +47,6 @@ export function AccountSettingsCard({
    * Submits an authenticated email-address change.
    *
    * @param event - The intercepted email form submission.
-   * @returns Nothing.
    */
   function changeEmail(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -70,7 +69,6 @@ export function AccountSettingsCard({
    * Submits a password update after verifying the current password.
    *
    * @param event - The intercepted password form submission.
-   * @returns Nothing.
    */
   function changePassword(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();

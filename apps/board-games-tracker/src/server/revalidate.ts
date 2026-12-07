@@ -17,8 +17,6 @@ const libraryRoutes = [
  * Adding, editing, or removing one entry changes the collection and wishlist
  * grids, the dashboard counters, the statistics charts, and the picker pool at
  * once, so they are invalidated together rather than per call site.
- *
- * @returns Nothing.
  */
 export function revalidateLibraryRoutes(): void {
   for (const route of libraryRoutes) {
@@ -28,8 +26,6 @@ export function revalidateLibraryRoutes(): void {
 
 /**
  * Revalidates the account settings page, such as after a sharing change.
- *
- * @returns Nothing.
  */
 export function revalidateSettingsRoutes(): void {
   revalidatePath("/settings");
@@ -37,8 +33,6 @@ export function revalidateSettingsRoutes(): void {
 
 /**
  * Revalidates the administrator console after an account or catalog change.
- *
- * @returns Nothing.
  */
 export function revalidateAdminRoutes(): void {
   revalidatePath("/admin");
@@ -46,8 +40,6 @@ export function revalidateAdminRoutes(): void {
 
 /**
  * Revalidates every route below the root layout, such as after a locale change.
- *
- * @returns Nothing.
  */
 export function revalidateAllRoutes(): void {
   revalidatePath("/", "layout");
@@ -55,8 +47,6 @@ export function revalidateAllRoutes(): void {
 
 /**
  * Revalidates the account settings page along with every library route.
- *
- * @returns Nothing.
  */
 export function revalidateAccountRoutes(): void {
   revalidateSettingsRoutes();
@@ -67,8 +57,6 @@ export function revalidateAccountRoutes(): void {
  * Revalidates the administrator console along with every library route.
  *
  * Game metadata is shared, so one correction changes what every user sees.
- *
- * @returns Nothing.
  */
 export function revalidateSharedGameRoutes(): void {
   revalidateAdminRoutes();

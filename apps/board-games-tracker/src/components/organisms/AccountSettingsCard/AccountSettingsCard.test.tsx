@@ -25,7 +25,6 @@ afterEach(() => {
  * Renders the account card for an address on a server with or without mail.
  *
  * @param mailEnabled - Whether the server can send verification email.
- * @returns Nothing.
  */
 function renderCard(mailEnabled: boolean): void {
   render(

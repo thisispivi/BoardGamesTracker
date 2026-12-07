@@ -25,7 +25,7 @@ type ShelfPulseProps = {
  * Played games get the large tile, the heaviest game sits over its own cover,
  * and spending and expansions share the remaining row.
  *
- * @param root0 - Properties that configure the shelf summary.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used for the money spent.
  * @param root0.summary - Library snapshot supplying every figure.
  * @returns A four-tile summary of the collection.
@@ -104,7 +104,7 @@ type PlayedRingProps = {
  *
  * The ring is decorative because the tile beside it states the same figure.
  *
- * @param root0 - Properties that configure the ring.
+ * @param root0 - Props.
  * @param root0.ratio - Played share between zero and one.
  * @param root0.share - Localized percentage printed inside the ring.
  * @returns A hidden-from-assistive-technology progress ring.
@@ -156,7 +156,7 @@ type HeaviestGameProps = {
 /**
  * Shows the heaviest base game over its cover, or explains why the tile is empty.
  *
- * @param root0 - Properties that configure the tile.
+ * @param root0 - Props.
  * @param root0.game - Heaviest rated base game, or null.
  * @returns A wide tile naming the game and its weight.
  */

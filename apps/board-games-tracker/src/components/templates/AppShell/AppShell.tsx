@@ -26,7 +26,7 @@ type AppShellProps = {
  * It imports no server-only module, so the static demo renders the same
  * sidebar, sticky mobile header, and navigation drawer as the product.
  *
- * @param root0 - Properties that configure app shell.
+ * @param root0 - Props.
  * @param root0.accountAction - Control shown under the user card, such as sign-out.
  * @param root0.assetBasePath - Static deployment prefix for the logo asset.
  * @param root0.children - Content rendered inside the component.

@@ -7,8 +7,6 @@ import { StatsCharts } from "@/components/organisms/StatsCharts/StatsCharts";
 
 /**
  * Renders the chart dashboard with rated games and no other collection data.
- *
- * @returns Nothing.
  */
 function renderCharts(): void {
   render(

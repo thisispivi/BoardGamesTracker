@@ -49,7 +49,7 @@ type GlobalErrorProps = {
  * comes from the locale cookie rather than from next-intl, and it is resolved after hydration so
  * the server-rendered and client-rendered markup agree.
  *
- * @param root0 - Properties that configure global error.
+ * @param root0 - Props.
  * @param root0.error - Error captured by the nearest Next.js error boundary.
  * @param root0.reset - Callback that asks Next.js to retry rendering the boundary.
  * @returns The rendered global error.

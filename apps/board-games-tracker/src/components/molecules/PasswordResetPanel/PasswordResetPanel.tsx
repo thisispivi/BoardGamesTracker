@@ -10,7 +10,7 @@ type PasswordResetPanelProps = {
 /**
  * Frames either password-recovery form, or explains that the link has expired.
  *
- * @param root0 - Properties that configure password reset panel.
+ * @param root0 - Props.
  * @param root0.children - Recovery form, or null once the link is unusable.
  * @returns The rendered recovery card.
  */

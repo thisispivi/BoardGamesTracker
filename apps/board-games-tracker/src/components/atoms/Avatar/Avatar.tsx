@@ -17,7 +17,7 @@ type AvatarProps = {
  * beside it, so it is hidden from assistive technology instead of repeating
  * the same identity twice. A name with no letters falls back to a person icon.
  *
- * @param root0 - Properties that configure avatar.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the component styles, typically the size.
  * @param root0.name - Full account name abbreviated by the badge.
  * @returns The rendered avatar.

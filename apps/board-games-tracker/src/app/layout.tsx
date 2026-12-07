@@ -36,8 +36,6 @@ export const viewport: Viewport = appViewport;
 /**
  * Root document shell with locale, theme, and toast providers.
  *
- * @param root0 - Properties that configure root layout.
- * @param root0.children - Content rendered inside the component.
  * @returns The rendered root layout.
  */
 export default async function RootLayout({

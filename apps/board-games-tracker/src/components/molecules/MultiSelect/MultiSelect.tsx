@@ -24,7 +24,7 @@ type MultiSelectProps = {
 /**
  * Searchable, animated multi-select popover with a bounded scrollable option list.
  *
- * @param root0 - Properties that configure multi select.
+ * @param root0 - Props.
  * @param root0.ariaLabel - Accessible name announced for the control.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.clearLabel - Localized label for clearing every selection.
@@ -74,7 +74,6 @@ export function MultiSelect({
    * Toggles one facet while preserving the order of the available options.
    *
    * @param value - The facet value whose selected state is being flipped.
-   * @returns Nothing.
    */
   function toggleValue(value: string) {
     const next = new Set(values);

@@ -34,7 +34,7 @@ type CoverFanProps = {
  * The covers spring from the stack into place once, drawing the eye to the
  * shelf before the rest of the page; with reduced motion they start at rest.
  *
- * @param root0 - Properties that configure the cover fan.
+ * @param root0 - Props.
  * @param root0.className - Classes merged with the fan container, typically spacing.
  * @param root0.games - Games in display priority, front cover first; extras beyond five are ignored.
  * @param root0.label - Accessible name of the cover list.

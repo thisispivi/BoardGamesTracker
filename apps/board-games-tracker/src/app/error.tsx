@@ -17,7 +17,7 @@ type ErrorBoundaryProps = {
 /**
  * Isolates unexpected render failures without leaking stack traces.
  *
- * @param root0 - Properties that configure error boundary.
+ * @param root0 - Props.
  * @param root0.error - Error captured by the nearest Next.js error boundary.
  * @param root0.reset - Callback that asks Next.js to retry rendering the boundary.
  * @returns The rendered error boundary.
@@ -39,8 +39,6 @@ export default function ErrorBoundary({
    * deployment, for example, can never be found by this build. Re-rendering
    * would fail identically, so the page is loaded again to pick up the current
    * deployment. Client render failures keep the cheaper boundary reset.
-   *
-   * @returns Nothing.
    */
   function recover(): void {
     if (error.digest) {

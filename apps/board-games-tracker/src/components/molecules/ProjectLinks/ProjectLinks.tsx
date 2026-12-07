@@ -45,8 +45,6 @@ type ProjectLinksProps = {
  * Both destinations are third-party origins, so they open in a new context
  * without passing the current document as a referrer.
  *
- * @param root0 - Properties that configure the project links.
- * @param root0.className - Optional classes merged with the layout styles.
  * @returns The rendered external project links.
  */
 export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {

@@ -64,7 +64,7 @@ type AddGameDialogProps = {
 /**
  * Debounced search dialog for adding a title or pasted BGG game URL.
  *
- * @param root0 - Properties that configure add game dialog.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.destination - Library section that receives the selected game.
  * @returns The rendered add game dialog.
@@ -98,7 +98,6 @@ export function AddGameDialog({
    * Resets ephemeral search state whenever the dialog is dismissed.
    *
    * @param nextOpen - Next open state emitted by the dialog primitive.
-   * @returns Nothing.
    */
   function changeOpen(nextOpen: boolean): void {
     setOpen(nextOpen);
@@ -117,7 +116,6 @@ export function AddGameDialog({
    * Clears stale discovery state immediately while the user keeps typing.
    *
    * @param nextQuery - Latest search text entered by the user.
-   * @returns Nothing.
    */
   function changeQuery(nextQuery: string): void {
     setQuery(nextQuery);
@@ -365,7 +363,7 @@ type SelectedGameFormProps = {
 /**
  * Editable local details after a trusted discovery result has been selected.
  *
- * @param root0 - Properties that configure selected game form.
+ * @param root0 - Props.
  * @param root0.action - Server action invoked by the form.
  * @param root0.adding - Whether the add operation is pending.
  * @param root0.currency - ISO currency code used to format monetary values.

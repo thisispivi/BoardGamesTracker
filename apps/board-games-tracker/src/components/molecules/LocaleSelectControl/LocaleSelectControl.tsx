@@ -22,7 +22,7 @@ type LocaleSelectControlProps = {
  * panel is stacked above the mobile navigation drawer, so the same control
  * serves the sidebar, the signed-out header, and the drawer.
  *
- * @param root0 - Properties that configure locale select control.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the control wrapper.
  * @param root0.initialLocale - Locale stored for the current user.
  * @returns The rendered locale select control.
@@ -39,7 +39,6 @@ export function LocaleSelectControl({
    * Persists a supported locale and refreshes translated server content.
    *
    * @param value - Application locale selected by the user.
-   * @returns Nothing.
    */
   function changeLocale(value: string): void {
     if (!isLocale(value) || value === locale) return;

@@ -9,22 +9,16 @@ afterEach(cleanup);
 class TestResizeObserver implements ResizeObserver {
   /**
    * Stops observing every element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   disconnect() {}
 
   /**
    * Starts observing an element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   observe() {}
 
   /**
    * Stops observing an element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   unobserve() {}
 }
@@ -40,15 +34,11 @@ class TestIntersectionObserver implements IntersectionObserver {
 
   /**
    * Stops observing every element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   disconnect() {}
 
   /**
    * Starts observing an element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   observe() {}
 
@@ -63,8 +53,6 @@ class TestIntersectionObserver implements IntersectionObserver {
 
   /**
    * Stops observing an element in the no-op test implementation.
-   *
-   * @returns Nothing.
    */
   unobserve() {}
 }

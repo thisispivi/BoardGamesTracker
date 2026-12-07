@@ -33,7 +33,7 @@ type LoginPageProps = {
  * first-administrator setup depends on the live database and must never be
  * decided, or attempted, while the application is being built.
  *
- * @param root0 - Properties that configure login page.
+ * @param root0 - Props.
  * @param root0.searchParams - URL query parameters supplied by Next.js.
  * @returns The rendered login page.
  */

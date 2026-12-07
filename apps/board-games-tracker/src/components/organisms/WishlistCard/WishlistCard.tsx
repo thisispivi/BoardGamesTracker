@@ -29,7 +29,7 @@ type PurchaseDialogProps = {
 /**
  * Purchase dialog that promotes one wishlist item into the owned collection.
  *
- * @param root0 - Properties that configure purchase dialog.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.game - Game record displayed or changed by the component.
  * @returns A dialog that moves a wishlist game into the collection.
@@ -121,7 +121,7 @@ type WishlistCardProps = {
 /**
  * Horizontal wishlist card matching the collection card, with purchase and removal actions.
  *
- * @param root0 - Properties that configure wishlist card.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.eager - Whether the artwork should load with high priority.
  * @param root0.game - Game record displayed or changed by the component.

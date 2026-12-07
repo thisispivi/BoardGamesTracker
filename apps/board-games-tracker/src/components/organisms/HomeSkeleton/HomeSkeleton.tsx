@@ -8,7 +8,7 @@ type HomeSkeletonProps = {
 /**
  * Reserves the hero and shelf summary while the home page loads.
  *
- * @param root0 - Properties that describe the pending page.
+ * @param root0 - Props.
  * @param root0.label - Localized loading text announced to assistive technology.
  * @returns A non-interactive placeholder shaped like the home page.
  */

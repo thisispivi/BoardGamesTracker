@@ -35,7 +35,7 @@ type TriggerWithTooltipProps = {
  * The tooltip wraps the dialog trigger rather than the other way round, so the
  * trigger keeps control of the element it renders.
  *
- * @param root0 - Properties that configure the wrapper.
+ * @param root0 - Props.
  * @param root0.children - Dialog trigger rendered by the wrapper.
  * @param root0.tooltip - Localized explanation, when the caller supplies one.
  * @returns The trigger, explained on hover when a tooltip was given.
@@ -50,7 +50,7 @@ function TriggerWithTooltip({
 /**
  * Animated in-app confirmation dialog for a server-side form action.
  *
- * @param root0 - Properties that configure confirm dialog.
+ * @param root0 - Props.
  * @param root0.action - Server action invoked by the form.
  * @param root0.cancelLabel - Localized label for the cancel control.
  * @param root0.confirmLabel - Localized label for the confirmation control.

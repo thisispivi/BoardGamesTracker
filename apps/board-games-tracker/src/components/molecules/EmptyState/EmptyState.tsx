@@ -18,7 +18,7 @@ type EmptyStateProps = {
  * Covers both "nothing here yet", which supplies a title and an action, and
  * "nothing matched", which supplies only a short line of text.
  *
- * @param root0 - Properties that configure empty state.
+ * @param root0 - Props.
  * @param root0.action - Optional control offering the next step.
  * @param root0.className - Optional classes merged with the component styles.
  * @param root0.description - Supporting sentence explaining the state.

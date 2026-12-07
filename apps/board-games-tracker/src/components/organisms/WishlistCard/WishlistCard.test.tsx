@@ -45,8 +45,6 @@ const game: CollectionGame = {
 
 /**
  * Renders the wishlist card inside the English message provider.
- *
- * @returns Nothing.
  */
 function renderCard(): void {
   render(

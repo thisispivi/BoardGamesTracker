@@ -13,7 +13,6 @@ import type { CollectionActionState } from "@/core";
  *
  * @param state - Latest state returned by `useActionState`.
  * @param onSuccess - Work to run once a successful outcome has been announced.
- * @returns Nothing.
  */
 export function useActionFeedback(
   state: CollectionActionState,

@@ -23,8 +23,6 @@ type FavoriteControlProps = { game: CollectionGame };
 /**
  * Favorite toggle placed beside the card actions rather than over the artwork.
  *
- * @param root0 - Properties that configure favorite control.
- * @param root0.game - Game record displayed or changed by the component.
  * @returns A favorite toggle for the game.
  */
 function FavoriteControl({ game }: FavoriteControlProps): ReactNode {
@@ -61,7 +59,7 @@ type PlayedControlProps = { game: CollectionGame };
 /**
  * Marks an owned game as played or not played from its card.
  *
- * @param root0 - Properties that configure the played-status control.
+ * @param root0 - Props.
  * @param root0.game - Owned game whose private played status may change.
  * @returns An accessible played-status toggle.
  */
@@ -101,7 +99,7 @@ type CollectionCostProps = {
 /**
  * Renders a recorded price or the gifted label without implying a zero price.
  *
- * @param root0 - Properties that configure collection cost.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.game - Game record displayed or changed by the component.
  * @returns The formatted purchase cost, or null when no price was recorded.
@@ -133,7 +131,7 @@ type ExpansionRowProps = {
 /**
  * Compact expansion line showing artwork, year, price, and its own actions.
  *
- * @param root0 - Properties that configure the expansion row.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.game - Expansion record displayed or changed by the component.
  * @param root0.readOnly - Whether mutation controls must be omitted.
@@ -179,7 +177,7 @@ type GameCardProps = {
 /**
  * Collection card with its owner controls and the expansions grouped under it.
  *
- * @param root0 - Properties that configure game card.
+ * @param root0 - Props.
  * @param root0.compact - Whether to render the single-line expansion presentation.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.eager - Whether the artwork should load with high priority.

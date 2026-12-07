@@ -50,7 +50,7 @@ type SharedStatsProps = {
 /**
  * Summarizes the deliberately shared games without exposing extra personal data.
  *
- * @param root0 - Properties that configure the shared library page.
+ * @param root0 - Props.
  * @param root0.currency - The owner's display currency.
  * @param root0.games - The games the owner chose to publish.
  * @param root0.sharePrices - Whether the owner chose to reveal prices.
@@ -97,7 +97,7 @@ async function SharedStats({ currency, games, sharePrices }: SharedStatsProps) {
 /**
  * One read-only library section with its own search and filters.
  *
- * @param root0 - Properties that configure shared section.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.games - Game records available to the component.
  * @param root0.icon - Decorative icon rendered beside the label.
@@ -134,7 +134,7 @@ function SharedSection({
 /**
  * Public, link-only view of a library someone chose to share.
  *
- * @param root0 - Properties that configure shared library page.
+ * @param root0 - Props.
  * @param root0.params - Dynamic route parameters supplied by Next.js.
  * @returns The rendered shared library page.
  */

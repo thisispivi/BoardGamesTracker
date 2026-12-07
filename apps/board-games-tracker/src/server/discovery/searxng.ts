@@ -203,7 +203,6 @@ export async function searchViaSearxng(
    *
    * @param results - Untrusted metasearch results to parse.
    * @param into - Candidate map populated by stable BGG identifier.
-   * @returns Nothing.
    */
   function collect(
     results: SearchResult[],

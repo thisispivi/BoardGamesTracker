@@ -36,7 +36,7 @@ type AppNavigationProps = {
 /**
  * Active navigation, mobile drawer, and session sign-out.
  *
- * @param root0 - Properties that configure app navigation.
+ * @param root0 - Props.
  * @param root0.accountAction - Control shown under the user in the drawer, such as sign-out.
  * @param root0.assetBasePath - Static deployment prefix for the drawer logo asset.
  * @param root0.hasSettings - Whether the settings page exists, which the static demo omits.

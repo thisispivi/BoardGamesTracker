@@ -13,8 +13,6 @@ type AuthenticatedLayoutProps = {
 /**
  * Authenticated product shell with server-validated authorization.
  *
- * @param root0 - Properties that configure authenticated layout.
- * @param root0.children - Content rendered inside the component.
  * @returns The rendered authenticated layout.
  */
 export default async function AuthenticatedLayout({

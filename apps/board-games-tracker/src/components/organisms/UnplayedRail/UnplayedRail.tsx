@@ -16,7 +16,7 @@ type UnplayedRailProps = {
  * The rail scrolls with snap points and is keyboard focusable, so arrow keys
  * reach covers beyond the viewport. With nothing left unplayed it says so.
  *
- * @param root0 - Properties that configure the rail.
+ * @param root0 - Props.
  * @param root0.games - Unplayed base games in display order.
  * @returns A titled, horizontally scrolling list of covers.
  */

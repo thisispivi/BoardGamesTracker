@@ -16,7 +16,7 @@ type GameArtworkProps = {
 /**
  * Responsive game-box artwork with a polished text fallback.
  *
- * @param root0 - Properties that configure game artwork.
+ * @param root0 - Props.
  * @param root0.eager - Whether the artwork should load with high priority.
  * @param root0.name - Game name used for accessible artwork text.
  * @param root0.imageUrl - Validated artwork URL, when the game has one.

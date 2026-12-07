@@ -36,7 +36,7 @@ type StatGridProps = {
  * The tint separates one family of figures from another at a glance, so a
  * caller ordering figures by subject can colour each run accordingly.
  *
- * @param root0 - Properties that configure stat grid.
+ * @param root0 - Props.
  * @param root0.className - Optional classes merged with the component styles, typically the responsive column count.
  * @param root0.stats - Figures rendered in source order.
  * @returns The rendered stat grid, or null when there is nothing to show.

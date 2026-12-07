@@ -48,7 +48,7 @@ type CollectionBrowserProps = {
 /**
  * Browses base games with their expansions, loading further pages while scrolling.
  *
- * @param root0 - Properties that configure collection browser.
+ * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.quickAction - Optional add-game trigger for the compact toolbar.
  * @param root0.source - Private first page and facets, or the games of a public share, which is read-only.

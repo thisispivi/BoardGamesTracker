@@ -24,7 +24,7 @@ type RangeFieldProps = {
  * the lower endpoint can never overtake the upper one whichever control moved.
  * A half-typed entry is ignored until it parses as a number.
  *
- * @param root0 - Properties that configure range field.
+ * @param root0 - Props.
  * @param root0.bounds - Inclusive lowest and highest values the control offers.
  * @param root0.maximumLabel - Accessible name for the upper thumb and entry.
  * @param root0.minimumLabel - Accessible name for the lower thumb and entry.
@@ -48,7 +48,6 @@ export function RangeField({
    *
    * @param endpoint - Range endpoint the numeric entry controls.
    * @param entry - Raw text currently held by the numeric entry.
-   * @returns Nothing.
    */
   function commitEndpoint(endpoint: "max" | "min", entry: string): void {
     const parsed = Number(entry);
@@ -116,7 +115,7 @@ type RangeEntryProps = {
  * The unit is decorative: the accessible name supplied by the caller already
  * states it, so repeating it would double the announcement.
  *
- * @param root0 - Properties that configure range entry.
+ * @param root0 - Props.
  * @param root0.label - Accessible name announced for the endpoint.
  * @param root0.onCommit - Callback invoked with the raw text of every edit.
  * @param root0.unit - Localized unit suffix displayed after the value.

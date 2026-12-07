@@ -75,7 +75,6 @@ function readServerDemoLocale(): AppLocale {
  * Stores a supported language for every demo page and re-renders this tab.
  *
  * @param value - Language picked in the dropdown; unsupported values are ignored.
- * @returns Nothing.
  */
 function storeDemoLocale(value: string): void {
   if (!isLocale(value)) return;

@@ -37,8 +37,6 @@ afterEach(() => {
 
 /**
  * Renders the sign-in form with mail delivery configured.
- *
- * @returns Nothing.
  */
 function renderSignIn(): void {
   render(

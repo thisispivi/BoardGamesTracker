@@ -14,7 +14,7 @@ type SectionHeadingProps = {
  * Shares the eyebrow tracking and display face used by `PageHeader` so a
  * section reads one clear step below the page title.
  *
- * @param root0 - Properties that configure section heading.
+ * @param root0 - Props.
  * @param root0.description - Optional supporting sentence shown under the title.
  * @param root0.eyebrow - Short context label displayed above the title.
  * @param root0.meta - Optional counts or controls aligned to the trailing edge.

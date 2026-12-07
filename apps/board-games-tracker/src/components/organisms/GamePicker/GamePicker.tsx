@@ -46,7 +46,7 @@ type GamePickerProps = { games: CollectionGame[] };
 /**
  * Animated filter-and-reel experience for choosing a collection game.
  *
- * @param root0 - Properties that configure game picker.
+ * @param root0 - Props.
  * @param root0.games - Game records available to the component.
  * @returns The rendered game picker.
  */
@@ -74,8 +74,6 @@ export function GamePicker({ games }: GamePickerProps): ReactNode {
 
   /**
    * Runs a cover reel that decelerates onto a preselected eligible game.
-   *
-   * @returns Nothing.
    */
   function spin(): void {
     if (candidates.length === 0 || spinning) {
@@ -107,7 +105,6 @@ export function GamePicker({ games }: GamePickerProps): ReactNode {
    * Reveals a manually chosen candidate and scrolls the stage below the filters into view.
    *
    * @param gameId - Stable identifier of the chosen game.
-   * @returns Nothing.
    */
   function selectCandidate(gameId: string): void {
     setSelectedId(gameId);
@@ -243,7 +240,7 @@ type PossibleGamesDialogProps = {
 /**
  * Opens the complete eligible-game set as a responsive cover gallery.
  *
- * @param root0 - Properties that configure possible games dialog.
+ * @param root0 - Props.
  * @param root0.candidates - Games eligible for display or selection.
  * @param root0.onSelect - Callback invoked with the selected game identifier.
  * @returns A dialog listing games that satisfy the current filters.
@@ -355,7 +352,7 @@ type CoverReelProps = {
 /**
  * Displays eligible covers and decelerates the active run beneath the marker.
  *
- * @param root0 - Properties that configure cover reel.
+ * @param root0 - Props.
  * @param root0.candidates - Games eligible for display or selection.
  * @param root0.cardRef - Reference that receives the winning card element.
  * @param root0.onComplete - Callback invoked after the reel settles on a winner.
