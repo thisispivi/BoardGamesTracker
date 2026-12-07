@@ -1,0 +1,64 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/server/db", async () => ({
+  db: (await import("@/test/database")).testDb,
+}));
+
+import { getAdminGamesPage } from "@/server/admin/games";
+import { collectionItems, games, user } from "@/server/db/schema";
+import { setupTestDatabase, testDb } from "@/test/database";
+
+setupTestDatabase();
+beforeEach(async () => {
+  await testDb.delete(collectionItems);
+  await testDb.delete(games);
+  await testDb.delete(user);
+});
+
+describe("getAdminGamesPage", () => {
+  it("matches a number against the BGG id as well as the name", async () => {
+    await testDb.insert(games).values([
+      { bggId: 174_430, name: "Gloomhaven" },
+      { bggId: 1, name: "Die Macher" },
+    ]);
+
+    const page = await getAdminGamesPage(1, "174430");
+
+    expect(page.games.map((game) => game.name)).toEqual(["Gloomhaven"]);
+  });
+
+  it("clamps an out-of-range page to the last one", async () => {
+    await testDb.insert(games).values(
+      Array.from({ length: 21 }, (_, index) => ({
+        bggId: index + 1,
+        name: `Game ${String(index + 1).padStart(2, "0")}`,
+      })),
+    );
+
+    const page = await getAdminGamesPage(99, "");
+
+    expect(page).toMatchObject({ page: 2, pages: 2 });
+    expect(page.games.map((game) => game.name)).toEqual(["Game 21"]);
+  });
+
+  it("counts every account that lists the game", async () => {
+    await testDb.insert(user).values([
+      { id: "first", name: "First", email: "first@example.com" },
+      { id: "second", name: "Second", email: "second@example.com" },
+    ]);
+    const [game] = await testDb
+      .insert(games)
+      .values({ bggId: 13, name: "Catan" })
+      .returning({ id: games.id });
+    if (!game) throw new Error("Game was not stored.");
+    await testDb.insert(collectionItems).values([
+      { gameId: game.id, userId: "first" },
+      { gameId: game.id, owned: false, userId: "second", wishlist: true },
+    ]);
+
+    const page = await getAdminGamesPage(1, "Catan");
+
+    expect(page.games[0]?.owners).toBe(2);
+  });
+});
