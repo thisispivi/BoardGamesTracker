@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { checksumSchema } from "@/core";
 import { db } from "@/server/db";
 import { gameImages } from "@/server/db/schema";
+import { oneYearSeconds } from "@/utils/duration";
 
 /**
  * Serves immutable, content-addressed game artwork stored in PostgreSQL.
@@ -27,7 +28,7 @@ export async function GET(
 
   const etag = `"${checksum.data}"`;
   const cacheHeaders = {
-    "Cache-Control": `public, max-age=${365 * 24 * 60 * 60}, immutable`,
+    "Cache-Control": `public, max-age=${oneYearSeconds}, immutable`,
     ETag: etag,
   };
   if (request.headers.get("if-none-match") === etag) {

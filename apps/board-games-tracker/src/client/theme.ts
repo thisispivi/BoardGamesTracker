@@ -1,6 +1,7 @@
 "use client";
 
 import type { AppTheme } from "@/core";
+import { oneYearSeconds } from "@/utils/duration";
 
 /**
  * Keeps the server-readable theme cookie aligned with next-themes storage.
@@ -9,5 +10,5 @@ import type { AppTheme } from "@/core";
  * @returns Nothing.
  */
 export function persistThemeCookie(theme: AppTheme): void {
-  document.cookie = `theme=${theme}; Path=/; Max-Age=${365 * 24 * 60 * 60}; SameSite=Lax`;
+  document.cookie = `theme=${theme}; Path=/; Max-Age=${oneYearSeconds}; SameSite=Lax`;
 }

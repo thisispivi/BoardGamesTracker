@@ -13,6 +13,18 @@ import {
 /** Fixed clock that keeps the fictional account's relative dates reproducible. */
 export const demoNow = new Date("2026-10-06T12:00:00Z");
 
+const dayMs = 24 * 60 * 60 * 1_000;
+
+/**
+ * Dates the fictional additions one day apart, newest first.
+ *
+ * @param index - Position in the newest-first collection, starting at 0.
+ * @returns When that game was added, `index + 1` days before `demoNow`.
+ */
+export function demoAddedAt(index: number): Date {
+  return new Date(demoNow.getTime() - (index + 1) * dayMs);
+}
+
 /**
  * Loads the fictional library with artwork served beneath the demo's base path.
  *
@@ -46,7 +58,7 @@ export function summarizeDemoLibrary(library: DemoLibrary): HomeSummary {
     recentlyAdded: library.collection
       .slice(0, homeRecentSize)
       .map((game, index) => ({
-        addedAt: new Date(demoNow.getTime() - (index + 1) * 86_400_000),
+        addedAt: demoAddedAt(index),
         game,
       })),
     showcase: pickShowcase(baseGames),
