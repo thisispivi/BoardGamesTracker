@@ -6,12 +6,8 @@ import type { ReactNode } from "react";
 
 import { Flag } from "@/components/atoms/Flag/Flag";
 import { Select } from "@/components/atoms/Select/Select";
-
-/** Supported languages with the flag that identifies each one. */
-const localeOptions = [
-  { locale: "en", country: "gb", label: "English" },
-  { locale: "it", country: "it", label: "Italiano" },
-] as const;
+import { localeSchema } from "@/core";
+import { localeLabels } from "@/i18n/config";
 
 /** Current language and the caller's preference update handler. */
 type LocalePickerProps = {
@@ -36,12 +32,12 @@ export function LocalePicker({
     <Select
       ariaLabel={t("locale.language")}
       onValueChange={onValueChange}
-      options={localeOptions.map((option) => ({
-        value: option.locale,
+      options={localeSchema.options.map((option) => ({
+        value: option,
         label: (
           <span className="flex items-center gap-2.5">
-            <Flag className="size-5" country={option.country} />
-            <span>{option.label}</span>
+            <Flag className="size-5" country={localeLabels[option].country} />
+            <span>{localeLabels[option].label}</span>
           </span>
         ),
       }))}

@@ -19,8 +19,14 @@ import { WishlistSpotlight } from "@/components/organisms/WishlistSpotlight/Wish
 import { AppShell } from "@/components/templates/AppShell/AppShell";
 import { Providers } from "@/components/templates/Providers/Providers";
 import type { AppLocale, DemoLibrary, DemoView } from "@/core";
-import { isLocale } from "@/i18n/config";
+import { defaultLocale, isLocale } from "@/i18n/config";
 import { demoNow, summarizeDemoLibrary } from "@/utils/demoLibrary";
+
+/** Message catalogs bundled into the static demo, one per supported locale. */
+const demoMessages = { en: english, it: italian } satisfies Record<
+  AppLocale,
+  typeof english
+>;
 
 /** Browser storage key that keeps the demo language across static pages. */
 const demoLocaleStorageKey = "demoLocale";
@@ -49,20 +55,20 @@ function subscribeToDemoLocale(listener: () => void): () => void {
 /**
  * Reads the language the visitor picked on an earlier demo page.
  *
- * @returns The stored supported language, or English when none or an unknown one is stored.
+ * @returns The stored supported language, or the default locale when none or an unknown one is stored.
  */
 function readDemoLocale(): AppLocale {
   const stored = window.localStorage.getItem(demoLocaleStorageKey);
-  return isLocale(stored) ? stored : "en";
+  return isLocale(stored) ? stored : defaultLocale;
 }
 
 /**
  * Supplies the language of the statically rendered HTML.
  *
- * @returns English, which every exported page is prerendered in.
+ * @returns The default locale, which every exported page is prerendered in.
  */
 function readServerDemoLocale(): AppLocale {
-  return "en";
+  return defaultLocale;
 }
 
 /**
@@ -109,7 +115,7 @@ export function DemoShowcase({
   return (
     <NextIntlClientProvider
       locale={locale}
-      messages={locale === "it" ? italian : english}
+      messages={demoMessages[locale]}
       now={demoNow}
       timeZone="Europe/Berlin"
     >
