@@ -15,6 +15,7 @@ import {
   togglePlayedAction,
 } from "@/server/actions/collection";
 import { cn } from "@/utils/cn";
+import { moneyNumberFormat } from "@/utils/currency";
 
 /** Game record used by the optimistic favorite control. */
 type FavoriteControlProps = { game: CollectionGame };
@@ -116,11 +117,7 @@ function CollectionCost({ currency, game }: CollectionCostProps): ReactNode {
       <span className="text-foreground font-semibold">
         {game.gifted
           ? t("game.gifted")
-          : format.number(game.moneySpent, {
-              style: "currency",
-              currency,
-              maximumFractionDigits: 2,
-            })}
+          : format.number(game.moneySpent, moneyNumberFormat(currency))}
       </span>
     </>
   );

@@ -1,5 +1,7 @@
 import { useFormatter } from "next-intl";
 
+import { moneyNumberFormat } from "@/utils/currency";
+
 /**
  * Formats money in the given currency with the active locale.
  *
@@ -12,10 +14,5 @@ export function useCurrencyFormatter(
 ): (value: number) => string {
   const format = useFormatter();
 
-  return (value) =>
-    format.number(value, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    });
+  return (value) => format.number(value, moneyNumberFormat(currency));
 }

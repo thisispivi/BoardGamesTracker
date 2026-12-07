@@ -36,3 +36,21 @@ export function isCurrency(value: unknown): value is Currency {
 export function getCurrencySymbol(currency: Currency): string {
   return currencySymbols[currency];
 }
+
+/**
+ * Builds the number-format options every money amount in the application uses.
+ *
+ * Server pages pass them to `getFormatter` and client components to
+ * `useFormatter`, so an owner and a visitor to a shared library see the same
+ * figure.
+ *
+ * @param currency - ISO 4217 code the amount is expressed in.
+ * @param maximumFractionDigits - Cap on decimals; charts use 0 for round bounds.
+ * @returns Options for `format.number`.
+ */
+export function moneyNumberFormat(
+  currency: string,
+  maximumFractionDigits = 2,
+): { currency: string; maximumFractionDigits: number; style: "currency" } {
+  return { style: "currency", currency, maximumFractionDigits };
+}
