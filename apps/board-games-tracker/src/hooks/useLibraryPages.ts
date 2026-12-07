@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
-  CollectionGame,
   LibraryFilters,
+  LibraryGame,
   LibraryPage,
   LibraryPageLoader,
 } from "@/core";
@@ -37,9 +37,9 @@ type LibraryPagesState = {
  * @returns Every distinct card in load order.
  */
 function mergeUniqueGames(
-  current: CollectionGame[],
-  incoming: CollectionGame[],
-): CollectionGame[] {
+  current: LibraryGame[],
+  incoming: LibraryGame[],
+): LibraryGame[] {
   const loadedIds = new Set(current.map((game) => game.id));
   return [...current, ...incoming.filter((game) => !loadedIds.has(game.id))];
 }

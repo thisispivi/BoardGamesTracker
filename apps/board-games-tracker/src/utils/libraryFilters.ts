@@ -1,9 +1,9 @@
 import Fuse from "fuse.js";
 
 import type {
-  CollectionGame,
   LibraryBooleanFilter,
   LibraryFilters,
+  LibraryGame,
   LibraryWeightFilter,
   NumberRange,
 } from "@/core";
@@ -128,10 +128,10 @@ function compareNullableMetric(
  * @returns A new array containing only matching games in the requested order.
  */
 export function filterAndSortLibraryGames(
-  games: CollectionGame[],
+  games: LibraryGame[],
   filters: LibraryFilters,
   locale: string,
-): CollectionGame[] {
+): LibraryGame[] {
   const playersActive = !isFullRange(filters.players, playerRangeBounds);
   const playtimeActive = !isFullRange(filters.playtime, playtimeRangeBounds);
   const filtered = games.filter(

@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { togglePlayedAction } from "@/server/actions/collection";
 import { cn } from "@/utils/cn";
 
 /** Game record used by the played-status control. */
-type PlayedControlProps = { game: CollectionGame };
+type PlayedControlProps = { game: LibraryGame };
 
 /**
  * Marks an owned game as played or not played from its card.

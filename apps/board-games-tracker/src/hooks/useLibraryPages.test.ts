@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { LibraryPage, LibraryPageLoader } from "@/core";
 import { useLibraryPages } from "@/hooks/useLibraryPages";
-import { createCollectionGame } from "@/test/collectionGame";
+import { createLibraryGame } from "@/test/collectionGame";
 import { createLibraryFilters } from "@/utils/libraryFilters";
 
 /**
@@ -19,7 +19,7 @@ function page(names: string[], nextOffset: number, total: number): LibraryPage {
     baseGameCount: total,
     expansionCount: 0,
     games: names.map((name, index) =>
-      createCollectionGame({ bggId: index + 1, id: name, name }),
+      createLibraryGame({ bggId: index + 1, id: name, name }),
     ),
     nextOffset,
     total,

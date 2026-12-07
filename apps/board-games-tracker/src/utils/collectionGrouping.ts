@@ -1,18 +1,18 @@
 import Fuse from "fuse.js";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { normalizeSearchText } from "@/utils/search";
 
 /** A base game and the owned expansions displayed beneath it. */
 type CollectionGroup = {
-  base: CollectionGame;
-  expansions: CollectionGame[];
+  base: LibraryGame;
+  expansions: LibraryGame[];
 };
 
 /** Collection groups and expansions without an owned, resolvable parent. */
 type GroupedCollection = {
   groups: CollectionGroup[];
-  ungrouped: CollectionGame[];
+  ungrouped: LibraryGame[];
 };
 
 /**
@@ -37,7 +37,7 @@ function tokenOverlap(left: string, right: string): number {
  * @param games - The candidate games.
  * @returns Base-game groups and collection entries without a resolvable parent.
  */
-export function groupCollection(games: CollectionGame[]): GroupedCollection {
+export function groupCollection(games: LibraryGame[]): GroupedCollection {
   const baseGames = games.filter((game) => !game.isExpansion);
   const expansions = games.filter((game) => game.isExpansion);
   const baseGamesByBggId = new Map(baseGames.map((game) => [game.bggId, game]));
@@ -51,8 +51,8 @@ export function groupCollection(games: CollectionGame[]): GroupedCollection {
     ignoreLocation: true,
     includeScore: true,
   });
-  const expansionMap = new Map<string, CollectionGame[]>();
-  const ungrouped: CollectionGame[] = [];
+  const expansionMap = new Map<string, LibraryGame[]>();
+  const ungrouped: LibraryGame[] = [];
 
   for (const expansion of expansions) {
     const linkedParent = expansion.expandsBggIds

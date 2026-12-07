@@ -4,9 +4,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
 import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
-const game: CollectionGame = {
+const game: LibraryGame = {
   bggId: 1,
   bggRating: 7.5,
   categories: [],

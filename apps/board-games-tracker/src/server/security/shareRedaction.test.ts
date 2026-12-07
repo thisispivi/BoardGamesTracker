@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { redactSharedGames } from "@/server/security/shareRedaction";
 
-const ownedGame: CollectionGame = {
+const ownedGame: LibraryGame = {
   id: "6f1d0b6e-7c1f-4c2b-9a2e-2f4c8b1d0a11",
   favorite: true,
   personalRating: 9.5,
@@ -95,7 +95,7 @@ describe("shared library redaction", () => {
     const withFutureField = {
       ...ownedGame,
       purchaseReceipt: "Store #12, card ending 4242",
-    } as CollectionGame;
+    } as LibraryGame;
 
     const serialized = JSON.stringify(
       redactSharedGames([withFutureField], true),

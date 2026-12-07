@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { cn } from "@/utils/cn";
 
 /**
@@ -24,7 +24,7 @@ const fanSlots = [
 /** Games whose covers are fanned out, with the list's accessible name. */
 type CoverFanProps = {
   className?: string;
-  games: CollectionGame[];
+  games: LibraryGame[];
   label: string;
 };
 

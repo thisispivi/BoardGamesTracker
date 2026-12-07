@@ -16,7 +16,7 @@ import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/atoms/Button/Button";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { GameFilters } from "@/components/molecules/GameFilters/GameFilters";
-import type { CollectionGame, LibraryFilters } from "@/core";
+import type { LibraryFilters, LibraryGame } from "@/core";
 import { useDurationFormatter } from "@/hooks/useDurationFormatter";
 import {
   createLibraryFilters,
@@ -41,7 +41,7 @@ type ReelRun = {
 };
 
 /** Collection games available to the game-night picker. */
-type GamePickerProps = { games: CollectionGame[] };
+type GamePickerProps = { games: LibraryGame[] };
 
 /**
  * Animated filter-and-reel experience for choosing a collection game.

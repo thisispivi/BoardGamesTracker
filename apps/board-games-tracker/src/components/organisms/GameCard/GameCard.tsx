@@ -9,15 +9,15 @@ import { PlayedControl } from "@/components/molecules/PlayedControl/PlayedContro
 import { ExpansionRow } from "@/components/organisms/ExpansionRow/ExpansionRow";
 import { GameActionsMenu } from "@/components/organisms/GameActionsMenu/GameActionsMenu";
 import { GameCardShell } from "@/components/organisms/GameCardShell/GameCardShell";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /** Game data, related expansions, and permissions shown by a card. */
 type GameCardProps = {
   compact?: boolean;
   currency: string;
   eager?: boolean;
-  expansions?: CollectionGame[];
-  game: CollectionGame;
+  expansions?: LibraryGame[];
+  game: LibraryGame;
   readOnly?: boolean;
 };
 

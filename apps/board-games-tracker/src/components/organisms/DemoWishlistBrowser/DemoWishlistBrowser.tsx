@@ -7,7 +7,7 @@ import { type ReactNode, useState } from "react";
 import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
 import { GameCardShell } from "@/components/organisms/GameCardShell/GameCardShell";
 import { LibraryControls } from "@/components/organisms/LibraryControls/LibraryControls";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import {
   createLibraryFilters,
   filterAndSortLibraryGames,
@@ -15,7 +15,7 @@ import {
 
 /** Fictional wishlist browsed by the static demo. */
 type DemoWishlistBrowserProps = {
-  games: CollectionGame[];
+  games: LibraryGame[];
 };
 
 /**

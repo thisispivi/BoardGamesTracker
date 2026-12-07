@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { buildGameTags } from "@/utils/gameTags";
 
-const game: CollectionGame = {
+const game: LibraryGame = {
   bggId: 1,
   bggRating: 7.5,
   categories: ["Economic", "Expansion for Base-game", "Card Game"],

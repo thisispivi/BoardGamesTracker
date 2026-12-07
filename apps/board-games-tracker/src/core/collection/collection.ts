@@ -1,5 +1,5 @@
 import type {
-  CollectionGame,
+  LibraryGame,
   LibraryPage,
   LibraryPageQuery,
   LibraryWeightFilter,
@@ -10,7 +10,7 @@ export type GameWeightBand = Exclude<LibraryWeightFilter, "all">;
 
 /** Taxonomy fields required to build complete library facet choices. */
 export type LibraryFacetGame = Pick<
-  CollectionGame,
+  LibraryGame,
   "categories" | "isExpansion" | "mechanics"
 >;
 

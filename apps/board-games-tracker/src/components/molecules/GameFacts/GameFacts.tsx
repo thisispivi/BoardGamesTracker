@@ -4,7 +4,7 @@ import { Brain, Clock3, Star, Users } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { useDurationFormatter } from "@/hooks/useDurationFormatter";
 import { cn } from "@/utils/cn";
 import { weightNumberFormat } from "@/utils/weightFormat";
@@ -12,7 +12,7 @@ import { weightNumberFormat } from "@/utils/weightFormat";
 /** Game metadata and optional presentation classes rendered in a compact row. */
 type GameFactsProps = {
   className?: string;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**

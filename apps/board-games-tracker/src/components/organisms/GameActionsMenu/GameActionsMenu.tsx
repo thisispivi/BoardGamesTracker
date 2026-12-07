@@ -8,7 +8,7 @@ import { type ReactNode, useState } from "react";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
 import { EditGameDialog } from "@/components/organisms/EditGameDialog/EditGameDialog";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { removeGameAction } from "@/server/actions/collection";
 import { getBggGameUrl } from "@/utils/bggGameUrl";
 import { cn } from "@/utils/cn";
@@ -20,7 +20,7 @@ const menuItemClass =
 /** Game and currency used by the per-card overflow menu. */
 type GameActionsMenuProps = {
   currency: string;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**

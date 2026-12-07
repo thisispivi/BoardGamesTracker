@@ -19,9 +19,9 @@ import {
 } from "drizzle-orm";
 
 import type {
-  CollectionGame,
   LibraryFacetGame,
   LibraryFilters,
+  LibraryGame,
   LibraryPage,
   LibraryPageRequest,
   LibrarySort,
@@ -75,7 +75,7 @@ export const librarySelection = {
 };
 
 /** Database row returned by the shared card selection. */
-type LibraryRow = CollectionGame & { imageChecksum: string | null };
+type LibraryRow = LibraryGame & { imageChecksum: string | null };
 
 /**
  * Replaces a stored artwork checksum with its same-origin cache URL.
@@ -83,7 +83,7 @@ type LibraryRow = CollectionGame & { imageChecksum: string | null };
  * @param row - Card columns selected together with the artwork checksum.
  * @returns The serializable card, pointing at cached artwork when it exists.
  */
-export function normalizeLibraryRow(row: LibraryRow): CollectionGame {
+export function normalizeLibraryRow(row: LibraryRow): LibraryGame {
   const { imageChecksum, ...game } = row;
   const cachedUrl = imageChecksum ? `/api/game-images/${imageChecksum}` : null;
   return {
@@ -234,7 +234,7 @@ export async function selectCards(
   order: SQL[],
   limit: number,
   offset: number,
-): Promise<CollectionGame[]> {
+): Promise<LibraryGame[]> {
   const rows = await db
     .select(librarySelection)
     .from(collectionItems)
@@ -297,7 +297,7 @@ function expandsBaseGame(base: ReturnType<typeof baseGameTable>): SQL {
 async function getLibraryItems(
   userId: string,
   location: LibraryLocation,
-): Promise<CollectionGame[]> {
+): Promise<LibraryGame[]> {
   const rows = await db
     .select(librarySelection)
     .from(collectionItems)
@@ -470,7 +470,7 @@ export async function getLibraryPage(
  * @param userId - The authenticated user identifier.
  * @returns Owned games with their personal metadata.
  */
-export function getCollection(userId: string): Promise<CollectionGame[]> {
+export function getCollection(userId: string): Promise<LibraryGame[]> {
   return getLibraryItems(userId, "collection");
 }
 
@@ -480,6 +480,6 @@ export function getCollection(userId: string): Promise<CollectionGame[]> {
  * @param userId - The authenticated user identifier.
  * @returns Wishlist games with their personal metadata.
  */
-export function getWishlist(userId: string): Promise<CollectionGame[]> {
+export function getWishlist(userId: string): Promise<LibraryGame[]> {
   return getLibraryItems(userId, "wishlist");
 }

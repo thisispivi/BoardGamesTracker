@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createCollectionGame } from "@/test/collectionGame";
+import { createLibraryGame } from "@/test/collectionGame";
 import {
   homeShowcaseSize,
   pickHeaviestGame,
@@ -10,10 +10,10 @@ import {
 describe("pickHeaviestGame", () => {
   it("ignores unrated games and breaks weight ties by name", () => {
     const games = [
-      createCollectionGame({ bggId: 1, name: "Zebra", weight: 4.2 }),
-      createCollectionGame({ bggId: 2, name: "Unrated", weight: null }),
-      createCollectionGame({ bggId: 3, name: "Apple", weight: 4.2 }),
-      createCollectionGame({ bggId: 4, name: "Zero", weight: 0 }),
+      createLibraryGame({ bggId: 1, name: "Zebra", weight: 4.2 }),
+      createLibraryGame({ bggId: 2, name: "Unrated", weight: null }),
+      createLibraryGame({ bggId: 3, name: "Apple", weight: 4.2 }),
+      createLibraryGame({ bggId: 4, name: "Zero", weight: 0 }),
     ];
 
     expect(pickHeaviestGame(games)?.name).toBe("Apple");
@@ -22,7 +22,7 @@ describe("pickHeaviestGame", () => {
   it("returns null when no game is rated", () => {
     expect(
       pickHeaviestGame([
-        createCollectionGame({ bggId: 1, name: "Unrated", weight: 0 }),
+        createLibraryGame({ bggId: 1, name: "Unrated", weight: 0 }),
       ]),
     ).toBeNull();
   });
@@ -31,25 +31,25 @@ describe("pickHeaviestGame", () => {
 describe("pickShowcase", () => {
   it("puts favourites first, then artwork, and keeps the newest-first order", () => {
     const games = [
-      createCollectionGame({
+      createLibraryGame({
         bggId: 1,
         name: "Game 1",
         favorite: false,
         imageUrl: null,
       }),
-      createCollectionGame({
+      createLibraryGame({
         bggId: 2,
         name: "Game 2",
         favorite: false,
         imageUrl: "/a.jpg",
       }),
-      createCollectionGame({
+      createLibraryGame({
         bggId: 3,
         name: "Game 3",
         favorite: true,
         imageUrl: null,
       }),
-      createCollectionGame({
+      createLibraryGame({
         bggId: 4,
         name: "Game 4",
         favorite: false,
@@ -62,7 +62,7 @@ describe("pickShowcase", () => {
 
   it("caps the hero at its size", () => {
     const games = Array.from({ length: 9 }, (_, index) =>
-      createCollectionGame({ bggId: index + 1, name: `Game ${index + 1}` }),
+      createLibraryGame({ bggId: index + 1, name: `Game ${index + 1}` }),
     );
 
     expect(pickShowcase(games)).toHaveLength(homeShowcaseSize);

@@ -9,12 +9,12 @@ import { GameArtworkLink } from "@/components/molecules/GameArtworkLink/GameArtw
 import { GameTitle } from "@/components/molecules/GameTitle/GameTitle";
 import { PlayedControl } from "@/components/molecules/PlayedControl/PlayedControl";
 import { GameActionsMenu } from "@/components/organisms/GameActionsMenu/GameActionsMenu";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /** Game, currency, and permissions used by one expansion row. */
 type ExpansionRowProps = {
   currency: string;
-  game: CollectionGame;
+  game: LibraryGame;
   readOnly: boolean;
 };
 

@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /** Unplayed base games offered on the home page, newest first. */
 type UnplayedRailProps = {
-  games: CollectionGame[];
+  games: LibraryGame[];
 };
 
 /**

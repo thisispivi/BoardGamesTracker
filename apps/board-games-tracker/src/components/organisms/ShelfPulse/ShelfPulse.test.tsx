@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ShelfPulse } from "@/components/organisms/ShelfPulse/ShelfPulse";
 import type { HomeSummary } from "@/core";
-import { createCollectionGame } from "@/test/collectionGame";
+import { createLibraryGame } from "@/test/collectionGame";
 
 const summary: HomeSummary = {
   baseGames: 30,
@@ -57,7 +57,7 @@ describe("ShelfPulse", () => {
 
   it("names the heaviest game with its weight", () => {
     renderPulse({
-      heaviestGame: createCollectionGame({
+      heaviestGame: createLibraryGame({
         bggId: 2,
         name: "Brass",
         weight: 3.9,

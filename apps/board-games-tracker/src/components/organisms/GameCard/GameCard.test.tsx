@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 
 import { GameCard } from "@/components/organisms/GameCard/GameCard";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 vi.mock("@/server/actions/collection", () => ({
   removeGameAction: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock("@/server/actions/collection", () => ({
   updateCollectionItemAction: vi.fn(),
 }));
 
-const base: CollectionGame = {
+const base: LibraryGame = {
   bggId: 224_517,
   bggRating: 8.6,
   categories: ["Economic", "Expansion for Base-game"],
@@ -41,7 +41,7 @@ const base: CollectionGame = {
   yearPublished: 2018,
 };
 
-const expansion: CollectionGame = {
+const expansion: LibraryGame = {
   ...base,
   bggId: 300_000,
   gifted: true,

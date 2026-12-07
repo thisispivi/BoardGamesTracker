@@ -18,14 +18,14 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { StatGrid } from "@/components/molecules/StatGrid/StatGrid";
 import { StatsCharts } from "@/components/organisms/StatsCharts/StatsCharts";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { useCurrencyFormatter } from "@/hooks/useCurrencyFormatter";
 import { calculateCollectionStats } from "@/utils/collectionStats";
 import { weightNumberFormat } from "@/utils/weightFormat";
 
 /** Owned games and display currency used by the statistics page. */
 type CollectionStatisticsProps = {
-  collection: CollectionGame[];
+  collection: LibraryGame[];
   currency: string;
 };
 

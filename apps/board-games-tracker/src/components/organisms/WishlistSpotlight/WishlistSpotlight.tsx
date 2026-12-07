@@ -5,13 +5,13 @@ import type { ReactNode } from "react";
 
 import { buttonVariants } from "@/components/atoms/Button/Button";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { cn } from "@/utils/cn";
 
 /** Wishlist size and the newest wishlist covers. */
 type WishlistSpotlightProps = {
   count: number;
-  games: CollectionGame[];
+  games: LibraryGame[];
 };
 
 /**

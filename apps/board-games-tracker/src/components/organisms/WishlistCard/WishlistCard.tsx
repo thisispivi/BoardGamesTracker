@@ -11,7 +11,7 @@ import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
 import { GameCardShell } from "@/components/organisms/GameCardShell/GameCardShell";
-import type { CollectionActionState, CollectionGame } from "@/core";
+import type { CollectionActionState, LibraryGame } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
 import {
   moveWishlistToCollectionAction,
@@ -23,7 +23,7 @@ const initialState: CollectionActionState = { success: false, message: "" };
 /** Wishlist game and currency used by the purchase dialog. */
 type PurchaseDialogProps = {
   currency: string;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**
@@ -115,7 +115,7 @@ function PurchaseDialog({ currency, game }: PurchaseDialogProps): ReactNode {
 type WishlistCardProps = {
   currency: string;
   eager?: boolean;
-  game: CollectionGame;
+  game: LibraryGame;
 };
 
 /**

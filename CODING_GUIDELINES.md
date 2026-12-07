@@ -69,6 +69,9 @@ drizzle/          Generated migrations; never edit by hand
 
 - Booleans read as facts (`isExpansion`, `hasSearched`); functions are verb
   phrases; fetchers return the thing (`getCollection`).
+- Library means collection plus wishlist (`LibraryGame`, `getLibraryPage`);
+  collection means owned games only; wishlist means wanted games. The
+  `collection_items` table keeps its name and holds both.
 - Module constants are `camelCase`; upper case only mirrors an external
   contract such as an env var. Named exports, except where a framework needs
   a default.

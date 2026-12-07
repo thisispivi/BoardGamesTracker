@@ -11,8 +11,8 @@ import { LibraryInfiniteLoader } from "@/components/molecules/LibraryInfiniteLoa
 import { GameCard } from "@/components/organisms/GameCard/GameCard";
 import { LibraryControls } from "@/components/organisms/LibraryControls/LibraryControls";
 import type {
-  CollectionGame,
   LibraryFacetGame,
+  LibraryGame,
   LibraryPage,
   LibraryPageLoader,
 } from "@/core";
@@ -36,7 +36,7 @@ type CollectionSource =
       initialPage: LibraryPage;
       kind: "private";
     }
-  | { games: CollectionGame[]; kind: "shared" };
+  | { games: LibraryGame[]; kind: "shared" };
 
 /** Collection source and optional add-game control used by the browser. */
 type CollectionBrowserProps = {

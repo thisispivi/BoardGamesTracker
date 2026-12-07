@@ -1,4 +1,4 @@
-import type { CollectionGame } from "@/core";
+import type { LibraryGame } from "@/core";
 
 /**
  * Builds a collection card with neutral metadata for tests.
@@ -6,9 +6,9 @@ import type { CollectionGame } from "@/core";
  * @param overrides - Fields that distinguish the card; its BGG id also derives the default identifiers.
  * @returns A complete card.
  */
-export function createCollectionGame(
-  overrides: Partial<CollectionGame> & Pick<CollectionGame, "bggId" | "name">,
-): CollectionGame {
+export function createLibraryGame(
+  overrides: Partial<LibraryGame> & Pick<LibraryGame, "bggId" | "name">,
+): LibraryGame {
   return {
     id: `item-${overrides.bggId}`,
     favorite: false,

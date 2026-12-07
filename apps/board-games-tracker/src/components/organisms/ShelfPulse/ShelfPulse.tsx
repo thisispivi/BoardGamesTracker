@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { CollectionGame, HomeSummary } from "@/core";
+import type { HomeSummary, LibraryGame } from "@/core";
 import { moneyNumberFormat } from "@/utils/currency";
 import { weightNumberFormat } from "@/utils/weightFormat";
 
@@ -150,7 +150,7 @@ function PlayedRing({ ratio, share }: PlayedRingProps): ReactNode {
 
 /** Heaviest rated base game, or null when no game has a complexity rating. */
 type HeaviestGameProps = {
-  game: CollectionGame | null;
+  game: LibraryGame | null;
 };
 
 /**
