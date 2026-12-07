@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateCollectionStats } from "@/utils/collectionStats";
-import { createDemoLibrary, summarizeDemoLibrary } from "@/utils/demoLibrary";
+import {
+  createDemoLibrary,
+  demoAddedAt,
+  demoNow,
+  summarizeDemoLibrary,
+} from "@/utils/demoLibrary";
 import { homeUnplayedSize, pickHeaviestGame } from "@/utils/homeSummary";
 import {
   createLibraryFilters,
@@ -52,5 +57,12 @@ describe("demo library", () => {
     if (!firstGame) throw new Error("Example library is empty.");
     firstGame.name = "Changed locally";
     expect(original.collection[0]?.name).toBe("Wingspan");
+  });
+
+  it("dates the newest fictional addition one day before the demo clock", () => {
+    expect(demoNow.getTime() - demoAddedAt(0).getTime()).toBe(86_400_000);
+    expect(demoAddedAt(0).getTime() - demoAddedAt(1).getTime()).toBe(
+      86_400_000,
+    );
   });
 });

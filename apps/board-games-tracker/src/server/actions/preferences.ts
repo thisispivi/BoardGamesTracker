@@ -21,6 +21,7 @@ import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
 import { createShareToken } from "@/server/sharing";
+import { oneYearSeconds } from "@/utils/duration";
 
 /**
  * Persists a validated display locale in a same-site cookie.
@@ -51,7 +52,7 @@ export async function setLocaleAction(formData: FormData): Promise<void> {
     sameSite: "lax",
     secure: env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 365,
+    maxAge: oneYearSeconds,
   });
   revalidateAllRoutes();
 }

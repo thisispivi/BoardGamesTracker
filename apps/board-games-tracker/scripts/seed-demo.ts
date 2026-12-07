@@ -14,7 +14,7 @@ import {
   games,
   user,
 } from "@/server/db/schema";
-import { createDemoLibrary, demoNow } from "@/utils/demoLibrary";
+import { createDemoLibrary, demoAddedAt } from "@/utils/demoLibrary";
 
 /**
  * Seeds an empty, dedicated local database with the fictional showcase account.
@@ -114,7 +114,7 @@ async function seedDemo(): Promise<void> {
           moneySpent: game.moneySpent,
           gifted: game.gifted,
           notes: game.notes,
-          createdAt: new Date(demoNow.getTime() - (index + 1) * 86_400_000),
+          createdAt: demoAddedAt(index),
         });
       }
     });
