@@ -5,6 +5,7 @@ const { consumeRateLimit, getSession, scrapeBggMetadata } = vi.hoisted(() => ({
   getSession: vi.fn(),
   scrapeBggMetadata: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 vi.mock("@/server/bgg/scrape", () => ({ scrapeBggMetadata }));
@@ -14,6 +15,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 import { GET } from "@/app/api/games/metadata/route";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 /**
  * Builds a metadata request for the given BGG id parameter.
@@ -50,7 +52,10 @@ describe("GET /api/games/metadata", () => {
     const response = await GET(metadataRequest("13"));
 
     expect(response.status).toBe(429);
-    expect(consumeRateLimit).toHaveBeenCalledWith("metadata:owner", 30, 60_000);
+    expect(consumeRateLimit).toHaveBeenCalledWith(
+      "metadata:owner",
+      rateLimits.gameMetadata,
+    );
     expect(scrapeBggMetadata).not.toHaveBeenCalled();
   });
 

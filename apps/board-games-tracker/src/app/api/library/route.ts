@@ -6,14 +6,12 @@ import { getLibraryPage } from "@/server/collection";
 import { log } from "@/server/logger";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { readBoundedBody } from "@/server/security/readBoundedBody";
 import { getSession } from "@/server/session";
 
 /** Largest JSON body accepted for one request, far above any valid filter state. */
 const maxRequestBytes = 32 * 1024;
-
-/** Library requests one account may make per minute; fast scrolling needs a few. */
-const requestLimit = 120;
 
 /** Headers that keep a private library out of every shared cache. */
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
@@ -44,7 +42,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   const session = await getSession();
   if (!session) return failure(t("loadError"), 401);
   if (!hasTrustedOrigin(request)) return failure(t("loadError"), 403);
-  if (!consumeRateLimit(`library:${session.user.id}`, requestLimit, 60_000)) {
+  if (!consumeRateLimit(`library:${session.user.id}`, rateLimits.libraryPage)) {
     return failure(t("loadError"), 429);
   }
 

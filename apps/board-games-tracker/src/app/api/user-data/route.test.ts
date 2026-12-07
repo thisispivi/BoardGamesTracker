@@ -10,6 +10,7 @@ const { consumeRateLimit, getSession, importUserDataDocument, parseUserData } =
     importUserDataDocument: vi.fn(),
     parseUserData: vi.fn(),
   }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/userData/data", () => ({
   getUserDataDocument: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 vi.mock("@/server/revalidate", () => ({ revalidateAccountRoutes: vi.fn() }));
 
 import { POST } from "@/app/api/user-data/route";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -100,8 +102,7 @@ describe("user-data upload boundary", () => {
 
     expect(consumeRateLimit).toHaveBeenCalledWith(
       "userDataImport:owner",
-      2,
-      10 * 60_000,
+      rateLimits.collectionImport,
     );
   });
   it("refuses an import once the account's allowance is spent", async () => {

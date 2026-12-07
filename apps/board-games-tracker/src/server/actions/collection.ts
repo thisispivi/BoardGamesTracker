@@ -29,6 +29,7 @@ import {
   revalidateLibraryRoutes,
 } from "@/server/revalidate";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
 import { clearCollectionConfirmation } from "@/utils/collectionConfirmation";
 import {
@@ -147,7 +148,12 @@ export async function importBggCsvAction(
 ): Promise<CollectionActionState> {
   const session = await requireUser();
   const t = await getTranslations();
-  if (!consumeRateLimit(`importCsv:${session.user.id}`, 2, 600_000)) {
+  if (
+    !consumeRateLimit(
+      `importCsv:${session.user.id}`,
+      rateLimits.collectionImport,
+    )
+  ) {
     return {
       success: false,
       message: t("action.importRateLimited"),
@@ -325,7 +331,7 @@ export async function addGameAction(
 ): Promise<CollectionActionState> {
   const session = await requireUser();
   const t = await getTranslations();
-  if (!consumeRateLimit(`addGame:${session.user.id}`, 10, 60_000)) {
+  if (!consumeRateLimit(`addGame:${session.user.id}`, rateLimits.addGame)) {
     return {
       success: false,
       message: t("action.addRateLimited"),

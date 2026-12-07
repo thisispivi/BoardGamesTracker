@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { RateLimitPolicy } from "@/server/security/rateLimitPolicies";
+
 /** Mutable request count and expiry for one rate-limit key. */
 type RateLimitEntry = {
   count: number;
@@ -79,14 +81,14 @@ function sweepEntries(
  * deployments need a shared rate-limit store to enforce a global limit.
  *
  * @param key - Stable actor and operation identifier, `namespace:actor`.
- * @param limit - Maximum accepted operations in the window.
- * @param windowMs - Fixed-window duration in milliseconds.
+ * @param policy - Allowance from `rateLimits`.
+ * @param policy.limit - Maximum accepted operations in the window.
+ * @param policy.windowMs - Fixed-window duration in milliseconds.
  * @returns Whether the operation remains within its limit.
  */
 export function consumeRateLimit(
   key: string,
-  limit: number,
-  windowMs: number,
+  { limit, windowMs }: RateLimitPolicy,
 ): boolean {
   if (key === "" || limit < 1 || windowMs < 1) {
     return false;

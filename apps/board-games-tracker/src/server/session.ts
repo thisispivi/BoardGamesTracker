@@ -11,6 +11,7 @@ import { session as sessionTable } from "@/server/db/schema";
 import { log } from "@/server/logger";
 import { isCurrentlyBanned } from "@/server/security/ban";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 /**
  * A session that passed validation, ban checks, and per-user rate limiting.
@@ -21,17 +22,6 @@ import { consumeRateLimit } from "@/server/security/rateLimit";
 type ValidatedSession = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
 >;
-
-/**
- * Per-user allowance enforced once a session has been resolved.
- *
- * Deliberately above the proxy's per-caller limit so the proxy answers an
- * ordinary flood with 429 first. Tripping this one reads to the user as being
- * signed out, so it stays a backstop for requests the proxy never sees, such
- * as router prefetches.
- */
-const userRequestLimit = 600;
-const userRequestWindowMs = 60_000;
 
 const getCachedSession = cache(async () => {
   const active = await auth.api
@@ -58,11 +48,7 @@ const getCachedSession = cache(async () => {
   }
 
   if (
-    !consumeRateLimit(
-      `userRequests:${active.user.id}`,
-      userRequestLimit,
-      userRequestWindowMs,
-    )
+    !consumeRateLimit(`userRequests:${active.user.id}`, rateLimits.userRequests)
   ) {
     log("warn", "user_request_rate_limit_exceeded", {
       userId: active.user.id,

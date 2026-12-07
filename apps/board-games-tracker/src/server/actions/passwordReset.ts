@@ -11,20 +11,7 @@ import {
 } from "@/server/auth/passwordReset";
 import { isUserCurrentlyBanned } from "@/server/security/accountAccess";
 import { consumeRateLimit } from "@/server/security/rateLimit";
-
-/** Reset completions one account may attempt inside {@link resetWindowMs}. */
-const accountResetAttempts = 5;
-
-/**
- * Reset completions served across every account inside {@link resetWindowMs}.
- *
- * This ceiling only sheds load; it is deliberately far above what one visitor
- * can spend, so a stranger cannot lock the form for legitimate recipients.
- */
-const globalResetAttempts = 600;
-
-/** Fixed window shared by both password-reset allowances, in milliseconds. */
-const resetWindowMs = 10 * 60 * 1_000;
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 /**
  * Completes an administrator-issued password reset for an anonymous visitor.
@@ -53,11 +40,7 @@ export async function resetPasswordAction(
     return { success: false, message: t("reset.invalid") };
   const token = parsedToken.data;
   if (
-    !consumeRateLimit(
-      "passwordResetAttempts",
-      globalResetAttempts,
-      resetWindowMs,
-    )
+    !consumeRateLimit("passwordResetAttempts", rateLimits.passwordResetGlobal)
   ) {
     return { success: false, message: t("reset.tooMany") };
   }
@@ -70,8 +53,7 @@ export async function resetPasswordAction(
   if (
     !consumeRateLimit(
       `passwordReset:${userId}`,
-      accountResetAttempts,
-      resetWindowMs,
+      rateLimits.passwordResetAccount,
     )
   ) {
     return { success: false, message: t("reset.tooMany") };

@@ -5,6 +5,7 @@ const { getLibraryPage, getSession } = vi.hoisted(() => ({
   getLibraryPage: vi.fn(),
   getSession: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/collection", () => ({ getLibraryPage }));
 vi.mock("@/server/logger", () => ({ log: vi.fn() }));

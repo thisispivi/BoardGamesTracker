@@ -16,11 +16,9 @@ import {
 } from "@/server/revalidate";
 import { resolveClientIp } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
 import { createShareToken } from "@/server/sharing";
-
-/** Locale changes one client address may make per minute. */
-const localeChangeLimit = 30;
 
 /**
  * Persists a validated display locale in a same-site cookie.
@@ -40,8 +38,7 @@ export async function setLocaleAction(formData: FormData): Promise<void> {
   if (
     !consumeRateLimit(
       `locale:${clientIp ?? "unknown"}`,
-      localeChangeLimit,
-      60_000,
+      rateLimits.localeChange,
     )
   ) {
     return;
