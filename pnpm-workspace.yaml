@@ -39,6 +39,8 @@ overrides:
   "cross-spawn@>=7.0.0 <7.1.0": ^7.1.2
   # GHSA-6jpm-p5cq-9q44: @sentry/nextjs's bundler tooling still asks for terser 5 below 5.51.3.
   "terser@>=5.0.0 <5.51.3": ^5.51.3
+  # GHSA-2756-j7rr-9464: exceljs still asks for unzipper 0.10.
+  "unzipper@<0.12.4": ^0.12.4
   # Not a security floor: tinyexec 1.5.0 runs pnpm's Windows .cmd shims by bare
   # name, so lint-staged in the pre-commit hook cannot find prettier. 1.5.1
   # fixes it; drop this once 1.5.1 is older than minimumReleaseAge.
