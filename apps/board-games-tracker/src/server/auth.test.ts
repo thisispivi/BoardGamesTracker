@@ -1,6 +1,16 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+const { consumeRateLimit, writeAuditEvent } = vi.hoisted(() => ({
+  consumeRateLimit: vi.fn<(key: string) => boolean>(() => true),
+  writeAuditEvent: vi.fn(),
+}));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
+vi.mock("@/server/audit", () => ({ writeAuditEvent }));
+vi.mock("@/server/mail/authMail", () => ({ sendAuthActionMail: vi.fn() }));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
@@ -19,12 +29,45 @@ import { eq } from "drizzle-orm";
 
 import { auth } from "@/server/auth";
 import { user } from "@/server/db/schema";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { setupTestDatabase, testDb } from "@/test/database";
 
+const breachedPassword = "breached-password-long";
+const breachedHash = createHash("sha1")
+  .update(breachedPassword)
+  .digest("hex")
+  .toUpperCase();
+const realFetch = globalThis.fetch;
+/**
+ * Answers Have I Been Pwned range queries locally, listing only the test's
+ * breached password, and passes every other request through.
+ *
+ * @param input - The requested resource.
+ * @param init - The request options.
+ * @returns The stubbed range response or the real fetch result.
+ */
+function pwnedFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
+  const url = new URL(input instanceof Request ? input.url : input);
+  if (url.hostname !== "api.pwnedpasswords.com") return realFetch(input, init);
+  const isBreachedRange = url.pathname.endsWith(breachedHash.slice(0, 5));
+  return Promise.resolve(
+    new Response(isBreachedRange ? `${breachedHash.slice(5)}:42\r\n` : "", {
+      headers: { "content-type": "text/plain" },
+    }),
+  );
+}
+
 setupTestDatabase();
+beforeEach(() => {
+  vi.stubGlobal("fetch", pwnedFetch);
+});
 
 let cookie = "";
 beforeAll(async () => {
+  vi.stubGlobal("fetch", pwnedFetch);
   const response = await auth.handler(
     authRequest("sign-up/email", {
       name: "Administrator",
@@ -134,5 +177,128 @@ describe("authentication policy", () => {
         .from(user)
         .where(eq(user.email, "owner@example.com")),
     ).toEqual([{ role: "user" }]);
+  });
+
+  it("refuses a password found in known breaches", async () => {
+    const response = await auth.handler(
+      authRequest("change-password", {
+        currentPassword: "test-password-long-enough",
+        newPassword: breachedPassword,
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "PASSWORD_COMPROMISED",
+    });
+  });
+
+  it("limits sign-in attempts per account, whatever address they come from", async () => {
+    consumeRateLimit.mockImplementationOnce(
+      (key: string) => !key.startsWith("signInAccount:"),
+    );
+
+    const response = await auth.handler(
+      authRequest("sign-in/email", {
+        email: " Admin@Example.com ",
+        password: "test-password-long-enough",
+      }),
+    );
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({
+      code: "ACCOUNT_RATE_LIMITED",
+    });
+    expect(consumeRateLimit).toHaveBeenCalledWith(
+      "signInAccount:admin@example.com",
+      rateLimits.signInAccount,
+    );
+  });
+
+  it("promotes ADMIN_EMAIL only after a reset through the emailed link", async () => {
+    vi.resetModules();
+    vi.doMock("@/server/db", () => ({ db: testDb }));
+    vi.doMock("@/env", () => ({
+      env: {
+        ADMIN_EMAIL: "keeper@example.com",
+        ALLOW_SIGN_UP: false,
+        BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
+        BETTER_AUTH_URL: "http://localhost:3000",
+        NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+        NODE_ENV: "test",
+        SMTP_FROM_EMAIL: "mail@example.com",
+        SMTP_HOST: "smtp.example.com",
+      },
+    }));
+    const { auth: mailAuth } = await import("@/server/auth");
+    await testDb.insert(user).values([
+      { id: "keeper", name: "Keeper", email: "keeper@example.com" },
+      { id: "stranger", name: "Stranger", email: "stranger@example.com" },
+    ]);
+    const onPasswordReset = mailAuth.options.emailAndPassword.onPasswordReset;
+
+    await onPasswordReset?.({
+      user: { id: "stranger", email: "stranger@example.com" },
+    });
+    await onPasswordReset?.({
+      user: { id: "keeper", email: "Keeper@example.com" },
+    });
+
+    expect(
+      await testDb
+        .select({ id: user.id, role: user.role })
+        .from(user)
+        .where(eq(user.name, "Keeper")),
+    ).toEqual([{ id: "keeper", role: "admin" }]);
+    expect(
+      await testDb
+        .select({ role: user.role })
+        .from(user)
+        .where(eq(user.id, "stranger")),
+    ).toEqual([{ role: "user" }]);
+    expect(writeAuditEvent).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        action: "auth.admin_email_promoted",
+        targetId: "keeper",
+      }),
+    );
+  });
+
+  it("lets only ADMIN_EMAIL create the first account", async () => {
+    await testDb.delete(user);
+    vi.resetModules();
+    vi.doMock("@/server/db", () => ({ db: testDb }));
+    vi.doMock("@/env", () => ({
+      env: {
+        ADMIN_EMAIL: "owner@example.com",
+        ALLOW_SIGN_UP: false,
+        BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
+        BETTER_AUTH_URL: "http://localhost:3000",
+        NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+        NODE_ENV: "test",
+      },
+    }));
+    const { auth: freshAuth } = await import("@/server/auth");
+
+    const squatter = await freshAuth.handler(
+      authRequest("sign-up/email", {
+        name: "Squatter",
+        email: "squatter@example.com",
+        password: "squatter-password-long",
+      }),
+    );
+    const owner = await freshAuth.handler(
+      authRequest("sign-up/email", {
+        name: "Owner",
+        email: "Owner@example.com",
+        password: "owner-password-long-enough",
+      }),
+    );
+
+    expect(squatter.ok).toBe(false);
+    expect(owner.status).toBe(200);
+    expect(await testDb.select({ role: user.role }).from(user)).toEqual([
+      { role: "admin" },
+    ]);
   });
 });

@@ -60,7 +60,13 @@ export function MailResetPasswordForm({
       setPending(false);
     }
     if (outcome.error) {
-      setError(t("reset.expired"));
+      setError(
+        t(
+          outcome.error.code === "PASSWORD_COMPROMISED"
+            ? "auth.passwordCompromised"
+            : "reset.expired",
+        ),
+      );
       return;
     }
     setSuccess(true);

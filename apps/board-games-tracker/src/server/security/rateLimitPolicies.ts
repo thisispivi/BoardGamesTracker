@@ -47,6 +47,14 @@ export const rateLimits = {
   userDataExport: { limit: 10, windowMs: tenMinutesMs },
   /** Locale changes from one client address. */
   localeChange: { limit: 30, windowMs: minuteMs },
+  /**
+   * Sign-in attempts against one email address, from any client address.
+   * Better Auth's own limit is per client address only, so without this a
+   * caller spreading guesses over many addresses is never slowed. A stranger
+   * can use it to hold one account's sign-in for ten minutes; that is the
+   * price of capping guesses at two per minute.
+   */
+  signInAccount: { limit: 20, windowMs: tenMinutesMs },
   /** Password-reset completions one account may attempt. */
   passwordResetAccount: { limit: 5, windowMs: tenMinutesMs },
   /**

@@ -1,10 +1,10 @@
 # Build from the repository root: the lockfile and pnpm-workspace.yaml live there.
 FROM node:26.14.0-slim AS workspace
 WORKDIR /app
-RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/board-games-tracker/package.json apps/board-games-tracker/
-RUN corepack install
+# Node 25 and later no longer ship Corepack; install the pnpm that packageManager pins.
+RUN npm install --global --no-fund --no-audit "$(node -p "require('./package.json').packageManager")"
 
 FROM workspace AS dependencies
 RUN pnpm install --frozen-lockfile --filter board-games-tracker

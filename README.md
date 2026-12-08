@@ -87,7 +87,8 @@ flowchart LR
 PostgreSQL and SearXNG are never exposed. Your library leaves the server only
 through a share link you create or an export you download. Searching for a game
 contacts BoardGameGeek and the search engines listed in
-`apps/board-games-tracker/searxng/settings.yml`.
+`apps/board-games-tracker/searxng/settings.yml`. Setting a password sends the
+first five characters of its SHA-1 hash to Have I Been Pwned.
 
 ## Getting Started
 
@@ -123,7 +124,8 @@ You need Docker with Compose.
    ```
 
 4. Open <http://localhost:12500> and create an account. The first account
-   becomes the administrator.
+   becomes the administrator. When `ADMIN_EMAIL` is set, only that address can
+   create it.
 
 Registration closes after that first account. Set `ALLOW_SIGN_UP=true` in
 `.env` to let other people register.

@@ -12,10 +12,10 @@ import {
   booleanStringSchema,
   type CollectionActionState,
   editCollectionItemSchema,
-  gameDetailsSchema,
   type GameSelection,
   itemIdSchema,
   libraryDestinationSchema,
+  newEntryPurchaseSchema,
   purchaseCollectionItemSchema,
 } from "@/core";
 import { clearCollectionConfirmation } from "@/core";
@@ -34,61 +34,48 @@ import {
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { requireUser } from "@/server/session";
-import {
-  hasExpansionCategory,
-  parseTaxonomyLabels,
-} from "@/utils/gameTaxonomy";
-
-/** Validated local metadata accepted when a user adds a custom game. */
-type LocalGameDetails = z.infer<typeof gameDetailsSchema>;
 
 /**
- * Inserts new catalog metadata while preserving existing shared records.
+ * Inserts a missing catalog game while preserving existing shared records.
+ *
+ * Only the signed selection and BoardGameGeek metadata reach the shared
+ * catalog; without metadata the row holds the selection and column defaults
+ * until an administrator refreshes it.
  *
  * @param selection - The verified identity decoded from the selection token.
- * @param details - Validated local fields supplied by the user.
  * @param metadata - Validated BoardGameGeek metadata for the game.
  * @returns The stored game identifier and whether artwork was cached.
  */
 async function upsertGame(
   selection: GameSelection,
-  details: LocalGameDetails,
   metadata?: BggMetadata,
 ): Promise<{ id: string; imageCached: boolean }> {
-  const categories = parseTaxonomyLabels(details.categories);
-  const mechanics = parseTaxonomyLabels(details.mechanics);
-  const families = parseTaxonomyLabels(details.families);
-  const sourceUrl =
-    metadata?.imageUrl ?? details.imageUrl ?? selection.imageUrl;
+  const sourceUrl = metadata?.imageUrl ?? selection.imageUrl;
   const image = sourceUrl
     ? await downloadBggImage(sourceUrl).catch(() => null)
     : null;
   const values = {
     bggId: selection.bggId,
     name: metadata?.name ?? selection.name,
-    description: metadata?.description ?? details.description,
     imageUrl: sourceUrl,
     thumbnailUrl: sourceUrl,
     imageChecksum: image?.checksum ?? null,
-    yearPublished:
-      metadata?.yearPublished ??
-      details.yearPublished ??
-      selection.yearPublished,
-    minPlayers: metadata?.minPlayers ?? details.minPlayers,
-    maxPlayers: metadata?.maxPlayers ?? details.maxPlayers,
-    minPlaytime: metadata?.minPlaytime ?? details.minPlaytime,
-    maxPlaytime: metadata?.maxPlaytime ?? details.maxPlaytime,
-    weight: metadata?.weight ?? details.weight,
-    bggRating: metadata?.bggRating ?? null,
-    isExpansion:
-      (metadata?.isExpansion ?? false) ||
-      selection.isExpansion ||
-      hasExpansionCategory(categories),
-    expandsBggIds: metadata?.expandsBggIds ?? [],
-    expansionBggIds: metadata?.expansionBggIds ?? [],
-    categories: metadata?.categories.length ? metadata.categories : categories,
-    mechanics: metadata?.mechanics.length ? metadata.mechanics : mechanics,
-    families: metadata?.families.length ? metadata.families : families,
+    yearPublished: metadata?.yearPublished ?? selection.yearPublished,
+    isExpansion: (metadata?.isExpansion ?? false) || selection.isExpansion,
+    ...(metadata && {
+      description: metadata.description,
+      minPlayers: metadata.minPlayers,
+      maxPlayers: metadata.maxPlayers,
+      minPlaytime: metadata.minPlaytime,
+      maxPlaytime: metadata.maxPlaytime,
+      weight: metadata.weight,
+      bggRating: metadata.bggRating,
+      expandsBggIds: metadata.expandsBggIds,
+      expansionBggIds: metadata.expansionBggIds,
+      categories: metadata.categories,
+      mechanics: metadata.mechanics,
+      families: metadata.families,
+    }),
     updatedAt: new Date(),
   };
   const record = await db.transaction(async (transaction) => {
@@ -321,7 +308,7 @@ export async function importBggCsvAction(
 }
 
 /**
- * Adds a discovered game with locally supplied picker metadata.
+ * Adds a discovered game to the collection or wishlist.
  *
  * @param _previous - The previous server-action state.
  * @param formData - The submitted form data.
@@ -352,20 +339,9 @@ export async function addGameAction(
     };
   }
 
-  const details = gameDetailsSchema.safeParse({
-    categories: formData.get("categories"),
-    description: formData.get("description"),
-    families: formData.get("families"),
-    imageUrl: formData.get("imageUrl"),
-    maxPlayers: formData.get("maxPlayers"),
-    maxPlaytime: formData.get("maxPlaytime"),
-    mechanics: formData.get("mechanics"),
-    minPlayers: formData.get("minPlayers"),
-    minPlaytime: formData.get("minPlaytime"),
+  const details = newEntryPurchaseSchema.safeParse({
     moneySpent: formData.get("moneySpent"),
     gifted: formData.get("gifted"),
-    weight: formData.get("weight"),
-    yearPublished: formData.get("yearPublished"),
   });
   if (!details.success) {
     return {
@@ -400,7 +376,7 @@ export async function addGameAction(
       () => new Map<number, BggMetadata>(),
     )
   ).get(selection.bggId);
-  const savedGame = await upsertGame(selection, details.data, metadata);
+  const savedGame = await upsertGame(selection, metadata);
   const isWishlist = destination.data === "wishlist";
   const [savedItem] = await db
     .insert(collectionItems)

@@ -8,12 +8,14 @@ import {
 } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
-import { admin } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { admin, haveIBeenPwned } from "better-auth/plugins";
+import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
+import { z } from "zod";
 
 import { passwordLengthRange } from "@/core";
 import { env } from "@/env";
+import { writeAuditEvent } from "@/server/audit";
 import { isBootstrapRequired } from "@/server/bootstrap";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
@@ -21,16 +23,34 @@ import { sendAuthActionMail } from "@/server/mail/authMail";
 import { isMailConfigured } from "@/server/mail/config";
 import { isCurrentlyBanned } from "@/server/security/ban";
 import { trustedProxies } from "@/server/security/clientIp";
+import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 const bannedUserMessage = "This account has been suspended.";
 const mailEnabled = isMailConfigured();
+const signInBodySchema = z.object({ email: z.string().max(320) });
+
+/**
+ * Reports whether an address is the configured `ADMIN_EMAIL`.
+ *
+ * @param email - The account's email address.
+ * @returns Whether it matches, ignoring case; false when none is configured.
+ */
+function isConfiguredAdmin(email: string): boolean {
+  return (
+    env.ADMIN_EMAIL !== undefined &&
+    email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase()
+  );
+}
 
 /**
  * Better Auth server with hardened email/password sessions and RBAC.
  *
- * The first account always becomes an administrator. A later sign-up matching
- * `ADMIN_EMAIL` does too, but only when email delivery is configured, because
- * only then must the registrant prove they own the address before signing in.
+ * The first account always becomes an administrator; when `ADMIN_EMAIL` is
+ * set, only that address may create it. A later account matching
+ * `ADMIN_EMAIL` is promoted only when it resets its password through the
+ * emailed link: the password chosen at sign-up may be a stranger's, and only
+ * the reset proves one person holds both the mailbox and the password.
  */
 export const auth = betterAuth({
   appName: "Board Games Tracker",
@@ -52,6 +72,28 @@ export const auth = betterAuth({
     requireEmailVerification: mailEnabled,
     ...(mailEnabled
       ? {
+          onPasswordReset: async ({
+            user,
+          }: {
+            user: { email: string; id: string };
+          }) => {
+            if (!isConfiguredAdmin(user.email)) return;
+            const [promoted] = await db
+              .update(schema.user)
+              .set({ role: "admin", updatedAt: new Date() })
+              .where(
+                and(eq(schema.user.id, user.id), eq(schema.user.role, "user")),
+              )
+              .returning({ id: schema.user.id });
+            if (promoted) {
+              await writeAuditEvent({
+                actorId: user.id,
+                action: "auth.admin_email_promoted",
+                targetType: "user",
+                targetId: user.id,
+              });
+            }
+          },
           resetPasswordTokenExpiresIn: 60 * 60,
           sendResetPassword: async (
             {
@@ -73,7 +115,7 @@ export const auth = betterAuth({
   ...(mailEnabled
     ? {
         emailVerification: {
-          autoSignInAfterVerification: true,
+          autoSignInAfterVerification: false,
           expiresIn: 60 * 60,
           sendOnSignIn: true,
           sendOnSignUp: true,
@@ -201,6 +243,21 @@ export const auth = betterAuth({
           message: "Administrative operations require the application console.",
         });
       }
+      if (ctx.path === "/sign-in/email") {
+        const body = signInBodySchema.safeParse(ctx.body);
+        if (
+          body.success &&
+          !consumeRateLimit(
+            `signInAccount:${body.data.email.trim().toLowerCase()}`,
+            rateLimits.signInAccount,
+          )
+        ) {
+          throw APIError.from("TOO_MANY_REQUESTS", {
+            code: "ACCOUNT_RATE_LIMITED",
+            message: "Too many sign-in attempts for this account.",
+          });
+        }
+      }
       const active = await getSessionFromCtx(ctx, {
         disableCookieCache: true,
       }).catch(() => null);
@@ -222,23 +279,22 @@ export const auth = betterAuth({
       create: {
         before: async (newUser) => {
           const bootstrapRequired = await isBootstrapRequired();
-          if (!bootstrapRequired && !env.ALLOW_SIGN_UP) {
+          if (
+            bootstrapRequired
+              ? env.ADMIN_EMAIL !== undefined &&
+                !isConfiguredAdmin(newUser.email)
+              : !env.ALLOW_SIGN_UP
+          ) {
             throw APIError.from("FORBIDDEN", {
               code: "SIGN_UP_DISABLED",
               message: "Registration is closed.",
             });
           }
 
-          const matchesConfiguredAdmin =
-            mailEnabled &&
-            env.ADMIN_EMAIL &&
-            newUser.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
-
           return {
             data: {
               ...newUser,
-              role:
-                bootstrapRequired || matchesConfiguredAdmin ? "admin" : "user",
+              role: bootstrapRequired ? "admin" : "user",
             },
           };
         },
@@ -264,6 +320,10 @@ export const auth = betterAuth({
       defaultRole: "user",
       adminRoles: ["admin"],
       bannedUserMessage,
+    }),
+    haveIBeenPwned({
+      customPasswordCompromisedMessage:
+        "This password appears in known data breaches.",
     }),
     nextCookies(),
   ],

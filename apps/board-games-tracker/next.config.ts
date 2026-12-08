@@ -25,7 +25,22 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_SENTRY_RELEASE: sentryRelease,
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+      },
+      {
+        source: "/_next/static/:path*",
+        headers: [
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+        ],
+      },
+    ];
+  },
   experimental: {
+    proxyClientMaxBodySize: 10 * 1024 * 1024 + 256_000,
     serverActions: {
       bodySizeLimit: 5 * 1024 * 1024 + 256_000,
     },

@@ -46,7 +46,9 @@
     "unreachable": "Server non raggiungibile. Controlla la connessione e riprova.",
     "signOutFailed": "Disconnessione non riuscita. Riprova.",
     "banned": "Questo account è stato sospeso. Contatta un amministratore.",
-    "signUpDisabled": "Le registrazioni sono chiuse su questa istanza."
+    "signUpDisabled": "Le registrazioni sono chiuse su questa istanza.",
+    "passwordCompromised": "Questa password compare in violazioni di dati note. Scegline un’altra.",
+    "tooManyAttempts": "Troppi tentativi di accesso per questo account. Riprova tra qualche minuto."
   },
   "reset": {
     "metaTitle": "Reimposta password",
@@ -61,7 +63,9 @@
     "invalid": "Questo link non è più valido. Chiedi un nuovo link a un amministratore.",
     "expired": "Questo link è scaduto o è già stato usato. Chiedi un nuovo link a un amministratore.",
     "tooMany": "Troppi tentativi. Riprova più tardi.",
-    "backToLogin": "Torna all'accesso"
+    "backToLogin": "Torna all'accesso",
+    "compromised": "Questa password compare in violazioni di dati note. Scegline un’altra.",
+    "unavailable": "Al momento non è possibile verificare la password. Riprova più tardi."
   },
   "common": {
     "cancel": "Annulla",
@@ -288,7 +292,7 @@
     "choose": "Scegli",
     "resultsHint": "Nessun gioco trovato su BoardGameGeek.",
     "unavailable": "La ricerca dei giochi non è momentaneamente disponibile.",
-    "metadataUnavailable": "Non è stato possibile caricare i dati da BoardGameGeek: i valori qui sotto sono segnaposto generici. Controllali prima di salvare.",
+    "metadataUnavailable": "Non è stato possibile caricare ora i dati da BoardGameGeek. Il gioco viene aggiunto con nome e copertina; un amministratore potrà aggiornare il resto da BoardGameGeek in seguito.",
     "yearPlaceholder": "2019",
     "artworkPlaceholder": "https://cf.geekdo-images.com/…"
   },

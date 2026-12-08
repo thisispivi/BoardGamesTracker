@@ -46,7 +46,9 @@
     "unreachable": "The server could not be reached. Check your connection and try again.",
     "signOutFailed": "Signing out failed. Try again.",
     "banned": "This account has been suspended. Contact an administrator.",
-    "signUpDisabled": "Registration is closed on this instance."
+    "signUpDisabled": "Registration is closed on this instance.",
+    "passwordCompromised": "This password appears in known data breaches. Choose a different one.",
+    "tooManyAttempts": "Too many sign-in attempts for this account. Try again in a few minutes."
   },
   "reset": {
     "metaTitle": "Reset password",
@@ -61,7 +63,9 @@
     "invalid": "This link is no longer valid. Ask an administrator for a new one.",
     "expired": "This link has expired or has already been used. Ask an administrator for a new one.",
     "tooMany": "Too many attempts. Try again later.",
-    "backToLogin": "Back to sign in"
+    "backToLogin": "Back to sign in",
+    "compromised": "This password appears in known data breaches. Choose a different one.",
+    "unavailable": "The password could not be checked right now. Try again later."
   },
   "common": {
     "cancel": "Cancel",
@@ -288,7 +292,7 @@
     "choose": "Choose",
     "resultsHint": "No BoardGameGeek games found.",
     "unavailable": "Game discovery is temporarily unavailable.",
-    "metadataUnavailable": "BoardGameGeek details could not be loaded, so the values below are generic placeholders. Please check them before saving.",
+    "metadataUnavailable": "BoardGameGeek details could not be loaded right now. The game is added with its name and cover; an administrator can refresh the rest from BoardGameGeek later.",
     "yearPlaceholder": "2019",
     "artworkPlaceholder": "https://cf.geekdo-images.com/…"
   },

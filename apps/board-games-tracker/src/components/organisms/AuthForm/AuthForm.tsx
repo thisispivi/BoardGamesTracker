@@ -30,9 +30,16 @@ type AuthNotice = "passwordReset" | "verification";
  */
 function authErrorKey(
   code: string | undefined,
-): "banned" | "failure" | "signUpDisabled" {
+):
+  | "banned"
+  | "failure"
+  | "passwordCompromised"
+  | "signUpDisabled"
+  | "tooManyAttempts" {
   if (code === "BANNED_USER") return "banned";
   if (code === "SIGN_UP_DISABLED") return "signUpDisabled";
+  if (code === "PASSWORD_COMPROMISED") return "passwordCompromised";
+  if (code === "ACCOUNT_RATE_LIMITED") return "tooManyAttempts";
   return "failure";
 }
 
@@ -86,7 +93,7 @@ export function AuthForm({
     try {
       await authClient.sendVerificationEmail({
         email: noticeEmail,
-        callbackURL: "/dashboard",
+        callbackURL: "/login",
       });
       toast.success(t("verificationResent"));
     } catch {
@@ -129,7 +136,7 @@ export function AuthForm({
               email,
               password,
               name,
-              callbackURL: "/dashboard",
+              callbackURL: "/login",
             })
           : await authClient.signIn.email({
               email,

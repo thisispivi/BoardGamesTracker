@@ -3,18 +3,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const {
   applyPasswordReset,
   consumeRateLimit,
+  isPasswordCompromised,
   isUserCurrentlyBanned,
   verifyPasswordResetToken,
   writeAuditEvent,
 } = vi.hoisted(() => ({
   applyPasswordReset: vi.fn(),
   consumeRateLimit: vi.fn(),
+  isPasswordCompromised: vi.fn(),
   isUserCurrentlyBanned: vi.fn(),
   verifyPasswordResetToken: vi.fn(),
   writeAuditEvent: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("better-auth/plugins", () => ({ isPasswordCompromised }));
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
 }));
@@ -46,6 +49,7 @@ beforeEach(() => {
   consumeRateLimit.mockReturnValue(true);
   verifyPasswordResetToken.mockResolvedValue("user-1");
   applyPasswordReset.mockResolvedValue(true);
+  isPasswordCompromised.mockResolvedValue(false);
 });
 
 describe("resetPasswordAction", () => {
@@ -136,5 +140,31 @@ describe("resetPasswordAction", () => {
         .success,
     ).toBe(false);
     expect(verifyPasswordResetToken).not.toHaveBeenCalled();
+  });
+
+  it("refuses a password found in known breaches", async () => {
+    isUserCurrentlyBanned.mockResolvedValue(false);
+    isPasswordCompromised.mockResolvedValue(true);
+
+    expect(
+      await resetPasswordAction(
+        { message: "", success: false },
+        buildFormData(),
+      ),
+    ).toEqual({ message: "reset.compromised", success: false });
+    expect(applyPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("keeps the old password when the breach check cannot run", async () => {
+    isUserCurrentlyBanned.mockResolvedValue(false);
+    isPasswordCompromised.mockRejectedValue(new Error("offline"));
+
+    expect(
+      await resetPasswordAction(
+        { message: "", success: false },
+        buildFormData(),
+      ),
+    ).toEqual({ message: "reset.unavailable", success: false });
+    expect(applyPasswordReset).not.toHaveBeenCalled();
   });
 });
