@@ -33,6 +33,9 @@ const maxImportBytes = 10 * 1024 * 1024;
 /**
  * Exports only the signed-in user's portable application data.
  *
+ * Only the application's own pages may start an export, so another site
+ * cannot spend the account's export allowance or write audit events for it.
+ *
  * @param request - The incoming request.
  * @returns The HTTP response for the request.
  */
@@ -40,6 +43,9 @@ export async function GET(request: NextRequest): Promise<Response> {
   const session = await getSession();
   if (!session)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!hasTrustedOrigin(request)) {
+    return NextResponse.json({ error: "cross_origin" }, { status: 403 });
+  }
   if (
     !consumeRateLimit(
       `userDataExport:${session.user.id}`,

@@ -3,17 +3,23 @@ import { File } from "node:buffer";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { consumeRateLimit, getSession, importUserDataDocument, parseUserData } =
-  vi.hoisted(() => ({
-    consumeRateLimit: vi.fn(() => true),
-    getSession: vi.fn(),
-    importUserDataDocument: vi.fn(),
-    parseUserData: vi.fn(),
-  }));
+const {
+  consumeRateLimit,
+  getSession,
+  getUserDataDocument,
+  importUserDataDocument,
+  parseUserData,
+} = vi.hoisted(() => ({
+  consumeRateLimit: vi.fn(() => true),
+  getSession: vi.fn(),
+  getUserDataDocument: vi.fn(),
+  importUserDataDocument: vi.fn(),
+  parseUserData: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/userData/data", () => ({
-  getUserDataDocument: vi.fn(),
+  getUserDataDocument,
   importUserDataDocument,
 }));
 vi.mock("@/server/userData/formats", () => ({
@@ -30,7 +36,7 @@ vi.mock("@/server/security/origin", () => ({
 vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 vi.mock("@/server/revalidate", () => ({ revalidateAccountRoutes: vi.fn() }));
 
-import { POST } from "@/app/api/user-data/route";
+import { GET, POST } from "@/app/api/user-data/route";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 beforeEach(() => {
@@ -138,5 +144,17 @@ describe("user-data upload boundary", () => {
     const failed = await POST(upload());
     expect(failed.status).toBe(500);
     expect(await failed.json()).toEqual({ error: "import_failed" });
+  });
+});
+
+describe("user-data export boundary", () => {
+  it("refuses an export started from another site", async () => {
+    const request = new NextRequest(
+      "https://tracker.test/api/user-data?format=json",
+      { headers: { "sec-fetch-site": "cross-site" } },
+    );
+    expect((await GET(request)).status).toBe(403);
+    expect(consumeRateLimit).not.toHaveBeenCalled();
+    expect(getUserDataDocument).not.toHaveBeenCalled();
   });
 });
