@@ -87,7 +87,10 @@ comment.
 With Docker Compose you set the four values from the quick start. Compose
 builds the rest from them. `APP_PORT` changes the published port, and
 `APP_BIND_ADDRESS` the host address it listens on. The default, `127.0.0.1`,
-lets only a reverse proxy on the same machine reach the app.
+lets only a reverse proxy on the same machine reach the app. Keep the app
+behind that proxy: reached directly, a client writes its own
+`X-Forwarded-For`, so it can pick a new rate-limit bucket on every request,
+including sign-in attempts.
 
 Without Compose, these five are required:
 
