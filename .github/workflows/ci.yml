@@ -24,6 +24,8 @@ jobs:
       SEARXNG_URL: http://127.0.0.1:8080
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@26.14.0
@@ -32,10 +34,10 @@ jobs:
           package-json-file: package.json
           install: false
       - name: Install dependencies
-        if: github.actor != 'dependabot[bot]'
+        if: ${{ !(github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) }}
         run: pnpm install --frozen-lockfile
       - name: Install Dependabot dependencies
-        if: github.actor == 'dependabot[bot]'
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
         run: pnpm install --frozen-lockfile --trust-lockfile
       - name: Audit dependencies
         run: |
