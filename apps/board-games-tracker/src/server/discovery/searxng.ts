@@ -33,14 +33,25 @@ const maxResults = 4;
  */
 const maxCandidates = 20;
 
-/** Number of candidates that makes a second general search unnecessary. */
-const minimumCandidates = 1;
+/**
+ * Engine that answers the common path: it honours `site:` with a path, so every
+ * hit is a game page and the precise edition ranks among them.
+ */
+const primaryEngine = "yh";
 
-/** Free general engines tried one at a time to preserve healthy fallbacks. */
-const generalEngines = ["pw", "mjk", "yd", "zpm"] as const;
+/** Engine asked only when the primary finds no game page. */
+const fallbackEngine = "ddg";
 
-/** Image engines tried in order; the second only sees what the first missed. */
-const imageEngines = ["bii", "ddi"] as const;
+/** Image engine that still returns BoardGameGeek covers. */
+const imageEngine = "bii";
+
+/**
+ * Longest wait for one SearXNG answer, in milliseconds.
+ *
+ * SearXNG gives up on a slow engine after about three seconds itself; waiting
+ * longer only holds the dialog open.
+ */
+const searxngTimeoutMs = 5_000;
 
 /** Concurrent image lookups, kept low so a free engine is not overrun. */
 const imageBatchSize = 4;
@@ -80,7 +91,7 @@ async function requestResults(
     headers: { Accept: "application/json" },
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(searxngTimeoutMs),
   });
   if (!response.ok) {
     throw new Error(`SearXNG returned ${response.status}.`);
@@ -175,22 +186,16 @@ export async function discoverBoardGameImages(
   ].slice(0, 2_000);
 
   const images = new Map<number, string>();
-  for (const engine of imageEngines) {
-    const missing = uniqueCandidates.filter((game) => !images.has(game.bggId));
-    if (missing.length === 0) {
-      break;
-    }
-    await collectArtwork(missing, engine, images);
-  }
+  await collectArtwork(uniqueCandidates, imageEngine, images);
   return images;
 }
 
 /**
  * Finds BGG game links through the configured metasearch service.
  *
- * One free engine handles the common path. Independent engines are queried in
- * parallel only when the primary finds no BGG link, preserving healthy backups
- * and keeping routine request volume low.
+ * One engine handles the common path and a second is asked only when it finds
+ * no game page, keeping routine request volume low so the free engines do not
+ * rate-limit the instance.
  *
  * @param query - The trimmed, non-empty text supplied by the user.
  * @returns The ranked candidates, without artwork.
@@ -225,31 +230,20 @@ export async function searchViaSearxng(
   }
 
   const discovered = new Map<number, DiscoveredGame>();
-  const broadQuery = `BoardGameGeek ${query}`;
   collect(
-    await requestResults(broadQuery, undefined, generalEngines[0]).catch(
-      () => [],
-    ),
+    await requestResults(
+      `site:boardgamegeek.com/boardgame ${query}`,
+      undefined,
+      primaryEngine,
+    ).catch(() => []),
     discovered,
   );
-  if (discovered.size < minimumCandidates) {
-    const fallbackResults = await Promise.all(
-      generalEngines
-        .slice(1)
-        .map((engine) =>
-          requestResults(broadQuery, undefined, engine).catch(() => []),
-        ),
-    );
-    for (const results of fallbackResults) {
-      collect(results, discovered);
-    }
-  }
   if (discovered.size === 0) {
     collect(
       await requestResults(
-        `BoardGameGeek ${quotedTerm(query)}`,
+        `BoardGameGeek ${query}`,
         undefined,
-        generalEngines[0],
+        fallbackEngine,
       ).catch(() => []),
       discovered,
     );
