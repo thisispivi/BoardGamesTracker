@@ -2,11 +2,8 @@ use_default_settings:
   engines:
     keep_only:
       - bing images
-      - duckduckgo images
-      - mojeek
-      - privacywall
-      - yandex
-      - zapmeta
+      - duckduckgo
+      - yahoo
 
 general:
   debug: false
@@ -26,13 +23,7 @@ server:
 engines:
   - name: bing images
     disabled: false
-  - name: duckduckgo images
+  - name: duckduckgo
     disabled: false
-  - name: mojeek
-    disabled: false
-  - name: privacywall
-    disabled: false
-  - name: yandex
-    disabled: false
-  - name: zapmeta
+  - name: yahoo
     disabled: false

@@ -89,7 +89,9 @@ describe("searchViaSearxng", () => {
 
       const found = await searchViaSearxng(query);
 
-      expect(requestedQuery).toBe(`!pw BoardGameGeek ${query}`);
+      expect(requestedQuery).toBe(
+        `!yh site:boardgamegeek.com/boardgame ${query}`,
+      );
       expect(found[0]).toMatchObject({ bggId, name });
     },
   );
@@ -111,7 +113,7 @@ describe("searchViaSearxng", () => {
     await expect(searchViaSearxng("Catan")).resolves.toHaveLength(4);
   });
 
-  it("retries with a quoted title when broad discovery finds no BGG links", async () => {
+  it("asks the fallback engine only when the primary finds no game page", async () => {
     const requestedQueries: string[] = [];
     vi.stubGlobal(
       "fetch",
@@ -119,7 +121,7 @@ describe("searchViaSearxng", () => {
         const query = new URL(String(input)).searchParams.get("q") ?? "";
         requestedQueries.push(query);
         return Response.json({
-          results: query.includes('"Dead Cells"')
+          results: query.startsWith("!ddg ")
             ? [
                 {
                   img_src: "",
@@ -135,11 +137,8 @@ describe("searchViaSearxng", () => {
     const found = await searchViaSearxng("Dead Cells");
 
     expect(requestedQueries).toEqual([
-      "!pw BoardGameGeek Dead Cells",
-      "!mjk BoardGameGeek Dead Cells",
-      "!yd BoardGameGeek Dead Cells",
-      "!zpm BoardGameGeek Dead Cells",
-      '!pw BoardGameGeek "Dead Cells"',
+      "!yh site:boardgamegeek.com/boardgame Dead Cells",
+      "!ddg BoardGameGeek Dead Cells",
     ]);
     expect(found[0]).toMatchObject({
       bggId: 380_135,

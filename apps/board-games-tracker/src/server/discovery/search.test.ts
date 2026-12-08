@@ -76,6 +76,45 @@ describe("searchBoardGames", () => {
     });
   });
 
+  it("skips image metasearch when BGG metadata already has every cover", async () => {
+    vi.mocked(scrapeBggMetadata).mockImplementationOnce(async (ids) => {
+      return new Map(
+        ids.map((bggId) => [
+          bggId,
+          {
+            bggId,
+            bggRating: null,
+            categories: [],
+            description: "",
+            expandsBggIds: [],
+            expansionBggIds: [],
+            families: [],
+            imageUrl: `https://cf.geekdo-images.com/${bggId}/pic.jpg`,
+            isExpansion: false,
+            maxPlayers: 4,
+            maxPlaytime: 60,
+            mechanics: [],
+            minPlayers: 2,
+            minPlaytime: 30,
+            name: `Game ${bggId}`,
+            weight: null,
+            yearPublished: 2004,
+          },
+        ]),
+      );
+    });
+    const fetchMock = stubSearxng();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await searchBoardGames("covers from metadata only");
+
+    expect(
+      fetchMock.mock.calls.filter(([input]) =>
+        String(input).includes("categories=images"),
+      ),
+    ).toEqual([]);
+  });
+
   it("returns metasearch results promptly when metadata is unavailable", async () => {
     vi.stubGlobal("fetch", stubSearxng());
 
