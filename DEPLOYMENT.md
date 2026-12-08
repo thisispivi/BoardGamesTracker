@@ -9,8 +9,9 @@ page covers what comes after. Run every command from `apps/board-games-tracker/`
    address.
 2. Use a different random value for `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`,
    and `SEARXNG_SECRET`.
-3. Expose only the app port. PostgreSQL and SearXNG stay on the private Compose
-   network.
+3. Expose only the app port. PostgreSQL and the backup job stay on an internal
+   Compose network with no internet access, and SearXNG cannot reach the
+   database.
 4. Set up [email](#email) before you set `ALLOW_SIGN_UP=true`.
 5. Copy your backups to another machine.
 6. Set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` once, before your first build, to
@@ -107,13 +108,13 @@ path, query, or credentials.
 
 ### Access
 
-| Variable             | Default | Purpose                                                                                                          |
-| -------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ALLOW_SIGN_UP`      | `false` | `true` lets anyone register                                                                                      |
-| `ADMIN_EMAIL`        | unset   | An account registered with this address becomes administrator. Needs [email](#email), so the address is verified |
-| `HEALTH_CHECK_TOKEN` | unset   | Makes `/api/health` require this bearer token, 16+ characters                                                    |
-| `LOG_LEVEL`          | `info`  | `debug`, `info`, `warn`, or `error`, in any case                                                                 |
-| `TRUSTED_PROXIES`    | unset   | Comma-separated proxy addresses or CIDR ranges to trust                                                          |
+| Variable             | Default | Purpose                                                                                                                                                                                                        |
+| -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ALLOW_SIGN_UP`      | `false` | `true` lets anyone register                                                                                                                                                                                    |
+| `ADMIN_EMAIL`        | unset   | The account with this address becomes administrator once it resets its password through the emailed link. Needs [email](#email). While no administrator exists, only this address may create the first account |
+| `HEALTH_CHECK_TOKEN` | unset   | Makes `/api/health` require this bearer token, 16+ characters                                                                                                                                                  |
+| `LOG_LEVEL`          | `info`  | `debug`, `info`, `warn`, or `error`, in any case                                                                                                                                                               |
+| `TRUSTED_PROXIES`    | unset   | Comma-separated proxy addresses or CIDR ranges to trust                                                                                                                                                        |
 
 `/api/health` sits outside the app's rate limit so Docker's probe always
 reaches it. Probes share one database answer for five seconds, so a flood of
@@ -121,6 +122,17 @@ anonymous requests costs at most one `select 1` per interval. If the reverse
 proxy publishes the app on the internet, either set `HEALTH_CHECK_TOKEN` (the
 Docker probe already sends it) or have the proxy refuse `/api/health` from
 outside.
+
+Sign-in also allows 20 attempts per email address every ten minutes, whatever
+address they come from. Someone who knows an address can use that up and keep
+its owner out until the window passes.
+
+New and changed passwords are checked against Have I Been Pwned. The app sends
+only the first five characters of the password's SHA-1 hash to
+`api.pwnedpasswords.com`. If that service cannot be reached, sign-up, password
+changes and resets fail until it is back.
+
+Rotating `BETTER_AUTH_SECRET` signs everyone out.
 
 Run one `app` container. Rate limits and the shared health answer live in the
 app's memory, so a second copy would give every visitor a second budget.

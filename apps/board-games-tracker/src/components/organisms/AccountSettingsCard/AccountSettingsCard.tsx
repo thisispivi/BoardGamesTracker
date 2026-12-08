@@ -83,7 +83,13 @@ export function AccountSettingsCard({
         revokeOtherSessions: true,
       });
       if (error) {
-        toast.error(t("settings.passwordFailed"));
+        toast.error(
+          t(
+            error.code === "PASSWORD_COMPROMISED"
+              ? "auth.passwordCompromised"
+              : "settings.passwordFailed",
+          ),
+        );
         return;
       }
       form.reset();

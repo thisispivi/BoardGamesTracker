@@ -1,18 +1,10 @@
 import { z } from "zod";
 
 import {
-  bggImageUrlSchema,
   emptyAsNull,
-  gameDescriptionSchema,
-  gameWeightRange,
   maxNotesLength,
   maxRating,
   moneySpentSchema,
-  playerCountSchema,
-  playtimeMinutesSchema,
-  refineGameRanges,
-  taxonomyListSchema,
-  yearPublishedSchema,
 } from "@/core/shared/shared.contract";
 
 /** Word the user types to confirm clearing a whole library. */
@@ -50,25 +42,14 @@ function clearGiftedSpend<
   return { ...item, moneySpent: item.gifted ? 0 : item.moneySpent };
 }
 
-/** Validates editable metadata supplied while adding a game. */
-export const gameDetailsSchema = z
-  .object({
-    ...purchaseFields,
-    categories: taxonomyListSchema,
-    description: gameDescriptionSchema,
-    families: taxonomyListSchema,
-    imageUrl: emptyAsNull(bggImageUrlSchema),
-    maxPlayers: playerCountSchema,
-    maxPlaytime: playtimeMinutesSchema,
-    mechanics: taxonomyListSchema,
-    minPlayers: playerCountSchema,
-    minPlaytime: playtimeMinutesSchema,
-    weight: emptyAsNull(
-      z.coerce.number().min(gameWeightRange.min).max(gameWeightRange.max),
-    ),
-    yearPublished: emptyAsNull(z.coerce.number().pipe(yearPublishedSchema)),
-  })
-  .superRefine(refineGameRanges)
+/**
+ * Validates the purchase recorded while adding a game.
+ *
+ * The form carries no game metadata: the shared catalog is filled only from
+ * the signed selection and BoardGameGeek.
+ */
+export const newEntryPurchaseSchema = z
+  .object(purchaseFields)
   .transform(clearGiftedSpend);
 
 /** Validates user-owned collection fields. */

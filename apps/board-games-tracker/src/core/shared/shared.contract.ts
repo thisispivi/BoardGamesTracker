@@ -36,7 +36,7 @@ export const maxNotesLength = 4_000;
 export const maxGameNameLength = 160;
 
 /** Longest artwork URL a game may store. */
-export const maxImageUrlLength = 2_000;
+const maxImageUrlLength = 2_000;
 
 /** Highest BoardGameGeek or personal rating. */
 export const maxRating = 10;

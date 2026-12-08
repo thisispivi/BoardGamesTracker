@@ -2,6 +2,7 @@
 
 import "server-only";
 
+import { isPasswordCompromised } from "better-auth/plugins";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
@@ -59,6 +60,16 @@ export async function resetPasswordAction(
     )
   ) {
     return { success: false, message: t("reset.tooMany") };
+  }
+
+  const compromised = await isPasswordCompromised(password.data).catch(
+    () => null,
+  );
+  if (compromised === null) {
+    return { success: false, message: t("reset.unavailable") };
+  }
+  if (compromised) {
+    return { success: false, message: t("reset.compromised") };
   }
 
   if (!(await applyPasswordReset(userId, password.data, token))) {

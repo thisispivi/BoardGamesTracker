@@ -34,13 +34,13 @@ vi.mock("@/server/images/bggImage", () => ({
   downloadBggImages: async () => new Map(),
 }));
 vi.mock("@/server/discovery/selectionToken", () => ({
-  verifySelectionToken: () => ({
+  verifySelectionToken: vi.fn(() => ({
     bggId: 13,
     name: "Untrusted replacement",
     imageUrl: null,
     yearPublished: null,
     isExpansion: false,
-  }),
+  })),
 }));
 
 import { userDataDocumentSchema } from "@/core";
@@ -62,6 +62,7 @@ import {
 } from "@/server/actions/preferences";
 import { scrapeBggMetadata } from "@/server/bgg/scrape";
 import { collectionItems, games, user } from "@/server/db/schema";
+import { verifySelectionToken } from "@/server/discovery/selectionToken";
 import { getSharedLibrary } from "@/server/sharing/sharing";
 import {
   getUserDataDocument,
@@ -93,21 +94,24 @@ beforeEach(async () => {
  * Builds the submitted add-game fields accepted by the public form.
  *
  * @param destination - Library into which the visitor adds the game.
- * @returns A valid add-game payload with deliberately different shared metadata.
+ * @returns A valid add-game payload that also carries planted catalog fields.
  */
 function addForm(destination: "collection" | "wishlist"): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries({
     destination,
     selectionToken: "verified",
-    categories: "",
-    description: "Changed",
-    families: "",
-    mechanics: "",
+    categories: "Planted",
+    description: "Planted text",
+    families: "Planted",
+    imageUrl: "https://cf.geekdo-images.com/planted.jpg",
+    mechanics: "Planted",
     minPlayers: "1",
     maxPlayers: "6",
     minPlaytime: "0",
     maxPlaytime: "30",
+    weight: "5",
+    yearPublished: "1999",
     moneySpent: "25",
     gifted: "false",
   }))
@@ -372,6 +376,41 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
       gameId,
       owned: true,
       moneySpent: 25,
+    });
+  });
+
+  it("creates a missing catalog game from the signed selection, never from form text", async () => {
+    vi.mocked(verifySelectionToken).mockReturnValueOnce({
+      bggId: 99,
+      name: "Signed name",
+      imageUrl: null,
+      yearPublished: 2001,
+      isExpansion: false,
+    });
+    expect(
+      (
+        await addGameAction(
+          { success: false, message: "" },
+          addForm("collection"),
+        )
+      ).success,
+    ).toBe(true);
+    const [stored] = await testDb
+      .select()
+      .from(games)
+      .where(eq(games.bggId, 99));
+    expect(stored).toMatchObject({
+      name: "Signed name",
+      description: "",
+      imageUrl: null,
+      yearPublished: 2001,
+      minPlayers: 1,
+      maxPlayers: 1,
+      maxPlaytime: 0,
+      weight: null,
+      categories: [],
+      mechanics: [],
+      families: [],
     });
   });
 

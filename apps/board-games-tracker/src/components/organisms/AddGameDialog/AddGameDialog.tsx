@@ -10,21 +10,12 @@ import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
-import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import {
   type BggMetadata,
   type CollectionActionState,
-  earliestPublicationYear,
   type GameDiscoveryResult,
   gameMetadataResponseSchema,
   gameSearchResponseSchema,
-  gameWeightRange,
-  latestPublicationYear,
-  maxGameDescriptionLength,
-  maxImageUrlLength,
-  maxPlayerCount,
-  maxPlaytimeMinutes,
-  maxTaxonomyListLength,
   searchQueryLengthRange,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
@@ -361,14 +352,17 @@ type SelectedGameFormProps = {
 };
 
 /**
- * Editable local details after a trusted discovery result has been selected.
+ * Confirmation form after a trusted discovery result has been selected.
+ *
+ * Catalog details come only from BoardGameGeek; the user supplies just what
+ * belongs to their own copy, the price and whether it was a gift.
  *
  * @param root0 - Props.
  * @param root0.action - Server action invoked by the form.
  * @param root0.adding - Whether the add operation is pending.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.destination - Library section that receives the selected game.
- * @param root0.details - Validated BoardGameGeek metadata for the selected game.
+ * @param root0.details - BoardGameGeek metadata for the selected game, when it loaded.
  * @param root0.onChooseAnother - Callback that returns the dialog to search results.
  * @param root0.selected - Discovery result currently chosen by the user.
  * @returns The validated add-game form for the current discovery result.
@@ -415,134 +409,14 @@ function SelectedGameForm({
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <LabeledField label={t("add.year")}>
-          <input
-            className="field-input"
-            defaultValue={
-              details?.yearPublished ?? selected.yearPublished ?? ""
-            }
-            max={latestPublicationYear}
-            min={earliestPublicationYear}
-            name="yearPublished"
-            placeholder={t("add.yearPlaceholder")}
-            type="number"
-          />
-        </LabeledField>
-        <LabeledField label={t("add.minPlayers")}>
-          <input
-            className="field-input"
-            defaultValue={details?.minPlayers ?? 1}
-            max={maxPlayerCount}
-            min={1}
-            name="minPlayers"
-            required
-            type="number"
-          />
-        </LabeledField>
-        <LabeledField label={t("add.maxPlayers")}>
-          <input
-            className="field-input"
-            defaultValue={details?.maxPlayers ?? 4}
-            max={maxPlayerCount}
-            min={1}
-            name="maxPlayers"
-            required
-            type="number"
-          />
-        </LabeledField>
-        <LabeledField label={t("add.minMinutes")}>
-          <input
-            className="field-input"
-            defaultValue={details?.minPlaytime ?? 30}
-            max={maxPlaytimeMinutes}
-            min={0}
-            name="minPlaytime"
-            required
-            type="number"
-          />
-        </LabeledField>
-        <LabeledField label={t("add.maxMinutes")}>
-          <input
-            className="field-input"
-            defaultValue={details?.maxPlaytime ?? 60}
-            max={maxPlaytimeMinutes}
-            min={0}
-            name="maxPlaytime"
-            required
-            type="number"
-          />
-        </LabeledField>
-        <LabeledField label={t("add.complexity")}>
-          <input
-            className="field-input"
-            defaultValue={details?.weight ?? 2.5}
-            max={gameWeightRange.max}
-            min={gameWeightRange.min}
-            name="weight"
-            step="any"
-            type="number"
-          />
-        </LabeledField>
-        {destination === "collection" ? (
-          <GiftedPriceField className="sm:col-span-3" currency={currency} />
-        ) : (
-          <>
-            <input name="moneySpent" type="hidden" value="0" />
-            <input name="gifted" type="hidden" value="false" />
-          </>
-        )}
-      </div>
-
-      <LabeledField label={t("add.categories")}>
-        <input
-          className="field-input"
-          defaultValue={details?.categories.join(", ") ?? ""}
-          maxLength={maxTaxonomyListLength}
-          name="categories"
-          placeholder={t("add.categoriesPlaceholder")}
-        />
-      </LabeledField>
-      <LabeledField label={t("add.mechanics")}>
-        <input
-          className="field-input"
-          defaultValue={details?.mechanics.join(", ") ?? ""}
-          maxLength={maxTaxonomyListLength}
-          name="mechanics"
-          placeholder={t("add.mechanicsPlaceholder")}
-        />
-      </LabeledField>
-      <LabeledField label={t("add.families")}>
-        <input
-          className="field-input"
-          defaultValue={details?.families.join(", ") ?? ""}
-          maxLength={maxTaxonomyListLength}
-          name="families"
-          placeholder={t("add.familiesPlaceholder")}
-        />
-      </LabeledField>
-      <LabeledField label={t("add.artwork")}>
-        <input
-          className="field-input"
-          defaultValue={details?.imageUrl ?? selected.imageUrl ?? ""}
-          maxLength={maxImageUrlLength}
-          name="imageUrl"
-          placeholder={t("add.artworkPlaceholder")}
-          type="url"
-        />
-      </LabeledField>
-      <LabeledField label={t("add.description")}>
-        <textarea
-          className="field-input min-h-24 py-3"
-          defaultValue={
-            details?.description.slice(0, maxGameDescriptionLength) ?? ""
-          }
-          maxLength={maxGameDescriptionLength}
-          name="description"
-          placeholder={t("add.descriptionPlaceholder")}
-          rows={3}
-        />
-      </LabeledField>
+      {destination === "collection" ? (
+        <GiftedPriceField currency={currency} />
+      ) : (
+        <>
+          <input name="moneySpent" type="hidden" value="0" />
+          <input name="gifted" type="hidden" value="false" />
+        </>
+      )}
       <div className="flex justify-end border-t pt-5">
         <Button
           aria-label={adding ? t("common.loading") : undefined}
