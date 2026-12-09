@@ -22,7 +22,7 @@ import {
   createLibraryFilters,
   filterAndSortLibraryGames,
 } from "@/utils/libraryFilters";
-import { pickRandomGame } from "@/utils/picker";
+import { buildReelSequence, pickRandomGame } from "@/utils/picker";
 
 /** A game duplicated into the animated picker reel. */
 type ReelGame = {
@@ -423,34 +423,6 @@ function CoverReel({
       )}
     </div>
   );
-}
-
-/**
- * Creates a bounded reel with the selected game placed near its far end.
- *
- * @param candidates - Games eligible for the reel.
- * @param winnerId - Stable identifier of the selected winner.
- * @returns A repeated reel sequence and the index of its final winner.
- */
-function buildReelSequence(
-  candidates: ReelGame[],
-  winnerId: string,
-): { items: ReelGame[]; winnerIndex: number } {
-  if (candidates.length === 0) {
-    return { items: [], winnerIndex: 0 };
-  }
-
-  const itemCount = Math.max(20, Math.min(32, candidates.length * 4));
-  const winnerIndex = itemCount - 3;
-  const start = Math.floor(Math.random() * candidates.length);
-  const items: ReelGame[] = [];
-  for (let index = 0; index < itemCount; index += 1) {
-    const game = candidates[(start + index) % candidates.length];
-    if (game) items.push(game);
-  }
-  const winner = candidates.find((game) => game.gameId === winnerId);
-  if (winner) items[winnerIndex] = winner;
-  return { items, winnerIndex };
 }
 
 /**
