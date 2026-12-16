@@ -6,26 +6,22 @@ import { describe, expect, it } from "vitest";
 import { ProjectLinks } from "@/components/molecules/ProjectLinks/ProjectLinks";
 
 describe("ProjectLinks", () => {
-  it("opens both destinations in a new context without a referrer", () => {
+  it("opens every destination in a new context without a referrer", () => {
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <ProjectLinks />
       </NextIntlClientProvider>,
     );
 
-    const repository = screen.getByRole("link", {
-      name: "Source code on GitHub",
-    });
-    const maintainer = screen.getByRole("link", {
-      name: "Website of the maintainer",
-    });
+    const links = screen.getAllByRole("link");
 
-    expect(repository).toHaveAttribute(
-      "href",
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "https://github.com/thisispivi/BoardGamesTracker",
-    );
-    expect(maintainer).toHaveAttribute("href", "https://linktree.pivi.dev/");
-    for (const link of [repository, maintainer]) {
+      "https://github.com/thisispivi",
+      "https://linktree.pivi.dev/",
+    ]);
+    for (const link of links) {
+      expect(link).toHaveAccessibleName(/opens in a new tab/);
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { CurrencySelect } from "@/components/molecules/CurrencySelect/CurrencySelect";
+import { ProjectCredits } from "@/components/molecules/ProjectCredits/ProjectCredits";
 import { ProjectLinks } from "@/components/molecules/ProjectLinks/ProjectLinks";
 import { AccountSettingsCard } from "@/components/organisms/AccountSettingsCard/AccountSettingsCard";
 import { ClearLibraryCard } from "@/components/organisms/ClearLibraryCard/ClearLibraryCard";
@@ -195,6 +196,7 @@ export default async function SettingsPage(): Promise<ReactNode> {
             {t("settings.version", { version })}
           </p>
           <ProjectLinks />
+          <ProjectCredits />
         </section>
       </div>
     </>

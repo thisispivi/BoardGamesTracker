@@ -7,6 +7,9 @@ import { cn } from "@/utils/cn";
 /** Canonical public location of this project's source code. */
 const repositoryUrl = "https://github.com/thisispivi/BoardGamesTracker";
 
+/** The maintainer's GitHub profile. */
+const profileUrl = "https://github.com/thisispivi";
+
 /** Canonical public location of the maintainer's own links page. */
 const maintainerUrl = "https://linktree.pivi.dev/";
 
@@ -40,9 +43,9 @@ type ProjectLinksProps = {
 };
 
 /**
- * Links out to the project's source code and to the maintainer's own page.
+ * Links out to the source code and to the maintainer's profile and page.
  *
- * Both destinations are third-party origins, so they open in a new context
+ * Every destination is a third-party origin, so each opens in a new context
  * without passing the current document as a referrer.
  *
  * @returns The rendered external project links.
@@ -50,7 +53,7 @@ type ProjectLinksProps = {
 export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
   const t = useTranslations("links");
   return (
-    <div className={cn("grid gap-2 sm:grid-cols-2", className)}>
+    <div className={cn("grid gap-2 sm:grid-cols-3", className)}>
       <a
         className={linkClassName}
         href={repositoryUrl}
@@ -59,6 +62,21 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
       >
         <GithubMark />
         <span className="min-w-0 flex-1 truncate">{t("repository")}</span>
+        <span className="sr-only">{t("newTab")}</span>
+        <ExternalLink
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+      </a>
+      <a
+        className={linkClassName}
+        href={profileUrl}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <GithubMark />
+        <span className="min-w-0 flex-1 truncate">{t("profile")}</span>
+        <span className="sr-only">{t("newTab")}</span>
         <ExternalLink
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0"
@@ -72,6 +90,7 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
       >
         <Globe aria-hidden="true" className="size-4.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{t("maintainer")}</span>
+        <span className="sr-only">{t("newTab")}</span>
         <ExternalLink
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0"
