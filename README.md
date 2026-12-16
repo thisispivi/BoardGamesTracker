@@ -17,6 +17,16 @@ browser. [DEPLOYMENT.md](./DEPLOYMENT.md) covers running your own copy.
 
 [docs/SHOWCASE.md](./docs/SHOWCASE.md) explains how the demo is deployed.
 
+## Screenshots
+
+Taken from the live demo, with its fictional collection.
+
+![Home page with tonight's pick and the shelf at a glance](./docs/screenshots/home.jpg)
+
+![Collection with search and game cards](./docs/screenshots/collection.jpg)
+
+![Statistics on spending and complexity](./docs/screenshots/stats.jpg)
+
 ## Tech Stack
 
 - **App**: Next.js 16 (App Router), React 19, TypeScript 6.
