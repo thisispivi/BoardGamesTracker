@@ -250,6 +250,17 @@ apps/
     searxng/           Private search engine settings
 ```
 
+## Credits
+
+Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://github.com/thisispivi)
+
+- Icons are from [Lucide](https://lucide.dev/), licensed under the
+  [ISC License](https://lucide.dev/license).
+- Language flags are from [circle-flags](https://github.com/HatScripts/circle-flags),
+  licensed under the [MIT License](https://github.com/HatScripts/circle-flags/blob/gh-pages/LICENSE).
+- Game details and artwork come from [BoardGameGeek](https://boardgamegeek.com/)
+  and belong to their owners.
+
 ## License
 
 [MIT](./LICENSE)

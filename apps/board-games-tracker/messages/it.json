@@ -90,7 +90,14 @@
   },
   "links": {
     "maintainer": "Sito web del manutentore",
-    "repository": "Codice sorgente su GitHub"
+    "repository": "Codice sorgente su GitHub",
+    "profile": "Profilo GitHub",
+    "newTab": "(si apre in una nuova scheda)",
+    "author": "Realizzato da Andrea Piras (Pivi)",
+    "credits": "Crediti",
+    "icons": "Icone, licenza ISC",
+    "flags": "Bandiere delle lingue, licenza MIT",
+    "bgg": "Dati e immagini dei giochi, che appartengono ai rispettivi proprietari"
   },
   "theme": {
     "toggle": "Cambia tema colore"

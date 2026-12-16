@@ -90,7 +90,14 @@
   },
   "links": {
     "maintainer": "Website of the maintainer",
-    "repository": "Source code on GitHub"
+    "repository": "Source code on GitHub",
+    "profile": "GitHub profile",
+    "newTab": "(opens in a new tab)",
+    "author": "Made by Andrea Piras (Pivi)",
+    "credits": "Credits",
+    "icons": "Icons, ISC License",
+    "flags": "Language flags, MIT License",
+    "bgg": "Game details and artwork, which belong to their owners"
   },
   "theme": {
     "toggle": "Toggle color theme"
