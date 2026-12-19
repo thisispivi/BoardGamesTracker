@@ -1,5 +1,5 @@
 # Build from the repository root: the lockfile and pnpm-workspace.yaml live there.
-FROM node:26.14.0-slim AS workspace
+FROM node:26.15.0-slim AS workspace
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/board-games-tracker/package.json apps/board-games-tracker/
@@ -41,7 +41,7 @@ RUN --mount=type=secret,id=sentry_auth_token,required=false \
     fi && \
     pnpm build
 
-FROM node:26.14.0-slim AS runner
+FROM node:26.15.0-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
