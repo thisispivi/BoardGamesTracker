@@ -24,6 +24,9 @@ describe("createSentryOptions", () => {
         urlQueryParams: false,
         userInfo: false,
       },
+      ignoreErrors: expect.arrayContaining([
+        "Failed to parse body as FormData.",
+      ]),
       sendClientReports: false,
       tracesSampleRate: 0,
       initialScope: {

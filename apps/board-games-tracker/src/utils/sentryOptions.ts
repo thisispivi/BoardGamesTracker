@@ -7,9 +7,14 @@ import { scrubSentryEvent } from "@/utils/sentryScrub";
  *
  * Next.js aborts the React stream when a visitor navigates away from, or
  * cancels a prefetch of, a page that is still rendering. Nothing in the
- * application can act on it, so reporting it only hides real failures.
+ * application can act on it, so reporting it only hides real failures. A
+ * multipart POST without a boundary comes from a scanner or a broken client and
+ * fails before any application code runs.
  */
-const ignoredMessages = ["The destination stream closed early."];
+const ignoredMessages = [
+  "The destination stream closed early.",
+  "Failed to parse body as FormData.",
+];
 
 /** What the SDK may attach to an event, typed by the installed Sentry version. */
 type DataCollection = NonNullable<NodeOptions["dataCollection"]>;
