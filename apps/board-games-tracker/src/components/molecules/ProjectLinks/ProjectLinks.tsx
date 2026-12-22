@@ -1,8 +1,11 @@
-import { ExternalLink, Globe } from "lucide-react";
+import { CodeXml, Globe, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
+
+/** The public demo of the application. */
+const demoUrl = "https://demo.boardgames.pivi.dev/";
 
 /** Canonical public location of this project's source code. */
 const repositoryUrl = "https://github.com/thisispivi/BoardGamesTracker";
@@ -13,9 +16,9 @@ const profileUrl = "https://github.com/thisispivi";
 /** Canonical public location of the maintainer's own links page. */
 const maintainerUrl = "https://linktree.pivi.dev/";
 
-/** Shared presentation of one external-link row. */
+/** Shared presentation of one external-link pill. */
 const linkClassName =
-  "hover:bg-muted hover:border-accent/50 flex items-center gap-3 rounded-lg border px-3.5 py-3 text-sm font-bold transition";
+  "hover:bg-muted hover:border-accent/50 flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition";
 
 /**
  * Draws the GitHub mark, which Lucide no longer ships as a brand icon.
@@ -26,7 +29,7 @@ function GithubMark(): ReactNode {
   return (
     <svg
       aria-hidden="true"
-      className="size-4.5 shrink-0"
+      className="text-muted-foreground size-4 shrink-0"
       fill="currentColor"
       role="presentation"
       viewBox="0 0 16 16"
@@ -53,20 +56,32 @@ type ProjectLinksProps = {
 export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
   const t = useTranslations("links");
   return (
-    <div className={cn("grid gap-2 sm:grid-cols-3", className)}>
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      <a
+        className={linkClassName}
+        href={demoUrl}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        <Globe
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+        {t("demo")}
+        <span className="sr-only">{t("newTab")}</span>
+      </a>
       <a
         className={linkClassName}
         href={repositoryUrl}
         rel="noopener noreferrer"
         target="_blank"
       >
-        <GithubMark />
-        <span className="min-w-0 flex-1 truncate">{t("repository")}</span>
-        <span className="sr-only">{t("newTab")}</span>
-        <ExternalLink
+        <CodeXml
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0"
         />
+        {t("repository")}
+        <span className="sr-only">{t("newTab")}</span>
       </a>
       <a
         className={linkClassName}
@@ -75,12 +90,8 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
         target="_blank"
       >
         <GithubMark />
-        <span className="min-w-0 flex-1 truncate">{t("profile")}</span>
+        {t("profile")}
         <span className="sr-only">{t("newTab")}</span>
-        <ExternalLink
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
       </a>
       <a
         className={linkClassName}
@@ -88,13 +99,12 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
         rel="noopener noreferrer"
         target="_blank"
       >
-        <Globe aria-hidden="true" className="size-4.5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{t("maintainer")}</span>
-        <span className="sr-only">{t("newTab")}</span>
-        <ExternalLink
+        <UserRound
           aria-hidden="true"
           className="text-muted-foreground size-4 shrink-0"
         />
+        {t("maintainer")}
+        <span className="sr-only">{t("newTab")}</span>
       </a>
     </div>
   );

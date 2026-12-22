@@ -89,8 +89,9 @@
     "close": "Chiudi navigazione"
   },
   "links": {
-    "maintainer": "Sito web del manutentore",
-    "repository": "Codice sorgente su GitHub",
+    "demo": "Demo online",
+    "maintainer": "Autore",
+    "repository": "Codice sorgente",
     "profile": "Profilo GitHub",
     "newTab": "(si apre in una nuova scheda)",
     "author": "Realizzato da Andrea Piras (Pivi)",
@@ -371,8 +372,7 @@
     "deleteConfirmationSent": "Controlla la posta per confermare l’eliminazione definitiva dell’account.",
     "deleteFailed": "Non è stato possibile eliminare l'account. Controlla la password e riprova.",
     "about": "Informazioni",
-    "aboutBody": "Dove viene sviluppata questa applicazione e chi la mantiene.",
-    "version": "Versione dell'app: {version}"
+    "aboutBody": "Dove viene sviluppata questa applicazione e chi la mantiene."
   },
   "sharing": {
     "metaTitle": "Libreria condivisa",

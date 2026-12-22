@@ -16,6 +16,7 @@ describe("ProjectLinks", () => {
     const links = screen.getAllByRole("link");
 
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "https://demo.boardgames.pivi.dev/",
       "https://github.com/thisispivi/BoardGamesTracker",
       "https://github.com/thisispivi",
       "https://linktree.pivi.dev/",

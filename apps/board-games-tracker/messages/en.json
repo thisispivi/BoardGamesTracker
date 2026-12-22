@@ -89,8 +89,9 @@
     "close": "Close navigation"
   },
   "links": {
-    "maintainer": "Website of the maintainer",
-    "repository": "Source code on GitHub",
+    "demo": "Live demo",
+    "maintainer": "Author",
+    "repository": "Source code",
     "profile": "GitHub profile",
     "newTab": "(opens in a new tab)",
     "author": "Made by Andrea Piras (Pivi)",
@@ -371,8 +372,7 @@
     "deleteConfirmationSent": "Check your inbox to confirm permanent account deletion.",
     "deleteFailed": "The account could not be deleted. Check your password and try again.",
     "about": "About",
-    "aboutBody": "Where this application is developed, and who maintains it.",
-    "version": "App version: {version}"
+    "aboutBody": "Where this application is developed, and who maintains it."
   },
   "sharing": {
     "metaTitle": "Shared library",

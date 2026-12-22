@@ -30,7 +30,7 @@ export function AboutProject(): ReactNode {
   const t = useTranslations();
   return (
     <div className="grid gap-5 text-sm">
-      <div className="flex items-center gap-4">
+      <div className="from-accent/20 to-muted flex flex-wrap items-center gap-4 rounded-xl bg-linear-to-br to-70% p-4">
         <Image
           alt=""
           aria-hidden="true"
@@ -39,26 +39,26 @@ export function AboutProject(): ReactNode {
           src="/logo.svg"
           width={64}
         />
-        <div className="grid gap-1">
-          <p className="font-display flex flex-wrap items-baseline gap-x-2 text-base font-bold">
+        <div className="grid min-w-0 flex-1 basis-44 gap-2">
+          <p className="font-display flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold">
             Board Games Tracker
             <a
-              className="text-muted-foreground text-sm underline underline-offset-2"
+              className="bg-card text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium"
               href={releaseUrl}
               rel="noopener noreferrer"
               target="_blank"
             >
-              {t("settings.version", { version })}
+              v{version}
               <span className="sr-only"> {t("links.newTab")}</span>
             </a>
           </p>
           <p className="text-muted-foreground flex items-center gap-2">
             <Image
               alt=""
-              className="size-7 rounded-full"
-              height={56}
+              className="bg-card size-8 shrink-0 rounded-full border"
+              height={64}
               src="/author.png"
-              width={56}
+              width={64}
             />
             {t("links.author")}
           </p>
@@ -67,11 +67,11 @@ export function AboutProject(): ReactNode {
       <ProjectLinks />
       <div className="grid gap-2">
         <h3 className="font-bold">{t("links.credits")}</h3>
-        <ul className="grid gap-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {credits.map((credit) => (
             <li key={credit.name}>
               <a
-                className="hover:bg-muted flex items-center gap-3 rounded-lg border px-3.5 py-3 transition"
+                className="bg-muted hover:bg-muted/70 flex h-full items-center gap-3 rounded-lg px-3 py-2.5 transition"
                 href={credit.href}
                 rel="noopener noreferrer"
                 target="_blank"
