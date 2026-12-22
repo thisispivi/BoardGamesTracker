@@ -38,6 +38,10 @@ Run `pnpm demo:build` too when the demo or shared UI can be affected.
   assert-based self-check.
 - Change the database through `src/server/db/schema.ts` and `pnpm db:generate`.
   Do not edit files in `drizzle/` by hand.
+- New UI follows the app's own style (the theme tokens in
+  `apps/board-games-tracker/src/app/globals.css` and the existing atoms) unless
+  the task says otherwise. A design
+  borrowed from another project lends its layout, not its look.
 - Do not commit secrets, `.env` files, database dumps, or user data.
 
 ## Versioning and releases
