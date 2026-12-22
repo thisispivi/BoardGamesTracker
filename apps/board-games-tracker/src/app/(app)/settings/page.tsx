@@ -1,4 +1,3 @@
-import { version } from "@package";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Gift, Heart, Info, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
@@ -7,9 +6,8 @@ import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { AboutProject } from "@/components/molecules/AboutProject/AboutProject";
 import { CurrencySelect } from "@/components/molecules/CurrencySelect/CurrencySelect";
-import { ProjectCredits } from "@/components/molecules/ProjectCredits/ProjectCredits";
-import { ProjectLinks } from "@/components/molecules/ProjectLinks/ProjectLinks";
 import { AccountSettingsCard } from "@/components/organisms/AccountSettingsCard/AccountSettingsCard";
 import { ClearLibraryCard } from "@/components/organisms/ClearLibraryCard/ClearLibraryCard";
 import { SharingCard } from "@/components/organisms/SharingCard/SharingCard";
@@ -192,11 +190,7 @@ export default async function SettingsPage(): Promise<ReactNode> {
               </p>
             </div>
           </div>
-          <p className="text-muted-foreground text-sm">
-            {t("settings.version", { version })}
-          </p>
-          <ProjectLinks />
-          <ProjectCredits />
+          <AboutProject />
         </section>
       </div>
     </>
