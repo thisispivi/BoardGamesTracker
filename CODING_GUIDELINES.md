@@ -158,5 +158,5 @@ drizzle/          Generated migrations; never edit by hand
 
 - Pin to the newest release the Node, Next.js, ESLint and TypeScript stack
   supports; record why when a newer major is held.
-- Review lockfile changes; pnpm only. An `ignoreGhsas` entry needs the
+- Review lockfile changes; pnpm only. An `audit.ignore` entry needs the
   advisory, why the tree is safe, and when to remove it.
