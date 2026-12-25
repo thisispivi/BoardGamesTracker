@@ -2,12 +2,8 @@ import "server-only";
 
 import { eq, inArray, sql } from "drizzle-orm";
 
-import type {
-  BggMetadata,
-  UserDataDocument,
-  UserDataImportCounts,
-} from "@/core";
-import { importScrapeBudgetMs, scrapeBggMetadata } from "@/server/bgg/scrape";
+import type { UserDataDocument, UserDataImportCounts } from "@/core";
+import { ensureCatalogGames } from "@/server/catalog/ensureGames";
 import { db } from "@/server/db";
 import { collectionItems, games, user } from "@/server/db/schema";
 
@@ -87,23 +83,7 @@ export async function importUserDataDocument(
 ): Promise<UserDataImportCounts> {
   const now = new Date();
   const bggIds = document.items.map((item) => item.bggId);
-  const known = new Set(
-    bggIds.length === 0
-      ? []
-      : (
-          await db
-            .select({ bggId: games.bggId })
-            .from(games)
-            .where(inArray(games.bggId, bggIds))
-        ).map((game) => game.bggId),
-  );
-  const missing = bggIds.filter((bggId) => !known.has(bggId));
-  const metadataById =
-    missing.length === 0
-      ? new Map<number, BggMetadata>()
-      : await scrapeBggMetadata(missing, importScrapeBudgetMs).catch(
-          () => new Map<number, BggMetadata>(),
-        );
+  await ensureCatalogGames(bggIds);
   let imported = 0;
   const submitted = document.items.length;
   await db.transaction(async (transaction) => {
@@ -112,34 +92,6 @@ export async function importUserDataDocument(
       .set({ currency: document.profile.currency, updatedAt: now })
       .where(eq(user.id, userId));
     if (document.items.length === 0) return;
-    if (metadataById.size > 0) {
-      await transaction
-        .insert(games)
-        .values(
-          [...metadataById.values()].map((metadata) => ({
-            bggId: metadata.bggId,
-            name: metadata.name,
-            description: metadata.description,
-            imageUrl: metadata.imageUrl,
-            thumbnailUrl: metadata.imageUrl,
-            yearPublished: metadata.yearPublished,
-            minPlayers: metadata.minPlayers,
-            maxPlayers: metadata.maxPlayers,
-            minPlaytime: metadata.minPlaytime,
-            maxPlaytime: metadata.maxPlaytime,
-            weight: metadata.weight,
-            bggRating: metadata.bggRating,
-            isExpansion: metadata.isExpansion,
-            expandsBggIds: metadata.expandsBggIds,
-            expansionBggIds: metadata.expansionBggIds,
-            categories: metadata.categories,
-            mechanics: metadata.mechanics,
-            families: metadata.families,
-            updatedAt: now,
-          })),
-        )
-        .onConflictDoNothing({ target: games.bggId });
-    }
     const savedGames = await transaction
       .select({ id: games.id, bggId: games.bggId })
       .from(games)

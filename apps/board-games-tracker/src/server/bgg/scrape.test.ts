@@ -144,7 +144,7 @@ describe("scrapeBggMetadata time budget", () => {
 
     const metadata = await scrapeBggMetadata(
       [910_001, 910_002, 910_003, 910_004, 910_005],
-      60_000,
+      Date.now() + 60_000,
     );
 
     expect(metadata.size).toBe(0);

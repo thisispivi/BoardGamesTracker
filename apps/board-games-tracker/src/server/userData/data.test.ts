@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/env", () => ({ env: { SEARXNG_URL: "http://search.test" } }));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));

@@ -23,7 +23,6 @@ vi.mock("next-intl/server", () => ({
 }));
 vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 vi.mock("@/server/bgg/scrape", () => ({
-  importScrapeBudgetMs: 60_000,
   scrapeBggMetadata: vi.fn(async () => new Map()),
 }));
 vi.mock("@/server/discovery/searxng", () => ({
@@ -72,6 +71,7 @@ import {
 import { setupTestDatabase, testDb } from "@/test/database";
 
 const gameId = "00000000-0000-4000-8000-000000000013";
+const newGameId = "00000000-0000-4000-8000-000000000099";
 const itemId = "00000000-0000-4000-8000-000000000014";
 
 setupTestDatabase();
@@ -139,10 +139,20 @@ const csvHeader =
 
 describe("collection persistence and ownership", () => {
   it("preserves a purchase made while a wishlist add is waiting for metadata", async () => {
+    vi.mocked(verifySelectionToken).mockReturnValueOnce({
+      bggId: 99,
+      name: "Signed name",
+      imageUrl: null,
+      yearPublished: 2001,
+      isExpansion: false,
+    });
     vi.mocked(scrapeBggMetadata).mockImplementationOnce(async () => {
       await testDb
+        .insert(games)
+        .values({ id: newGameId, bggId: 99, name: "Added meanwhile" });
+      await testDb
         .insert(collectionItems)
-        .values({ userId: "owner", gameId, moneySpent: 42 });
+        .values({ userId: "owner", gameId: newGameId, moneySpent: 42 });
       return new Map();
     });
     expect(
@@ -281,7 +291,10 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
     );
 
     expect(result.success).toBe(true);
-    expect(scrapeBggMetadata).toHaveBeenLastCalledWith([822, 999_999], 60_000);
+    expect(scrapeBggMetadata).toHaveBeenLastCalledWith(
+      [822, 999_999],
+      expect.any(Number),
+    );
     expect(
       await testDb
         .select({
@@ -357,7 +370,8 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
         .from(collectionItems),
     ).toEqual([{ userId: "other" }]);
   });
-  it("adds an existing catalog game without overwriting administrator metadata", async () => {
+  it("adds an existing catalog game without asking BoardGameGeek or overwriting administrator metadata", async () => {
+    vi.mocked(scrapeBggMetadata).mockClear();
     expect(
       (
         await addGameAction(
@@ -366,6 +380,7 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
         )
       ).success,
     ).toBe(true);
+    expect(scrapeBggMetadata).not.toHaveBeenCalled();
     const [stored] = await testDb.select().from(games);
     expect(stored).toMatchObject({
       name: "Administrator correction",
@@ -632,7 +647,10 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
       skipped: 1,
       submitted: 3,
     });
-    expect(scrapeBggMetadata).toHaveBeenLastCalledWith([822, 999_999], 60_000);
+    expect(scrapeBggMetadata).toHaveBeenLastCalledWith(
+      [822, 999_999],
+      expect.any(Number),
+    );
     expect(
       await testDb
         .select({
