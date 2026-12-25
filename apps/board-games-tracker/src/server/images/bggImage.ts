@@ -70,7 +70,7 @@ export async function downloadBggImage(
     cache: "no-store",
     headers: {
       Accept: "image/webp,image/png,image/jpeg",
-      "User-Agent": "BoardGamesTracker/0.1 (self-hosted board-game collection)",
+      "User-Agent": "BoardGamesTracker (self-hosted board-game collection)",
     },
     redirect: "error",
     signal: AbortSignal.timeout(12_000),
@@ -115,11 +115,13 @@ export async function downloadBggImage(
  *
  * @param sources - BoardGameGeek artwork URLs keyed by stable game identifier.
  * @param store - Persists one verified image for the given game.
+ * @param stopAt - Timestamp after which no new download is started, in milliseconds.
  * @returns The checksums of the images stored, keyed by game identifier.
  */
 export async function downloadBggImages(
   sources: Map<number, string>,
   store: (bggId: number, image: StoredGameImage) => Promise<void>,
+  stopAt = Number.POSITIVE_INFINITY,
 ): Promise<Map<number, string>> {
   const entries = [...sources.entries()].slice(0, 500);
   const checksums = new Map<number, string>();
@@ -131,7 +133,7 @@ export async function downloadBggImages(
    * @returns A promise that resolves when the shared image queue is empty.
    */
   async function worker(): Promise<void> {
-    while (cursor < entries.length) {
+    while (cursor < entries.length && Date.now() < stopAt) {
       const entry = entries[cursor];
       cursor += 1;
       if (!entry) {

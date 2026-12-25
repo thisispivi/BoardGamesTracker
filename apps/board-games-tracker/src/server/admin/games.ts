@@ -1,8 +1,9 @@
 import "server-only";
 
-import { asc, count, eq, gt, ilike, or } from "drizzle-orm";
+import { asc, count, eq, gt, ilike, or, sql } from "drizzle-orm";
 
 import { type AdminGamesPage, type BggMetadata, maxBggId } from "@/core";
+import { bggGameColumns } from "@/server/catalog/bggGameColumns";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
 import { escapeLikePattern } from "@/server/security/likePattern";
@@ -128,6 +129,7 @@ export async function getCatalogRefreshWindow(
  *
  * Expansion links are kept when BoardGameGeek returns none, because the HTML
  * fallback never reports them and an empty list there means unknown, not absent.
+ * A game without a cover gets one; a cover already chosen is kept.
  *
  * @param gameId - Shared game being refreshed.
  * @param metadata - Validated BoardGameGeek metadata for that game's BGG id.
@@ -137,29 +139,17 @@ export async function applyBggMetadata(
   gameId: string,
   metadata: BggMetadata,
 ): Promise<boolean> {
+  const { expandsBggIds, expansionBggIds, ...columns } =
+    bggGameColumns(metadata);
   const [updated] = await db
     .update(games)
     .set({
-      bggRating: metadata.bggRating,
-      categories: metadata.categories,
-      description: metadata.description,
-      ...(metadata.expandsBggIds.length > 0
-        ? { expandsBggIds: metadata.expandsBggIds }
-        : {}),
-      ...(metadata.expansionBggIds.length > 0
-        ? { expansionBggIds: metadata.expansionBggIds }
-        : {}),
-      families: metadata.families,
-      isExpansion: metadata.isExpansion,
-      maxPlayers: metadata.maxPlayers,
-      maxPlaytime: metadata.maxPlaytime,
-      mechanics: metadata.mechanics,
-      minPlayers: metadata.minPlayers,
-      minPlaytime: metadata.minPlaytime,
-      name: metadata.name,
+      ...columns,
+      ...(expandsBggIds.length > 0 ? { expandsBggIds } : {}),
+      ...(expansionBggIds.length > 0 ? { expansionBggIds } : {}),
+      imageUrl: sql`coalesce(${games.imageUrl}, ${metadata.imageUrl})`,
+      thumbnailUrl: sql`coalesce(${games.thumbnailUrl}, ${metadata.imageUrl})`,
       updatedAt: new Date(),
-      weight: metadata.weight,
-      yearPublished: metadata.yearPublished,
     })
     .where(eq(games.id, gameId))
     .returning({ id: games.id });

@@ -5,7 +5,8 @@ vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
 
-import { getAdminGamesPage } from "@/server/admin/games";
+import type { BggMetadata } from "@/core";
+import { applyBggMetadata, getAdminGamesPage } from "@/server/admin/games";
 import { collectionItems, games, user } from "@/server/db/schema";
 import { setupTestDatabase, testDb } from "@/test/database";
 
@@ -60,5 +61,58 @@ describe("getAdminGamesPage", () => {
     const page = await getAdminGamesPage(1, "Catan");
 
     expect(page.games[0]?.owners).toBe(2);
+  });
+});
+
+describe("applyBggMetadata", () => {
+  const metadata: BggMetadata = {
+    bggId: 13,
+    bggRating: 7.1,
+    categories: [],
+    description: "",
+    expandsBggIds: [],
+    expansionBggIds: [],
+    families: [],
+    imageUrl: "https://cf.geekdo-images.com/new/pic1.jpg",
+    isExpansion: false,
+    maxPlayers: 4,
+    maxPlaytime: 120,
+    mechanics: [],
+    minPlayers: 3,
+    minPlaytime: 60,
+    name: "Catan",
+    weight: 2.3,
+    yearPublished: 1995,
+  };
+
+  it.each([
+    { before: null, after: metadata.imageUrl },
+    {
+      before: "https://cf.geekdo-images.com/kept/pic2.jpg",
+      after: "https://cf.geekdo-images.com/kept/pic2.jpg",
+    },
+  ])("turns the cover $before into $after", async ({ before, after }) => {
+    const [game] = await testDb
+      .insert(games)
+      .values({
+        bggId: 13,
+        expansionBggIds: [926],
+        imageUrl: before,
+        name: "Placeholder",
+        thumbnailUrl: before,
+      })
+      .returning({ id: games.id });
+    if (!game) throw new Error("Game was not stored.");
+
+    expect(await applyBggMetadata(game.id, metadata)).toBe(true);
+
+    const [stored] = await testDb.select().from(games);
+    expect(stored).toMatchObject({
+      expansionBggIds: [926],
+      imageUrl: after,
+      maxPlayers: 4,
+      name: "Catan",
+      thumbnailUrl: after,
+    });
   });
 });

@@ -27,7 +27,7 @@ const bggPageHosts = new Set(["boardgamegeek.com", "www.boardgamegeek.com"]);
 const htmlRequestHeaders = {
   Accept: "text/html,application/xhtml+xml",
   "Accept-Language": "en-US,en;q=0.8",
-  "User-Agent": "BoardGamesTracker/0.1 (self-hosted metadata scraper)",
+  "User-Agent": "BoardGamesTracker (self-hosted metadata scraper)",
 };
 
 /**
@@ -104,7 +104,7 @@ async function fetchBggJson(url: string): Promise<unknown | null> {
   const response = await fetch(url, {
     headers: {
       Accept: "application/json",
-      "User-Agent": "BoardGamesTracker/0.1 (self-hosted metadata scraper)",
+      "User-Agent": "BoardGamesTracker (self-hosted metadata scraper)",
     },
     cache: "no-store",
     redirect: "error",
@@ -151,29 +151,20 @@ async function scrapePage(bggId: number): Promise<BggMetadata | null> {
 }
 
 /**
- * Time an import may spend scraping BoardGameGeek before it gives up, in milliseconds.
- *
- * Imports run inside one request, so the scrape stops starting new batches
- * well before a reverse proxy would time the request out.
- */
-export const importScrapeBudgetMs = 60_000;
-
-/**
  * Performs a best-effort, low-concurrency scrape of public BGG pages.
  *
- * Once `budgetMs` has elapsed no further batch is started; the batch already
- * running finishes, bounded by its own request timeouts, and identifiers not
- * reached are simply absent from the result.
+ * From `stopAt` on no further batch is started; the batch already running
+ * finishes, bounded by its own request timeouts, and identifiers not reached
+ * are simply absent from the result.
  *
  * @param ids - BoardGameGeek identifiers needing metadata.
- * @param budgetMs - Time after which no new batch is started, in milliseconds.
+ * @param stopAt - Timestamp after which no new batch is started, in milliseconds.
  * @returns The successfully scraped metadata keyed by identifier.
  */
 export async function scrapeBggMetadata(
   ids: number[],
-  budgetMs = Number.POSITIVE_INFINITY,
+  stopAt = Number.POSITIVE_INFINITY,
 ): Promise<Map<number, BggMetadata>> {
-  const stopAt = Date.now() + budgetMs;
   const uniqueIds = [...new Set(ids)]
     .filter((id) => Number.isSafeInteger(id) && id > 0)
     .slice(0, 2_000);

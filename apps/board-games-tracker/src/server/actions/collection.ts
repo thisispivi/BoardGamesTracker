@@ -22,12 +22,13 @@ import {
 } from "@/core";
 import { clearCollectionConfirmation } from "@/core";
 import { writeAuditEvent } from "@/server/audit";
-import { importScrapeBudgetMs, scrapeBggMetadata } from "@/server/bgg/scrape";
+import { scrapeBggMetadata } from "@/server/bgg/scrape";
+import { bggGameColumns } from "@/server/catalog/bggGameColumns";
+import { ensureCatalogGames } from "@/server/catalog/ensureGames";
 import { db } from "@/server/db";
 import { collectionItems, gameImages, games } from "@/server/db/schema";
-import { discoverBoardGameImages } from "@/server/discovery/searxng";
 import { verifySelectionToken } from "@/server/discovery/selectionToken";
-import { downloadBggImage, downloadBggImages } from "@/server/images/bggImage";
+import { downloadBggImage } from "@/server/images/bggImage";
 import { parseBggCollectionCsv } from "@/server/import/bggCsv";
 import {
   revalidateAccountRoutes,
@@ -58,26 +59,13 @@ async function upsertGame(
     : null;
   const values = {
     bggId: selection.bggId,
-    name: metadata?.name ?? selection.name,
+    name: selection.name,
     imageUrl: sourceUrl,
     thumbnailUrl: sourceUrl,
     imageChecksum: image?.checksum ?? null,
+    ...(metadata && bggGameColumns(metadata)),
     yearPublished: metadata?.yearPublished ?? selection.yearPublished,
     isExpansion: (metadata?.isExpansion ?? false) || selection.isExpansion,
-    ...(metadata && {
-      description: metadata.description,
-      minPlayers: metadata.minPlayers,
-      maxPlayers: metadata.maxPlayers,
-      minPlaytime: metadata.minPlaytime,
-      maxPlaytime: metadata.maxPlaytime,
-      weight: metadata.weight,
-      bggRating: metadata.bggRating,
-      expandsBggIds: metadata.expandsBggIds,
-      expansionBggIds: metadata.expansionBggIds,
-      categories: metadata.categories,
-      mechanics: metadata.mechanics,
-      families: metadata.families,
-    }),
     updatedAt: new Date(),
   };
   const record = await db.transaction(async (transaction) => {
@@ -179,72 +167,9 @@ export async function importBggCsvAction(
   }
 
   const bggIds = imported.games.map((game) => game.bggId);
-  const known = new Set(
-    (
-      await db
-        .select({ bggId: games.bggId })
-        .from(games)
-        .where(inArray(games.bggId, bggIds))
-    ).map((game) => game.bggId),
-  );
-  const missing = bggIds.filter((bggId) => !known.has(bggId));
-  const metadataById =
-    missing.length === 0
-      ? new Map<number, BggMetadata>()
-      : await scrapeBggMetadata(missing, importScrapeBudgetMs).catch(
-          () => new Map<number, BggMetadata>(),
-        );
-  const creatable = [...metadataById.values()];
-  const artwork = await discoverBoardGameImages(
-    creatable
-      .filter((metadata) => !metadata.imageUrl)
-      .map((metadata) => ({ bggId: metadata.bggId, name: metadata.name })),
-  ).catch(() => new Map<number, string>());
-  for (const metadata of creatable) {
-    if (metadata.imageUrl) {
-      artwork.set(metadata.bggId, metadata.imageUrl);
-    }
-  }
-  const cachedArtwork = await downloadBggImages(
-    artwork,
-    async (_bggId, image) => {
-      await db
-        .insert(gameImages)
-        .values(image)
-        .onConflictDoNothing({ target: gameImages.checksum });
-    },
-  );
+  const covers = await ensureCatalogGames(bggIds);
   const now = new Date();
   const importedCount = await db.transaction(async (transaction) => {
-    if (creatable.length > 0) {
-      await transaction
-        .insert(games)
-        .values(
-          creatable.map((metadata) => ({
-            bggId: metadata.bggId,
-            name: metadata.name,
-            description: metadata.description,
-            imageUrl: artwork.get(metadata.bggId) ?? null,
-            thumbnailUrl: artwork.get(metadata.bggId) ?? null,
-            imageChecksum: cachedArtwork.get(metadata.bggId) ?? null,
-            yearPublished: metadata.yearPublished,
-            minPlayers: metadata.minPlayers,
-            maxPlayers: metadata.maxPlayers,
-            minPlaytime: metadata.minPlaytime,
-            maxPlaytime: metadata.maxPlaytime,
-            weight: metadata.weight,
-            bggRating: metadata.bggRating,
-            isExpansion: metadata.isExpansion,
-            expandsBggIds: metadata.expandsBggIds,
-            expansionBggIds: metadata.expansionBggIds,
-            categories: metadata.categories,
-            mechanics: metadata.mechanics,
-            families: metadata.families,
-            updatedAt: now,
-          })),
-        )
-        .onConflictDoNothing({ target: games.bggId });
-    }
     const savedGames = await transaction
       .select({ bggId: games.bggId, id: games.id })
       .from(games)
@@ -293,7 +218,7 @@ export async function importBggCsvAction(
     metadata: {
       imported: importedCount,
       notFound: imported.games.length - importedCount,
-      artwork: cachedArtwork.size,
+      artwork: covers,
       skipped: imported.skipped,
       invalid: imported.invalid,
     },
@@ -304,7 +229,7 @@ export async function importBggCsvAction(
     success: true,
     message: t("action.imported", {
       games: importedCount,
-      artwork: cachedArtwork.size,
+      artwork: covers,
     }),
   };
 }
@@ -373,12 +298,21 @@ export async function addGameAction(
     }
   }
 
-  const metadata = (
-    await scrapeBggMetadata([selection.bggId]).catch(
-      () => new Map<number, BggMetadata>(),
-    )
-  ).get(selection.bggId);
-  const savedGame = await upsertGame(selection, metadata);
+  const [catalogGame] = await db
+    .select({ id: games.id })
+    .from(games)
+    .where(eq(games.bggId, selection.bggId))
+    .limit(1);
+  const savedGame = catalogGame
+    ? { ...catalogGame, imageCached: false }
+    : await upsertGame(
+        selection,
+        (
+          await scrapeBggMetadata([selection.bggId]).catch(
+            () => new Map<number, BggMetadata>(),
+          )
+        ).get(selection.bggId),
+      );
   const isWishlist = destination.data === "wishlist";
   const [savedItem] = await db
     .insert(collectionItems)

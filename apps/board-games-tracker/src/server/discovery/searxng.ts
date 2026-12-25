@@ -141,14 +141,17 @@ function artworkForCandidate(
  * @param candidates - The games still needing artwork.
  * @param engine - The configured SearXNG image-engine shortcut.
  * @param into - Artwork map extended with every resolved candidate.
+ * @param stopAt - Timestamp after which no new group is looked up, in milliseconds.
  * @returns A promise that resolves once every candidate has been attempted.
  */
 async function collectArtwork(
   candidates: Array<{ bggId: number; name: string }>,
   engine: string,
   into: Map<number, string>,
+  stopAt: number,
 ): Promise<void> {
   for (let index = 0; index < candidates.length; index += imageBatchSize) {
+    if (Date.now() >= stopAt) break;
     const group = candidates.slice(index, index + imageBatchSize);
     const responses = await Promise.all(
       group.map((game) =>
@@ -172,10 +175,12 @@ async function collectArtwork(
  * Resolves BGG-hosted artwork for a bounded set of exact game IDs.
  *
  * @param candidates - The games needing artwork, by ID and name.
+ * @param stopAt - Timestamp after which no new game is looked up, in milliseconds.
  * @returns Artwork URLs keyed by BoardGameGeek ID.
  */
 export async function discoverBoardGameImages(
   candidates: Array<{ bggId: number; name: string }>,
+  stopAt = Number.POSITIVE_INFINITY,
 ): Promise<Map<number, string>> {
   const uniqueCandidates = [
     ...new Map(
@@ -186,7 +191,7 @@ export async function discoverBoardGameImages(
   ].slice(0, 2_000);
 
   const images = new Map<number, string>();
-  await collectArtwork(uniqueCandidates, imageEngine, images);
+  await collectArtwork(uniqueCandidates, imageEngine, images, stopAt);
   return images;
 }
 
