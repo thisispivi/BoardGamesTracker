@@ -53,7 +53,7 @@ Taken from the live demo, with its fictional collection.
 ### Adding games
 
 - Search by title, or paste a BoardGameGeek link.
-- The app fills in details and artwork, and you can edit them before saving.
+- The app fills in details and artwork, and you add what you paid.
 - Import the games you own from a BoardGameGeek CSV export.
 - Export or restore your library as JSON, CSV, XLSX, or SQL.
 
@@ -205,6 +205,8 @@ main settings.
 - The server fetches only from allowlisted hosts, with timeouts and size
   limits.
 - Administrative and privacy changes are written to an audit log.
+
+[SECURITY.md](./SECURITY.md) says how to report a vulnerability.
 
 ## Troubleshooting
 

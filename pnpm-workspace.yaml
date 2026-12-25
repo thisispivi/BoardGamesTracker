@@ -45,16 +45,3 @@ overrides:
   # name, so lint-staged in the pre-commit hook cannot find prettier. 1.5.1
   # fixes it; drop this once 1.5.1 is older than minimumReleaseAge.
   "tinyexec@1.5.0": 1.3.1
-
-auditConfig:
-  ignoreGhsas:
-    # picomatch ReDoS on repeated extglobs: every release up to 4.0.7 is affected
-    # and no fix exists yet. It is reached only through build and lint tooling
-    # that matches glob patterns this repository writes itself. Drop this entry
-    # once picomatch publishes a patched release.
-    - GHSA-fc5q-39xc-vjpf
-    # glob ignore-pattern bypass when root or cwd contains braces: only glob
-    # 14.0.6 is patched, and exceljs reaches glob 7 through archiver-utils,
-    # whose `file` helper is the only caller and is never used by archiver or
-    # zip-stream. Drop this entry once exceljs moves off archiver-utils 2 and 3.
-    - GHSA-c6wh-w8c3-cv3g
