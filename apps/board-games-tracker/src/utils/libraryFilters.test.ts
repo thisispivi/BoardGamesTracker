@@ -134,6 +134,21 @@ describe("filterAndSortLibraryGames", () => {
     ]);
   });
 
+  it("tolerates a typo without matching unrelated tags", () => {
+    const shelf = [
+      game({ id: "wingspan", name: "Wingspan" }),
+      game({ id: "catan", mechanics: ["Dice Rolling"], name: "Catan" }),
+      game({ id: "scythe", mechanics: ["Deck Building"], name: "Scythe" }),
+    ];
+    const search = (query: string): string[] =>
+      filterAndSortLibraryGames(shelf, filters({ query }), "en").map(
+        ({ name }) => name,
+      );
+
+    expect(search("wing")).toEqual(["Wingspan"]);
+    expect(search("cattan")).toEqual(["Catan"]);
+  });
+
   it("preserves explicit time ordering after fuzzy search", () => {
     const result = filterAndSortLibraryGames(
       games,

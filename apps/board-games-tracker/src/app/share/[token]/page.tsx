@@ -117,7 +117,7 @@ export default async function SharedLibraryPage({
   }
 
   return (
-    <main className="mx-auto w-full max-w-370 px-3 pb-14 md:px-5">
+    <main className="settle mx-auto w-full max-w-370 px-3 pb-14 md:px-5">
       <header className="bg-side text-side-foreground my-3 grid gap-5 rounded-3xl p-5.5 md:my-5">
         <Logo className="justify-self-start" />
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight wrap-anywhere md:text-[2.375rem]">

@@ -6,10 +6,11 @@ type PageTransitionProps = {
 };
 
 /**
- * Eases every page in, because a template mounts again on each navigation.
+ * Fades in what tiles contain, on navigation and whenever content replaces an
+ * outline, while the tiles themselves stay solid.
  */
 export default function PageTransition({
   children,
 }: PageTransitionProps): ReactNode {
-  return <div className="animate-enter">{children}</div>;
+  return <div className="settle">{children}</div>;
 }

@@ -6,11 +6,12 @@ is a fictional account with 18 base games, two expansions, and six wishlist
 games. Purchase prices, favorites, ratings, played status, and dates are all
 example data.
 
-Visitors can browse every demo page, search, filter, sort, switch languages and
-themes, inspect charts, and use the animated game-night picker. Sign-in, account
-settings, imports, discovery, and changes to the library require the self-hosted
-application and are omitted from the demo. There is no database, public password,
-API service, or production authentication bypass in the export.
+Visitors can browse the home page, collection, wishlist, picker, statistics, and
+settings, search, filter, sort, and switch languages and themes. Sign-in, the
+profile and administration pages, sharing, imports, adding games, and changes to
+the library require the self-hosted application and are omitted from the demo.
+There is no database, public password, API service, or production authentication
+bypass in the export.
 
 ## Build and preview
 
@@ -29,8 +30,9 @@ pnpm demo:build
 The demo is served from the root of its custom domain, so no base path is
 needed. To host it under a subpath instead, set `DEMO_BASE_PATH` (for example
 `/BoardGamesTracker`) before building. Static files are written to `apps/board-games-tracker/demo/out/`.
-Only that directory is uploaded by the deployment job. Every push to `main`
-deploys after the quality gate; pull requests validate the demo without publishing.
+Only that directory is uploaded by the deployment job. The Release workflow
+deploys it when a new version is released; pull requests build the demo without
+publishing it.
 GitHub Pages must use **GitHub Actions** as its publishing source, with
 `demo.boardgames.pivi.dev` as its custom domain (a DNS `CNAME` record pointing to
 `thisispivi.github.io`). No `gh-pages` branch is needed.

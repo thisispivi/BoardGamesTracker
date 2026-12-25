@@ -54,6 +54,7 @@ export function HomeShelf({
   const [shelf, setShelf] = useState<ShelfName>(
     summary.unplayed.length > 0 ? "unplayed" : "recent",
   );
+  const [hasSwitched, setHasSwitched] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const games = shelves[shelf];
   const selected = games.find((game) => game.id === selectedId) ?? games[0];
@@ -69,7 +70,10 @@ export function HomeShelf({
         <Segmented
           className="w-full lg:max-w-160 lg:flex-1"
           label={t("shelf")}
-          onValueChange={setShelf}
+          onValueChange={(name) => {
+            setHasSwitched(true);
+            setShelf(name);
+          }}
           options={[
             {
               icon: <Sparkles aria-hidden="true" />,
@@ -124,6 +128,7 @@ export function HomeShelf({
                   <ShelfBox
                     game={game}
                     index={rowIndex * phoneRowSize + index}
+                    isDropping={hasSwitched}
                     isSelected={game.id === selected?.id}
                     key={game.id}
                     onSelect={() => setSelectedId(game.id)}
@@ -137,7 +142,7 @@ export function HomeShelf({
 
       {selected ? (
         <div
-          className="bg-card text-foreground animate-enter flex min-h-19 flex-wrap items-center gap-x-6.5 gap-y-3 rounded-2xl px-4 py-3.5 md:px-5"
+          className="bg-card text-foreground flex min-h-19 flex-wrap items-center gap-x-6.5 gap-y-3 rounded-2xl px-4 py-3.5 md:px-5"
           key={selected.id}
         >
           <h2 className="text-primary text-xl leading-tight font-bold tracking-tight wrap-anywhere max-md:w-full">
@@ -175,21 +180,24 @@ export function HomeShelf({
   );
 }
 
-/** Game standing on the shelf, its place, and whether it is the chosen one. */
+/** Game standing on the shelf, its place, and how it is shown. */
 type ShelfBoxProps = {
   game: LibraryGame;
   index: number;
+  isDropping: boolean;
   isSelected: boolean;
   onSelect: () => void;
 };
 
 /**
  * Box cover in its own proportions. The chosen one is framed and points at the
- * details below, while the others step back.
+ * details below, while the others step back. Covers drop in only when the
+ * shelf is switched, because on a new page they replace the outline.
  */
 function ShelfBox({
   game,
   index,
+  isDropping,
   isSelected,
   onSelect,
 }: ShelfBoxProps): ReactNode {
@@ -197,7 +205,10 @@ function ShelfBox({
     <button
       aria-label={game.name}
       aria-pressed={isSelected}
-      className="group/box animate-drop aria-pressed:after:border-t-card relative min-w-0 rounded-md after:absolute after:top-[calc(100%+0.625rem)] after:left-1/2 after:hidden after:-translate-x-1/2 after:border-x-10 after:border-t-10 after:border-x-transparent md:max-w-41 md:flex-[0_1_10.25rem] md:aria-pressed:after:block"
+      className={cn(
+        "group/box aria-pressed:after:border-t-side-active relative min-w-0 rounded-md after:absolute after:top-[calc(100%+0.625rem)] after:left-1/2 after:hidden after:-translate-x-1/2 after:border-x-10 after:border-t-10 after:border-x-transparent md:max-w-41 md:flex-[0_1_10.25rem] md:aria-pressed:after:block",
+        isDropping && "animate-drop",
+      )}
       onClick={onSelect}
       style={{ animationDelay: `${index * 55}ms` }}
       type="button"

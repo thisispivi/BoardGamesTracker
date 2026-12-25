@@ -13,19 +13,18 @@ PostgreSQL, and you run it on your own server with Docker Compose.
 The [live demo](https://demo.boardgames.pivi.dev/) shows Alex Morgan's fictional
 collection, wishlist, game-night picker, and statistics. It needs no account and
 is read-only; search, filters, the picker, and theme controls run in your
-browser. [DEPLOYMENT.md](./DEPLOYMENT.md) covers running your own copy.
-
-[docs/SHOWCASE.md](./docs/SHOWCASE.md) explains how the demo is deployed.
+browser. [DEPLOYMENT.md](./DEPLOYMENT.md) covers running your own copy, and
+[docs/SHOWCASE.md](./docs/SHOWCASE.md) covers the demo itself.
 
 ## Screenshots
 
 Taken from the live demo, with its fictional collection.
 
-![Home page with tonight's pick and the shelf at a glance](./docs/screenshots/home.jpg)
+![Home page with a shelf of unplayed games and the library at a glance](./docs/screenshots/home.jpg)
 
 ![Collection with search and game cards](./docs/screenshots/collection.jpg)
 
-![Statistics on spending and complexity](./docs/screenshots/stats.jpg)
+![Statistics with every game placed by complexity](./docs/screenshots/stats.jpg)
 
 ## Tech Stack
 
@@ -43,6 +42,7 @@ Taken from the live demo, with its fictional collection.
 
 ### Library
 
+- A home page with a shelf of unplayed, recent, favorite, and wanted games.
 - A collection and a wishlist, with favorites, played status, and gifts.
 - Your own rating, notes, and price for every game.
 - Search and filters for players, duration, complexity, categories, and
@@ -71,6 +71,7 @@ Taken from the live demo, with its fictional collection.
 - A share link for your collection, your wishlist, or both. Prices stay hidden
   unless you choose to show them.
 - Optional email for address verification and password recovery.
+- A profile page with your own picture, uploaded or taken from a game cover.
 - English and Italian, light and dark themes, and a layout that works on
   phones.
 
@@ -249,17 +250,18 @@ triages them.
 ## Project Structure
 
 ```text
-.claude/               Claude Code settings and project skills
-.github/               CI and release workflows, Dependabot, Copilot instructions
-docs/                  Showcase notes
-apps/
-  apps/board-games-tracker/ The application
-    src/               Code, laid out in CODING_GUIDELINES.md
-    messages/          English and Italian copy
-    drizzle/           Generated migrations
-    demo/              Static read-only demo
-    scripts/           Migrations, backups, demo seeding, image cache
-    searxng/           Private search engine settings
+.
+├── apps/
+│   └── board-games-tracker/   The application
+│       ├── src/               Code, laid out in CODING_GUIDELINES.md
+│       ├── messages/          English and Italian copy
+│       ├── drizzle/           Generated migrations
+│       ├── demo/              Static read-only demo
+│       ├── scripts/           Migrations, backups, demo seeding, image cache
+│       └── searxng/           Private search engine settings
+├── docs/                      Demo notes and screenshots
+├── .claude/                   Claude Code settings and project skills
+└── .github/                   CI and release workflows, Dependabot, Copilot
 ```
 
 ## Credits

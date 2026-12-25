@@ -17,7 +17,7 @@ type InfoHintProps = {
  */
 export function InfoHint({ children }: InfoHintProps): ReactNode {
   return (
-    <Tooltip content={children} openOnTap tone="card">
+    <Tooltip content={children} openOnTap>
       <button
         aria-label={children}
         className="text-muted-foreground hover:text-primary -m-1.5 inline-grid size-7 shrink-0 place-items-center rounded-md align-middle transition-colors"

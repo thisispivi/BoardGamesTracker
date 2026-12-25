@@ -80,7 +80,7 @@ export function AppNavigation({
     (link) => pathname === link.href || pathname.startsWith(`${link.href}/`),
   );
   const labelClass = collapsible
-    ? "md:max-lg:bg-foreground md:max-lg:text-background md:max-lg:pointer-events-none md:max-lg:absolute md:max-lg:left-[calc(100%+0.5rem)] md:max-lg:rounded-md md:max-lg:px-3 md:max-lg:py-1.5 md:max-lg:text-[0.8125rem] md:max-lg:whitespace-nowrap md:max-lg:opacity-0 md:max-lg:transition-opacity md:max-lg:group-hover:opacity-100 md:max-lg:group-focus-visible:opacity-100"
+    ? "md:max-lg:bg-popover md:max-lg:text-foreground md:max-lg:shadow-float md:max-lg:pointer-events-none md:max-lg:absolute md:max-lg:left-[calc(100%+0.5rem)] md:max-lg:rounded-lg md:max-lg:px-3 md:max-lg:py-2 md:max-lg:text-sm md:max-lg:font-medium md:max-lg:whitespace-nowrap md:max-lg:opacity-0 md:max-lg:transition-opacity md:max-lg:group-hover:opacity-100 md:max-lg:group-focus-visible:opacity-100"
     : undefined;
 
   return (

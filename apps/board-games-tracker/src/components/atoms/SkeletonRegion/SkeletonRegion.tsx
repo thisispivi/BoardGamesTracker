@@ -7,7 +7,10 @@ type SkeletonRegionProps = {
 };
 
 /**
- * Announces that a page is loading and pulses the outline that stands in for it.
+ * Announces that a page is loading beside the outline that stands in for it.
+ *
+ * Only `bone` elements pulse. Titles and tiles stay steady, so nothing changes
+ * around them when the content arrives.
  *
  * The outline is decorative, so assistive technology only hears the message.
  */
@@ -16,9 +19,7 @@ export function SkeletonRegion({ children }: SkeletonRegionProps): ReactNode {
   return (
     <div aria-busy="true" role="status">
       <span className="sr-only">{t("loading")}</span>
-      <div aria-hidden="true" className="animate-pulse">
-        {children}
-      </div>
+      <div aria-hidden="true">{children}</div>
     </div>
   );
 }
