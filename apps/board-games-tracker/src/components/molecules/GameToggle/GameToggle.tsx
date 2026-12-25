@@ -76,10 +76,9 @@ export function GameToggle({
       <button
         aria-pressed={isOn}
         className={cn(
-          buttonVariants({ variant: "side" }),
+          buttonVariants({ variant: isOn ? "primary" : "secondary" }),
           "max-md:flex-1 max-md:px-2.5",
-          isOn &&
-            "bg-side-active text-side-active-foreground hover:bg-side-active [--tick:var(--side-active)]",
+          isOn && "[--tick:var(--primary)]",
         )}
         onClick={toggle}
         type="button"

@@ -63,7 +63,7 @@ export function HomeShelf({
   return (
     <section
       aria-label={t("shelf")}
-      className="bg-side text-side-foreground overflow-hidden rounded-3xl p-3 pb-0 md:p-4 md:pb-0"
+      className="bg-side text-side-foreground overflow-hidden rounded-3xl p-3 md:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
@@ -106,18 +106,18 @@ export function HomeShelf({
       </div>
 
       {games.length === 0 ? (
-        <div className="md:after:bg-plank relative -mx-4 grid min-h-52 place-items-center px-8 text-center text-base md:min-h-72">
+        <div className="grid min-h-52 place-items-center px-8 text-center text-base md:min-h-72">
           {t(`emptyShelves.${shelf}`)}
         </div>
       ) : (
         <div
-          className="md:after:bg-plank relative -mx-3 md:-mx-4 md:flex md:min-h-72 md:items-end md:justify-center md:gap-4 md:px-7 md:pt-8.5 md:pb-3 md:after:absolute md:after:inset-x-0 md:after:bottom-0 md:after:h-3"
+          className="py-2 md:flex md:min-h-70 md:items-end md:justify-center md:gap-5 md:px-4 md:pt-7 md:pb-5.5"
           key={shelf}
         >
           {rows.map((row, rowIndex) =>
             row.length === 0 ? null : (
               <div
-                className="max-md:after:bg-plank grid grid-cols-4 items-end gap-2.5 px-4 pt-6 pb-2.5 max-md:relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:bottom-0 max-md:after:h-2.5 md:contents"
+                className="grid grid-cols-4 items-end gap-3.5 px-1 pt-3 pb-1.5 md:contents"
                 key={rowIndex === 0 ? "first" : "second"}
               >
                 {row.map((game, index) => (
@@ -137,10 +137,10 @@ export function HomeShelf({
 
       {selected ? (
         <div
-          className="animate-enter flex min-h-19 flex-wrap items-center gap-x-6.5 gap-y-3 px-1 py-4 md:px-2"
+          className="bg-card text-foreground animate-enter flex min-h-19 flex-wrap items-center gap-x-6.5 gap-y-3 rounded-2xl px-4 py-3.5 md:px-5"
           key={selected.id}
         >
-          <h2 className="text-xl leading-tight font-bold tracking-tight wrap-anywhere max-md:w-full">
+          <h2 className="text-primary text-xl leading-tight font-bold tracking-tight wrap-anywhere max-md:w-full">
             {selected.name}
           </h2>
           <GameFacts game={selected} tone="side" />
@@ -154,7 +154,7 @@ export function HomeShelf({
                     <Button
                       className="max-md:w-full"
                       type="button"
-                      variant="side"
+                      variant="secondary"
                     >
                       <ShoppingCart aria-hidden="true" />
                       {wishlist("move")}
@@ -170,9 +170,7 @@ export function HomeShelf({
             </div>
           )}
         </div>
-      ) : (
-        <div className="h-4" />
-      )}
+      ) : null}
     </section>
   );
 }
@@ -186,7 +184,8 @@ type ShelfBoxProps = {
 };
 
 /**
- * Box cover in its own proportions, lifted off the shelf when chosen.
+ * Box cover in its own proportions. The chosen one is framed and points at the
+ * details below, while the others step back.
  */
 function ShelfBox({
   game,
@@ -198,16 +197,16 @@ function ShelfBox({
     <button
       aria-label={game.name}
       aria-pressed={isSelected}
-      className="group/box animate-drop min-w-0 rounded-t-lg md:max-w-43 md:flex-[0_1_10.75rem]"
+      className="group/box animate-drop aria-pressed:after:border-t-card relative min-w-0 rounded-md after:absolute after:top-[calc(100%+0.625rem)] after:left-1/2 after:hidden after:-translate-x-1/2 after:border-x-10 after:border-t-10 after:border-x-transparent md:max-w-41 md:flex-[0_1_10.25rem] md:aria-pressed:after:block"
       onClick={onSelect}
       style={{ animationDelay: `${index * 55}ms` }}
       type="button"
     >
-      <span className="ease-spring block origin-bottom transition duration-280 group-not-aria-pressed/box:not-group-hover/box:brightness-88 group-hover/box:-translate-y-2 group-hover/box:-rotate-[1.5deg] group-aria-pressed/box:-translate-y-2 group-aria-pressed/box:scale-104 md:group-aria-pressed/box:scale-107">
+      <span className="group-aria-pressed/box:outline-side-active ease-spring block origin-bottom rounded-md outline-4 outline-offset-3 outline-transparent transition duration-280 group-not-aria-pressed/box:opacity-65 group-not-aria-pressed/box:group-hover/box:-translate-y-1.5 group-not-aria-pressed/box:group-hover/box:opacity-100">
         {game.imageUrl ? (
           <Image
             alt=""
-            className="h-auto max-h-59 w-full rounded-t-md rounded-b-[0.125rem] object-cover"
+            className="h-auto max-h-59 w-full rounded-md object-cover"
             height={236}
             loading="eager"
             sizes="(max-width: 768px) 25vw, 172px"
@@ -216,7 +215,7 @@ function ShelfBox({
           />
         ) : (
           <GameArtwork
-            className="aspect-5/6 rounded-t-md rounded-b-[0.125rem]"
+            className="aspect-5/6 rounded-md"
             decorative
             imageUrl={null}
             name={game.name}

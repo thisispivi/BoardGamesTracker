@@ -1,12 +1,15 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireUser } = vi.hoisted(() => ({ requireUser: vi.fn() }));
+const { getSession, requireUser } = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  requireUser: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
-vi.mock("@/server/session", () => ({ requireUser }));
+vi.mock("@/server/session", () => ({ getSession, requireUser }));
 vi.mock("@/server/audit", () => ({ writeAuditEvent: vi.fn() }));
 vi.mock("@/server/revalidate", () => ({
   revalidateAccountRoutes: vi.fn(),
@@ -15,20 +18,29 @@ vi.mock("@/server/revalidate", () => ({
 }));
 vi.mock("@/env", () => ({ env: { NODE_ENV: "test" } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-const { setCookie } = vi.hoisted(() => ({ setCookie: vi.fn() }));
+const { client, setCookie } = vi.hoisted(() => ({
+  client: { address: "203.0.113.7" },
+  setCookie: vi.fn(),
+}));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ set: setCookie }),
-  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
+  headers: async () => new Headers({ "x-forwarded-for": client.address }),
 }));
 
 import {
   getShareTokenAction,
   regenerateShareTokenAction,
   setCurrencyAction,
+  setExpansionsOpenAction,
   setLocaleAction,
   setSharingAction,
+  setThemeAction,
 } from "@/server/actions/preferences";
 import { user } from "@/server/db/schema";
+import {
+  getDisplayPreferences,
+  getUserPreferences,
+} from "@/server/preferences/preferences";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 setupTestDatabase();
@@ -38,6 +50,7 @@ beforeEach(async () => {
     .insert(user)
     .values({ id: "owner", name: "Owner", email: "owner@example.com" });
   requireUser.mockResolvedValue({ user: { id: "owner", role: "user" } });
+  getSession.mockResolvedValue({ user: { id: "owner", role: "user" } });
 });
 
 /**
@@ -174,6 +187,56 @@ describe("display currency", () => {
       .where(eq(user.id, "owner"))
       .limit(1);
     expect(row?.currency).toBe("EUR");
+  });
+});
+
+describe("display preferences", () => {
+  beforeEach(() => {
+    client.address = "198.51.100.9";
+  });
+  afterEach(() => {
+    client.address = "203.0.113.7";
+  });
+
+  it("remembers the language and theme that emails are written in", async () => {
+    const language = new FormData();
+    language.set("locale", "it");
+    const theme = new FormData();
+    theme.set("theme", "dark");
+
+    await setLocaleAction(language);
+    await setThemeAction(theme);
+
+    expect(await getDisplayPreferences("owner")).toEqual({
+      locale: "it",
+      theme: "dark",
+    });
+  });
+
+  it("changes no account when a visitor picks a language", async () => {
+    getSession.mockResolvedValue(null);
+    const language = new FormData();
+    language.set("locale", "it");
+
+    await setLocaleAction(language);
+
+    expect((await getDisplayPreferences("owner")).locale).toBeNull();
+  });
+
+  it("ignores a theme the application does not have", async () => {
+    const theme = new FormData();
+    theme.set("theme", "neon");
+
+    await setThemeAction(theme);
+
+    expect((await getDisplayPreferences("owner")).theme).toBeNull();
+  });
+
+  it("stores whether expansions start open and rejects anything else", async () => {
+    await setExpansionsOpenAction(true);
+    await setExpansionsOpenAction("no");
+
+    expect((await getUserPreferences("owner")).expansionsOpen).toBe(true);
   });
 });
 

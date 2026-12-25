@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
+import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
 
 /** Final figure and the way each step of the count is written. */
 type CountUpProps = {
@@ -13,7 +13,8 @@ type CountUpProps = {
  * Counts a figure up from zero when it appears.
  *
  * The final figure is what React renders, so it is correct without scripts and
- * for assistive technology; the count only rewrites the text while it runs.
+ * for assistive technology; the count only rewrites the text while it runs. It
+ * starts before the browser paints, so the final figure never flashes first.
  */
 export function CountUp({ format, value }: CountUpProps): ReactNode {
   const ref = useRef<HTMLSpanElement>(null);
@@ -22,8 +23,9 @@ export function CountUp({ format, value }: CountUpProps): ReactNode {
     if (ref.current) ref.current.textContent = format(current);
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reduceMotion) return;
+    write(0);
     const controls = animate(0, value, {
       duration: 0.8,
       ease: [0.2, 0.8, 0.2, 1],

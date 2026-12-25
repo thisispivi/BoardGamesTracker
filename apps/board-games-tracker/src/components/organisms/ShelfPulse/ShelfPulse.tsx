@@ -1,24 +1,20 @@
 "use client";
 
-import { Heart, Puzzle, Wallet } from "lucide-react";
+import { Dices, type LucideIcon, Puzzle, Wallet } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { CountUp } from "@/components/atoms/CountUp/CountUp";
 import { Meeple } from "@/components/atoms/Meeple/Meeple";
-import { GameArtworkLink } from "@/components/molecules/GameArtworkLink/GameArtworkLink";
-import { WeightBar } from "@/components/molecules/WeightBar/WeightBar";
 import type { HomeSummary } from "@/core";
 import { useCurrencyFormatter } from "@/hooks/useCurrencyFormatter";
 import { cn } from "@/utils/cn";
-import { weightNumberFormat } from "@/utils/weightFormat";
 
 /** Most figures drawn for the played games, however large the shelf is. */
 const maxMeeples = 24;
 
-/** Shared look of one row in the totals tile. */
-const totalClass =
-  "flex items-center gap-2.75 py-1.5 text-[0.9375rem] [&_svg]:size-4.75";
+/** Fewest and most figures in one row, so that they fill the tile without growing huge. */
+const meeplesPerRow = { fewest: 6, most: 12 };
 
 /** Library snapshot and the currency its spending is written in. */
 type ShelfPulseProps = {
@@ -27,34 +23,49 @@ type ShelfPulseProps = {
 };
 
 /**
- * Three tiles under the home shelf: games played, the heaviest game, and totals.
+ * Three tiles under the home shelf: games played, what is owned, and money spent.
  */
 export function ShelfPulse({ currency, summary }: ShelfPulseProps): ReactNode {
   const format = useFormatter();
   const formatCurrency = useCurrencyFormatter(currency);
   const t = useTranslations("dashboard");
-  const { baseGames, heaviestGame, playedBaseGames } = summary;
+  const { baseGames, expansions, playedBaseGames, totalSpent } = summary;
   const meeples = Math.min(baseGames, maxMeeples);
   const filled =
     baseGames > 0 ? Math.round((playedBaseGames / baseGames) * meeples) : 0;
+  const perRow = Math.min(
+    meeplesPerRow.most,
+    Math.max(meeplesPerRow.fewest, Math.ceil(meeples / 2)),
+  );
+
+  /**
+   * Writes a counted figure as a whole number.
+   *
+   * @param value - Figure at any moment of the count.
+   * @returns The localized number.
+   */
+  function formatCount(value: number): string {
+    return format.number(Math.round(value));
+  }
 
   return (
     <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]">
-      <section className="bg-card rounded-2xl p-4.5 md:col-span-2 xl:col-span-1">
+      <section className="bg-card rounded-2xl p-4.5 md:col-span-2 md:p-5.5 xl:col-span-1">
         <h2 className="text-lg font-bold tracking-tight">
           <span className="text-primary mr-1.5 text-3xl tracking-tighter">
-            <CountUp
-              format={(value) => format.number(Math.round(value))}
-              value={playedBaseGames}
-            />
+            <CountUp format={formatCount} value={playedBaseGames} />
           </span>
           {t("playedOf", { total: baseGames })}
         </h2>
-        <div aria-hidden="true" className="mt-3.5 flex flex-wrap gap-1.25">
+        <div
+          aria-hidden="true"
+          className="mt-3.5 grid gap-[1.4%]"
+          style={{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }}
+        >
           {Array.from({ length: meeples }, (_, index) => (
             <Meeple
               className={cn(
-                "animate-pop size-7.25",
+                "animate-pop h-auto w-full",
                 index < filled ? "text-primary" : "text-muted-strong",
               )}
               key={`meeple-${index}`}
@@ -64,54 +75,62 @@ export function ShelfPulse({ currency, summary }: ShelfPulseProps): ReactNode {
         </div>
       </section>
 
-      {heaviestGame?.weight ? (
-        <section className="group/card bg-card flex items-center gap-4.5 rounded-2xl p-3">
-          <GameArtworkLink
-            className="h-32 w-26 rounded-lg"
-            game={heaviestGame}
-          />
-          <div className="min-w-0">
-            <p className="text-muted-foreground">{t("heaviest")}</p>
-            <h2 className="mt-0.5 mb-2 line-clamp-2 text-xl leading-tight font-bold tracking-tight wrap-anywhere">
-              {heaviestGame.name}
-            </h2>
-            <p className="flex items-center gap-2.5 font-bold">
-              <WeightBar weight={heaviestGame.weight} />
-              {format.number(heaviestGame.weight, weightNumberFormat)}
-            </p>
-          </div>
-        </section>
-      ) : null}
-
-      <section
+      <dl
         aria-label={t("glanceTitle")}
+        className="grid gap-3 *:min-w-0 md:contents"
+      >
+        <div className="bg-card grid grid-cols-2 items-center gap-3 rounded-2xl p-4.5 md:p-5.5">
+          <Figure icon={Dices} label={t("games")}>
+            <CountUp format={formatCount} value={baseGames} />
+          </Figure>
+          <Figure icon={Puzzle} label={t("expansions")}>
+            <CountUp format={formatCount} value={expansions} />
+          </Figure>
+        </div>
+        <div className="bg-card grid items-center rounded-2xl p-4.5 md:p-5.5">
+          <Figure icon={Wallet} isAccent label={t("spent")}>
+            <CountUp format={formatCurrency} value={totalSpent} />
+          </Figure>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+/** One figure, what it counts, and its color. */
+type FigureProps = {
+  children: ReactNode;
+  icon: LucideIcon;
+  isAccent?: boolean;
+  label: string;
+};
+
+/**
+ * Large figure under its icon and name.
+ */
+function Figure({
+  children,
+  icon: Icon,
+  isAccent = false,
+  label,
+}: FigureProps): ReactNode {
+  return (
+    <div className="min-w-0">
+      <dt className="flex items-center gap-2 text-[0.9375rem] font-semibold">
+        <Icon
+          aria-hidden="true"
+          className={cn("size-5", isAccent ? "text-accent" : "text-primary")}
+        />
+        {label}
+      </dt>
+      <dd
         className={cn(
-          "bg-card grid content-between rounded-2xl p-4.5",
-          heaviestGame?.weight ? undefined : "xl:col-span-2",
+          "mt-1 text-[1.75rem] leading-tight font-bold tracking-tighter md:text-4xl",
+          isAccent ? "text-accent" : "text-primary",
         )}
       >
-        <p className={cn(totalClass, "[&_svg]:text-accent")}>
-          <Wallet aria-hidden="true" />
-          {t("spent")}
-          <strong className="text-accent ml-auto text-xl tracking-tight">
-            <CountUp format={formatCurrency} value={summary.totalSpent} />
-          </strong>
-        </p>
-        <p className={cn(totalClass, "[&_svg]:text-primary")}>
-          <Puzzle aria-hidden="true" />
-          {t("expansions")}
-          <strong className="ml-auto text-xl tracking-tight">
-            {format.number(summary.expansions)}
-          </strong>
-        </p>
-        <p className={cn(totalClass, "[&_svg]:text-primary")}>
-          <Heart aria-hidden="true" />
-          {t("shelves.favorites")}
-          <strong className="ml-auto text-xl tracking-tight">
-            {format.number(summary.favorites)}
-          </strong>
-        </p>
-      </section>
+        {children}
+      </dd>
     </div>
   );
 }

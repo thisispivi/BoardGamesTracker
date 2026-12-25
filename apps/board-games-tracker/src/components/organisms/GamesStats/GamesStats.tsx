@@ -54,6 +54,7 @@ export function GamesStats({ collection, stats }: GamesStatsProps): ReactNode {
         figures={[
           {
             format: formatCount,
+            hint: t("hints.totalItems"),
             label: t("totalItems"),
             value: stats.totalItems,
           },
@@ -76,7 +77,11 @@ export function GamesStats({ collection, stats }: GamesStatsProps): ReactNode {
         ]}
       />
       <div className="grid gap-3 xl:grid-cols-3">
-        <ChartCard className="xl:col-span-3" title={t("complexityChart")}>
+        <ChartCard
+          className="xl:col-span-3"
+          hint={t("hints.complexity")}
+          title={t("complexityChart")}
+        >
           {stats.averageWeight === null ? (
             <EmptyChart />
           ) : (
@@ -101,6 +106,7 @@ export function GamesStats({ collection, stats }: GamesStatsProps): ReactNode {
             />
           }
           className="xl:col-span-2"
+          hint={t("hints.taxonomy")}
           title={t("taxonomyChart")}
         >
           {taxonomyData.length > 0 ? (
@@ -109,7 +115,7 @@ export function GamesStats({ collection, stats }: GamesStatsProps): ReactNode {
             <EmptyChart />
           )}
         </ChartCard>
-        <ChartCard title={t("decadesChart")}>
+        <ChartCard hint={t("hints.decades")} title={t("decadesChart")}>
           {stats.decades.length > 0 ? (
             <ColumnChart
               columns={stats.decades.map(({ decade, value }) => {

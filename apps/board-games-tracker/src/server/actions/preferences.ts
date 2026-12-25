@@ -5,7 +5,12 @@ import "server-only";
 import { and, eq, or, sql } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 
-import { currencySchema, sharingSchema } from "@/core";
+import {
+  currencySchema,
+  expansionsOpenSchema,
+  sharingSchema,
+  themePreferenceSchema,
+} from "@/core";
 import { env } from "@/env";
 import { isLocale } from "@/i18n/config";
 import { writeAuditEvent } from "@/server/audit";
@@ -19,7 +24,7 @@ import {
 import { resolveClientIp } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
-import { requireUser } from "@/server/session";
+import { getSession, requireUser } from "@/server/session";
 import { createShareToken } from "@/server/sharing/sharing";
 import { oneYearSeconds } from "@/utils/duration";
 
@@ -54,7 +59,49 @@ export async function setLocaleAction(formData: FormData): Promise<void> {
     path: "/",
     maxAge: oneYearSeconds,
   });
+  const session = await getSession();
+  if (session) {
+    await db
+      .update(user)
+      .set({ locale, updatedAt: new Date() })
+      .where(eq(user.id, session.user.id));
+  }
   revalidateAllRoutes();
+}
+
+/**
+ * Stores the appearance the signed-in user picked, which emails follow too.
+ *
+ * @param formData - The submitted `theme`.
+ * @returns A promise that resolves once the choice is stored, or at once for an unknown one.
+ */
+export async function setThemeAction(formData: FormData): Promise<void> {
+  const session = await requireUser();
+  const theme = themePreferenceSchema.safeParse(formData.get("theme"));
+  if (!theme.success) return;
+
+  await db
+    .update(user)
+    .set({ theme: theme.data, updatedAt: new Date() })
+    .where(eq(user.id, session.user.id));
+}
+
+/**
+ * Stores whether expansion lists start open on the signed-in user's collection.
+ *
+ * @param isOpen - Untrusted choice sent by the settings page.
+ * @returns A promise that resolves once the choice is stored.
+ */
+export async function setExpansionsOpenAction(isOpen: unknown): Promise<void> {
+  const session = await requireUser();
+  const parsed = expansionsOpenSchema.safeParse(isOpen);
+  if (!parsed.success) return;
+
+  await db
+    .update(user)
+    .set({ expansionsOpen: parsed.data, updatedAt: new Date() })
+    .where(eq(user.id, session.user.id));
+  revalidateAccountRoutes();
 }
 
 /**

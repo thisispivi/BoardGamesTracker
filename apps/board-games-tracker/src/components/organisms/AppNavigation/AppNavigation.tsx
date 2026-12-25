@@ -119,24 +119,10 @@ export function AppNavigation({
                     className="size-5 shrink-0 md:size-4.75"
                   />
                   <span className={labelClass}>{link.label}</span>
-                  <span
-                    className={cn(
-                      "ml-auto grid items-center justify-items-end text-[0.8125rem] *:col-start-1 *:row-start-1",
-                      collapsible && "md:max-lg:absolute md:max-lg:right-1",
-                    )}
-                  >
-                    {link.count === undefined ? null : (
-                      <span
-                        className={cn(
-                          "opacity-80",
-                          collapsible && "md:max-lg:hidden",
-                        )}
-                      >
-                        {link.count}
-                      </span>
-                    )}
-                    <NavigationPendingIndicator />
-                  </span>
+                  <NavigationStatus
+                    collapsible={collapsible}
+                    count={link.count}
+                  />
                 </Link>
               </li>
             );
@@ -164,16 +150,48 @@ export function AppNavigation({
   );
 }
 
+/** Count and layout of one navigation link's trailing slot. */
+type NavigationStatusProps = {
+  collapsible: boolean;
+  count: number | undefined;
+};
+
 /**
- * Shows a small spinner over the count while a slow page is loading.
+ * Trailing slot of a link, where the spinner takes the place of the count.
+ *
+ * @param root0 - Props.
+ * @param root0.collapsible - Whether the navigation shrinks to icons on tablets.
+ * @param root0.count - Number of games behind the link, when it has one.
+ * @returns The count, or the spinner while the page loads.
  */
-function NavigationPendingIndicator(): ReactNode {
+function NavigationStatus({
+  collapsible,
+  count,
+}: NavigationStatusProps): ReactNode {
   const { pending } = useLinkStatus();
   const t = useTranslations();
   return (
-    <AppSpinner
-      className={cn("nav-pending-spinner size-4", pending && "is-pending")}
-      label={t("common.loading")}
-    />
+    <span
+      className={cn(
+        "ml-auto grid items-center justify-items-end text-[0.8125rem] *:col-start-1 *:row-start-1",
+        collapsible && "md:max-lg:absolute md:max-lg:right-1",
+      )}
+    >
+      {count === undefined ? null : (
+        <span
+          className={cn(
+            "transition-opacity",
+            pending ? "opacity-0 delay-100" : "opacity-80",
+            collapsible && "md:max-lg:hidden",
+          )}
+        >
+          {count}
+        </span>
+      )}
+      <AppSpinner
+        className={cn("nav-pending-spinner size-4", pending && "is-pending")}
+        label={t("common.loading")}
+      />
+    </span>
   );
 }

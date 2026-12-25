@@ -20,6 +20,7 @@ import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { SearchField } from "@/components/atoms/SearchField/SearchField";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
 import { Modal } from "@/components/molecules/Modal/Modal";
+import { PhotoCropper } from "@/components/molecules/PhotoCropper/PhotoCropper";
 import { profilePictureResponseSchema } from "@/core";
 import {
   chooseCoverPictureAction,
@@ -35,6 +36,12 @@ type CoverChoice = {
   id: string;
   imageUrl: string;
   name: string;
+};
+
+/** Photo waiting to be cropped and the address that shows it. */
+type ChosenPhoto = {
+  file: File;
+  url: string;
 };
 
 /** Current picture, the account's name, and the covers to choose from. */
@@ -55,6 +62,7 @@ export function ProfilePictureDialog({
   const t = useTranslations("profile");
   const common = useTranslations("common");
   const [isOpen, setIsOpen] = useState(false);
+  const [photo, setPhoto] = useState<ChosenPhoto | null>(null);
   const [query, setQuery] = useState("");
   const [isPending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -63,6 +71,16 @@ export function ProfilePictureDialog({
   const visible = covers
     .filter((cover) => normalizeSearchText(cover.name).includes(term))
     .slice(0, maxCovers);
+
+  /**
+   * Opens or closes the dialog, dropping an unfinished photo on the way out.
+   *
+   * @param next - Whether the dialog should be open.
+   */
+  function changeOpen(next: boolean): void {
+    setIsOpen(next);
+    if (!next) closePhoto();
+  }
 
   /**
    * Runs one change, then closes the dialog and shows the new picture.
@@ -77,22 +95,39 @@ export function ProfilePictureDialog({
         return;
       }
       toast.success(t("pictureSaved"));
-      setIsOpen(false);
+      changeOpen(false);
       router.refresh();
     });
   }
 
   /**
-   * Shrinks the chosen photo and uploads it.
+   * Opens the chosen photo for cropping.
    *
    * @param event - Change of the file field.
    */
-  function upload(event: ChangeEvent<HTMLInputElement>): void {
+  function pickPhoto(event: ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (file) setPhoto({ file, url: URL.createObjectURL(file) });
+  }
+
+  /**
+   * Leaves the crop step and frees the photo.
+   */
+  function closePhoto(): void {
+    if (photo) URL.revokeObjectURL(photo.url);
+    setPhoto(null);
+  }
+
+  /**
+   * Uploads the chosen part of the photo.
+   *
+   * @param area - Part of the photo to keep, in its own pixels.
+   */
+  function upload(area: Parameters<typeof shrinkImage>[1]): void {
+    if (!photo) return;
     apply(async () => {
-      const picture = await shrinkImage(file).catch(() => null);
+      const picture = await shrinkImage(photo.file, area).catch(() => null);
       if (!picture) return t("pictureUnsupported");
       const response = await fetch("/api/profile-picture", {
         body: picture,
@@ -109,9 +144,9 @@ export function ProfilePictureDialog({
 
   return (
     <Modal
-      onOpenChange={setIsOpen}
+      onOpenChange={changeOpen}
       open={isOpen}
-      title={t("picture")}
+      title={t(photo ? "cropTitle" : "picture")}
       trigger={
         <button
           aria-label={t("changePicture")}
@@ -122,92 +157,105 @@ export function ProfilePictureDialog({
         </button>
       }
     >
-      <div aria-busy={isPending} className="space-y-5">
-        <div className="flex items-center gap-4.5">
-          <Avatar className="size-22 text-3xl" image={image} name={name} />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={isPending}
-              onClick={() => fileRef.current?.click()}
-              type="button"
-            >
-              {isPending ? (
-                <AppSpinner className="size-4.5" label={common("loading")} />
-              ) : (
-                <Upload aria-hidden="true" />
-              )}
-              {t("uploadPhoto")}
-            </Button>
-            {image ? (
+      {photo ? (
+        <PhotoCropper
+          isPending={isPending}
+          onCancel={closePhoto}
+          onError={() => {
+            closePhoto();
+            toast.error(t("pictureUnsupported"));
+          }}
+          onSave={upload}
+          photoUrl={photo.url}
+        />
+      ) : (
+        <div aria-busy={isPending} className="space-y-5">
+          <div className="flex items-center gap-4.5">
+            <Avatar className="size-22 text-3xl" image={image} name={name} />
+            <div className="flex flex-wrap gap-2">
               <Button
                 disabled={isPending}
-                onClick={() =>
-                  apply(async () => {
-                    await removeProfilePictureAction();
-                    return null;
-                  })
-                }
+                onClick={() => fileRef.current?.click()}
                 type="button"
-                variant="secondary"
               >
-                <Trash2 aria-hidden="true" />
-                {t("useInitials")}
+                {isPending ? (
+                  <AppSpinner className="size-4.5" label={common("loading")} />
+                ) : (
+                  <Upload aria-hidden="true" />
+                )}
+                {t("uploadPhoto")}
               </Button>
-            ) : null}
-            <input
-              accept="image/*"
-              aria-label={t("uploadPhoto")}
-              className="hidden"
-              onChange={upload}
-              ref={fileRef}
-              type="file"
-            />
-          </div>
-        </div>
-        {covers.length > 0 ? (
-          <section className="space-y-3">
-            <h3 className="text-base font-bold">{t("useCover")}</h3>
-            {covers.length > maxCovers ? (
-              <SearchField
-                label={t("searchCovers")}
-                onValueChange={setQuery}
-                placeholder={t("searchCovers")}
-                value={query}
+              {image ? (
+                <Button
+                  disabled={isPending}
+                  onClick={() =>
+                    apply(async () => {
+                      await removeProfilePictureAction();
+                      return null;
+                    })
+                  }
+                  type="button"
+                  variant="secondary"
+                >
+                  <Trash2 aria-hidden="true" />
+                  {t("useInitials")}
+                </Button>
+              ) : null}
+              <input
+                accept="image/*"
+                aria-label={t("uploadPhoto")}
+                className="hidden"
+                onChange={pickPhoto}
+                ref={fileRef}
+                type="file"
               />
-            ) : null}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-2.5">
-              {visible.map((cover) => (
-                <Tooltip content={cover.name} key={cover.id}>
-                  <button
-                    aria-label={cover.name}
-                    aria-pressed={cover.imageUrl === image}
-                    className="aria-pressed:ring-accent rounded-full transition-transform hover:scale-106 disabled:opacity-55 aria-pressed:ring-4"
-                    disabled={isPending}
-                    onClick={() =>
-                      apply(async () => {
-                        const formData = new FormData();
-                        formData.set("itemId", cover.id);
-                        return (await chooseCoverPictureAction(formData))
-                          ? null
-                          : t("pictureFailed");
-                      })
-                    }
-                    type="button"
-                  >
-                    <GameArtwork
-                      className="rounded-full"
-                      decorative
-                      imageUrl={cover.imageUrl}
-                      name={cover.name}
-                      sizes="80px"
-                    />
-                  </button>
-                </Tooltip>
-              ))}
             </div>
-          </section>
-        ) : null}
-      </div>
+          </div>
+          {covers.length > 0 ? (
+            <section className="space-y-3">
+              <h3 className="text-base font-bold">{t("useCover")}</h3>
+              {covers.length > maxCovers ? (
+                <SearchField
+                  label={t("searchCovers")}
+                  onValueChange={setQuery}
+                  placeholder={t("searchCovers")}
+                  value={query}
+                />
+              ) : null}
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-2.5">
+                {visible.map((cover) => (
+                  <Tooltip content={cover.name} key={cover.id}>
+                    <button
+                      aria-label={cover.name}
+                      aria-pressed={cover.imageUrl === image}
+                      className="aria-pressed:ring-accent rounded-full transition-transform hover:scale-106 disabled:opacity-55 aria-pressed:ring-4"
+                      disabled={isPending}
+                      onClick={() =>
+                        apply(async () => {
+                          const formData = new FormData();
+                          formData.set("itemId", cover.id);
+                          return (await chooseCoverPictureAction(formData))
+                            ? null
+                            : t("pictureFailed");
+                        })
+                      }
+                      type="button"
+                    >
+                      <GameArtwork
+                        className="rounded-full"
+                        decorative
+                        imageUrl={cover.imageUrl}
+                        name={cover.name}
+                        sizes="80px"
+                      />
+                    </button>
+                  </Tooltip>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      )}
     </Modal>
   );
 }

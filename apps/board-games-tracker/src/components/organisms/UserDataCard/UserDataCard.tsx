@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Upload } from "lucide-react";
+import { DatabaseBackup, Download, LibraryBig, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
@@ -89,7 +89,11 @@ export function UserDataCard(): ReactNode {
         </div>
       </Tile>
       <Tile title={t("importTitle")}>
-        <SettingRow description={t("importBody")} title={t("backupTitle")}>
+        <SettingRow
+          description={t("importBody")}
+          icon={DatabaseBackup}
+          title={t("backupTitle")}
+        >
           <Button
             disabled={importing}
             onClick={() => fileRef.current?.click()}
@@ -116,7 +120,11 @@ export function UserDataCard(): ReactNode {
             type="file"
           />
         </SettingRow>
-        <SettingRow description={t("bggBody")} title={t("bggTitle")}>
+        <SettingRow
+          description={t("bggBody")}
+          icon={LibraryBig}
+          title={t("bggTitle")}
+        >
           <ImportCollectionDialog />
         </SettingRow>
       </Tile>

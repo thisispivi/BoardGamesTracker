@@ -5,8 +5,6 @@ export type HomeSummary = {
   baseGames: number;
   expansions: number;
   favoriteGames: LibraryGame[];
-  favorites: number;
-  heaviestGame: LibraryGame | null;
   playedBaseGames: number;
   recentlyAdded: LibraryGame[];
   totalSpent: number;

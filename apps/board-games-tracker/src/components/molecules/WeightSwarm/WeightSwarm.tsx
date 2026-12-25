@@ -7,11 +7,11 @@ import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
 import type { ComplexityDatum, LibraryGame } from "@/core";
 import { useElementWidth } from "@/hooks/useElementWidth";
-import { layoutSwarm } from "@/utils/chartLayout";
+import { layoutSwarm, positionOnSwarm } from "@/utils/chartLayout";
 import { cn } from "@/utils/cn";
 import { weightNumberFormat } from "@/utils/weightFormat";
 
-/** Longest wait before the last cover drops in, in milliseconds. */
+/** Wait before the last cover drops in, in milliseconds, shared evenly by all of them. */
 const maxDropDelay = 900;
 
 /** Shade of each complexity band, lightest first. */
@@ -49,7 +49,7 @@ export function WeightSwarm({
         .toSorted((left, right) => left.weight - right.weight),
     [games],
   );
-  const { height, size, spots } = useMemo(
+  const { bandShares, height, size, spots } = useMemo(
     () =>
       layoutSwarm(
         rated.map(({ weight }) => weight),
@@ -57,7 +57,10 @@ export function WeightSwarm({
       ),
     [rated, width],
   );
-  const averagePosition = Math.min(92, Math.max(8, ((average - 1) / 4) * 100));
+  const averagePosition = Math.min(
+    92,
+    Math.max(8, positionOnSwarm(average, bandShares) * 100),
+  );
 
   return (
     <>
@@ -71,14 +74,14 @@ export function WeightSwarm({
                   <li
                     className="animate-drop group/spot absolute hover:z-10"
                     style={{
-                      animationDelay: `${Math.min(index * 40, maxDropDelay)}ms`,
+                      animationDelay: `${(index / rated.length) * maxDropDelay}ms`,
                       height: size,
                       width: size,
                       ...spots[index],
                     }}
                   >
                     <GameArtwork
-                      className="ease-spring size-full rounded-md transition-transform duration-280 group-hover/spot:scale-135"
+                      className="ease-spring size-full rounded-[min(22%,0.375rem)] transition-transform duration-280 group-hover/spot:scale-135"
                       imageUrl={game.imageUrl}
                       name={game.name}
                       sizes="84px"
@@ -90,17 +93,26 @@ export function WeightSwarm({
           </ul>
         )}
       </div>
-      <ul className="mt-1.5 grid grid-cols-4 gap-0.75 font-semibold">
+      <ul
+        className="mt-1.5 grid gap-0.75 font-semibold"
+        style={{
+          gridTemplateColumns: bandShares
+            .map((share) => `minmax(0, ${share}fr)`)
+            .join(" "),
+        }}
+      >
         {bands.map(({ key, value }, index) => (
           <li
             className={cn(
-              "flex flex-col gap-x-1.5 px-2 py-2 text-[0.8125rem] leading-tight md:flex-row md:justify-between md:px-3 md:text-sm",
+              "@container min-w-0 px-2 py-2 text-[0.8125rem] leading-tight md:text-sm",
               bandClasses[index],
             )}
             key={key}
           >
-            {t(`complexity.${key}`)}
-            <strong className="font-bold">{value}</strong>
+            <span className="flex flex-col justify-between gap-x-1.5 @min-[7rem]:flex-row @min-[7rem]:px-1">
+              {t(`complexity.${key}`)}
+              <strong className="font-bold">{value}</strong>
+            </span>
           </li>
         ))}
       </ul>

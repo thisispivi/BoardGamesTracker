@@ -1,6 +1,8 @@
+import messages from "@messages/en.json";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Puzzle } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -20,15 +22,17 @@ const options = [
 function MultiSelectFixture() {
   const [values, setValues] = useState<string[]>([]);
   return (
-    <MultiSelect
-      emptyLabel="No matching options."
-      icon={Puzzle}
-      label="Mechanics"
-      onValueChange={setValues}
-      options={options}
-      searchPlaceholder="Search mechanics…"
-      values={values}
-    />
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <MultiSelect
+        emptyLabel="No matching options."
+        icon={Puzzle}
+        label="Mechanics"
+        onValueChange={setValues}
+        options={options}
+        searchPlaceholder="Search mechanics…"
+        values={values}
+      />
+    </NextIntlClientProvider>
   );
 }
 

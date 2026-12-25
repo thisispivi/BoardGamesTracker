@@ -263,7 +263,10 @@ export function AddGameDialog({
             ) : null}
           </SearchField>
 
-          <div aria-live="polite" className="mt-3 grid gap-1.5 md:min-h-64">
+          <div
+            aria-live="polite"
+            className="mt-3 grid content-start gap-1.5 md:min-h-64"
+          >
             {visibleResults.map((result) => (
               <button
                 className="hover:bg-muted flex w-full items-center gap-3.5 rounded-xl p-2 text-left transition-colors"

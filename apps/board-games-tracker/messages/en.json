@@ -47,7 +47,8 @@
     "banned": "This account has been suspended. Contact an administrator.",
     "signUpDisabled": "Registration is closed on this instance.",
     "passwordCompromised": "This password appears in known data breaches. Choose a different one.",
-    "tooManyAttempts": "Too many sign-in attempts for this account. Try again in a few minutes."
+    "tooManyAttempts": "Too many sign-in attempts for this account. Try again in a few minutes.",
+    "forgotUnavailable": "This site cannot send emails yet. Ask its administrator for a password reset link: they can copy one for your account from the Admin page."
   },
   "reset": {
     "metaTitle": "Reset password",
@@ -69,15 +70,14 @@
     "cancel": "Cancel",
     "close": "Close",
     "loading": "Loading",
-    "loadingCollection": "Loading collection",
-    "loadingWishlist": "Loading wishlist",
     "yearUnknown": "Year unknown",
     "expansion": "Expansion",
     "duration": "{hours, plural, =0 {{minutes} min} other {{minutes, plural, =0 {{hours} h} other {{hours}h {minutes}m}}}}",
     "fraction": "{part} of {total}",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "primary": "Primary navigation",
@@ -119,8 +119,6 @@
     "playedOf": "of {total} games played",
     "spent": "Spent",
     "expansions": "Expansions",
-    "favorites": "{count, plural, one {# favorite} other {# favorites}}",
-    "heaviest": "Heaviest game",
     "openWishlist": "Open wishlist",
     "shelf": "Your shelf",
     "shelves": {
@@ -134,7 +132,8 @@
       "recent": "No games here yet.",
       "favorites": "Tap the heart on a game to put it here.",
       "wishlist": "Your wishlist is empty."
-    }
+    },
+    "games": "Games"
   },
   "collection": {
     "metaTitle": "Collection",
@@ -204,7 +203,19 @@
     "timeOver": "Over {time}",
     "timeRange": "{from} – {to}",
     "tableSize": "{size, select, 1 {1 player} other {{size} players}}, {count, plural, one {# game} other {# games}}",
-    "notFavorites": "Not favorites"
+    "notFavorites": "Not favorites",
+    "clear": "Clear: {name}",
+    "clearShort": "Clear",
+    "hints": {
+      "players": "Games that work with this many players. Pick a second number to choose a range.",
+      "playtime": "Compares the longest time printed on the box.",
+      "complexity": "How hard a game is to learn and play, from the BoardGameGeek community.",
+      "played": "Whether you have marked the game as played.",
+      "favorites": "Whether you gave the game a heart.",
+      "gameType": "Show full games, or only the expansions that need one.",
+      "taxonomy": "A game appears when it has at least one of the chosen categories, and one of the chosen mechanics.",
+      "sort": "The order of the games on the page."
+    }
   },
   "libraryPagination": {
     "loadingMore": "Loading more games",
@@ -326,7 +337,10 @@
       "data": "Data",
       "clear": "Clear",
       "about": "About"
-    }
+    },
+    "expansionsOpen": "Open expansions",
+    "expansionsOpenBody": "Show the expansions of every game in your collection without opening them one by one.",
+    "saveFailed": "The setting could not be saved. Try again."
   },
   "sharing": {
     "metaTitle": "Shared library",
@@ -412,7 +426,20 @@
     "taxonomyChart": "What you own most",
     "categories": "Categories",
     "mechanics": "Mechanics",
-    "fittingGames": "{count, plural, one {# game} other {# games}} for {players, plural, one {{size} player} other {{size} players}}"
+    "fittingGames": "{count, plural, one {# game} other {# games}} for {players, plural, one {{size} player} other {{size} players}}",
+    "hints": {
+      "complexity": "Each cover is one of your games, placed by its BoardGameGeek complexity from 1 to 5. Rest on or tap a cover to see its name.",
+      "taxonomy": "The bigger the bubble, the more of your games share that category or mechanic.",
+      "decades": "When your games were first published.",
+      "expensive": "The games you paid the most for. Gifts are left out.",
+      "prices": "How many of your games fall in each price range.",
+      "players": "Pick a column to see which of your games work with that many players.",
+      "playtime": "How long your base games last, using the longest time on the box.",
+      "totalItems": "Everything you own, expansions included.",
+      "averagePrice": "Total spent divided by the games you paid for.",
+      "medianPrice": "Half of your games cost less than this and half cost more, so one very expensive game does not change it much.",
+      "pricedCoverage": "Games with a price, or marked as a gift. The others are missing from these figures."
+    }
   },
   "data": {
     "exportTitle": "Export",
@@ -480,6 +507,11 @@
     "roles": {
       "admin": "Administrator",
       "user": "Member"
+    },
+    "tabs": {
+      "users": "Users",
+      "games": "Board games",
+      "activity": "Activity"
     }
   },
   "adminGames": {
@@ -600,6 +632,10 @@
     "pictureFailed": "The picture could not be saved. Try again.",
     "pictureTooLarge": "The picture must be no larger than 1 MB.",
     "pictureTooMany": "Too many pictures. Try again in a minute.",
-    "pictureUnsupported": "Choose a JPEG, PNG, or WebP picture."
+    "pictureUnsupported": "Choose a JPEG, PNG, or WebP picture.",
+    "cropTitle": "Choose what to show",
+    "cropHelp": "Drag to move the photo, then zoom with the slider, the mouse wheel, or two fingers.",
+    "zoom": "Zoom",
+    "savePhoto": "Save photo"
   }
 }

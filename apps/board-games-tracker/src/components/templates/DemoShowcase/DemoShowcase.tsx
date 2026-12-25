@@ -2,6 +2,7 @@
 
 import english from "@messages/en.json";
 import italian from "@messages/it.json";
+import { Languages, Palette } from "lucide-react";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useSyncExternalStore } from "react";
 
@@ -141,7 +142,6 @@ function DemoShell({ basePath, library, view }: DemoShowcaseProps): ReactNode {
         isAdmin: false,
         name: "Alex Morgan",
       }}
-      assetBasePath={basePath}
       counts={{
         collection: library.collection.filter((game) => !game.isExpansion)
           .length,
@@ -186,11 +186,11 @@ function DemoSettings({
         about: <AboutProject assetBasePath={basePath} />,
         general: (
           <>
-            <Tile title={t("theme.label")}>
+            <Tile icon={Palette} title={t("theme.label")}>
               <ThemePicker />
             </Tile>
             <Tile>
-              <SettingRow title={t("locale.language")}>
+              <SettingRow icon={Languages} title={t("locale.language")}>
                 <LocalePicker locale={locale} onValueChange={storeDemoLocale} />
               </SettingRow>
             </Tile>

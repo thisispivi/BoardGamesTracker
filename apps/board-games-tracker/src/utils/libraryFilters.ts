@@ -247,7 +247,7 @@ export function clearFilter(
 type ActiveFilter = { facet: FilterFacet; value?: string };
 
 /** Filters that narrow a library beyond its search text. */
-type FilterFacet = Exclude<keyof LibraryFilters, "query" | "sort">;
+export type FilterFacet = Exclude<keyof LibraryFilters, "query" | "sort">;
 
 /** Filters a browsing surface leaves out. */
 type HiddenFacets = readonly FilterFacet[];

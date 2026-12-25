@@ -2,34 +2,32 @@ import type { ReactNode } from "react";
 
 import { GameCardSkeleton } from "@/components/atoms/GameCardSkeleton/GameCardSkeleton";
 import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
+import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { SkeletonRegion } from "@/components/atoms/SkeletonRegion/SkeletonRegion";
 
-/** Accessible label announced while a library route streams its content. */
+/** Title of the library that is loading. */
 type LibraryPageSkeletonProps = {
-  label: string;
+  title: string;
 };
 
 /**
- * Reserves the title row, search row, and first cards during navigation.
+ * Outline of a library page: its title, search, filters, and first cards.
  */
 export function LibraryPageSkeleton({
-  label,
+  title,
 }: LibraryPageSkeletonProps): ReactNode {
   return (
-    <div aria-busy="true" aria-label={label} role="status">
-      <span className="sr-only">{label}</span>
-      <div aria-hidden="true" className="animate-pulse">
-        <div className="mb-4 flex flex-wrap items-center gap-2.5 md:mb-5">
-          <div className="bg-muted-strong mr-auto h-9 w-48 rounded-lg" />
-          <div className="bg-card h-11 w-full rounded-lg md:w-72" />
-          <div className="bg-card h-11 w-28 rounded-lg" />
-          <div className="bg-muted-strong h-11 w-36 rounded-lg" />
-        </div>
-        <LibraryGrid>
-          {Array.from({ length: 9 }, (_, index) => (
-            <GameCardSkeleton key={index} />
-          ))}
-        </LibraryGrid>
-      </div>
-    </div>
+    <SkeletonRegion>
+      <PageHeader title={title}>
+        <div className="bg-card h-11 flex-1 rounded-lg md:w-65 md:flex-none" />
+        <div className="bg-card h-11 w-26 rounded-lg" />
+        <div className="bg-muted-strong h-11 w-34 rounded-lg" />
+      </PageHeader>
+      <LibraryGrid>
+        {Array.from({ length: 12 }, (_, index) => (
+          <GameCardSkeleton key={index} />
+        ))}
+      </LibraryGrid>
+    </SkeletonRegion>
   );
 }

@@ -7,7 +7,7 @@ import {
   demoNow,
   summarizeDemoLibrary,
 } from "@/utils/demoLibrary";
-import { homeShelfSize, pickHeaviestGame } from "@/utils/homeSummary";
+import { homeShelfSize } from "@/utils/homeSummary";
 import {
   createLibraryFilters,
   filterAndSortLibraryGames,
@@ -26,9 +26,6 @@ describe("demo library", () => {
     expect(summary.playedBaseGames).toBe(stats.playedBaseGames);
     expect(summary.wishlistGames).toBe(library.wishlist.length);
     expect(summary.unplayed.length).toBeLessThanOrEqual(homeShelfSize);
-    expect(summary.heaviestGame).toBe(
-      pickHeaviestGame(library.collection.filter((game) => !game.isExpansion)),
-    );
     expect(
       [...library.collection, ...library.wishlist].every(
         (game) =>

@@ -39,6 +39,9 @@ export const user = pgTable(
     shareWishlist: boolean("share_wishlist").notNull().default(false),
     sharePrices: boolean("share_prices").notNull().default(false),
     shareToken: text("share_token"),
+    expansionsOpen: boolean("expansions_open").notNull().default(false),
+    locale: text("locale"),
+    theme: text("theme"),
     banned: boolean("banned").notNull().default(false),
     banReason: text("ban_reason"),
     banExpires: timestamp("ban_expires", { withTimezone: true }),
@@ -48,6 +51,11 @@ export const user = pgTable(
     index("user_role_idx").on(table.role),
     uniqueIndex("user_share_token_unique").on(table.shareToken),
     check("user_currency_check", sql`${table.currency} ~ '^[A-Z]{3}$'`),
+    check("user_locale_check", sql`${table.locale} in ('en', 'it')`),
+    check(
+      "user_theme_check",
+      sql`${table.theme} in ('light', 'dark', 'system')`,
+    ),
     check(
       "user_share_token_check",
       sql`${table.shareToken} is null or ${table.shareToken} ~ '^[a-f0-9]{32}$'`,

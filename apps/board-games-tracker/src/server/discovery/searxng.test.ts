@@ -181,3 +181,12 @@ describe("searchViaSearxng", () => {
     );
   });
 });
+
+describe("search outage", () => {
+  it("rejects when neither engine can be asked", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+
+    await expect(searchViaSearxng("Catan")).rejects.toThrow();
+    vi.unstubAllGlobals();
+  });
+});

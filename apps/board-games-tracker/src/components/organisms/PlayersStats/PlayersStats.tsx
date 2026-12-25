@@ -56,6 +56,7 @@ export function PlayersStats({
     <div className="grid gap-3 xl:grid-cols-3">
       <ChartCard
         className="xl:col-span-2"
+        hint={t("hints.players")}
         title={t("fittingGames", {
           count: fitting.length,
           players,
@@ -114,7 +115,7 @@ export function PlayersStats({
           <EmptyChart />
         )}
       </ChartCard>
-      <ChartCard title={t("playtimeChart")}>
+      <ChartCard hint={t("hints.playtime")} title={t("playtimeChart")}>
         {stats.averagePlaytime === null ? (
           <EmptyChart />
         ) : (

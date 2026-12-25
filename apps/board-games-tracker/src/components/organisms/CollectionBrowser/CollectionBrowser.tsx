@@ -44,6 +44,7 @@ type CollectionSource =
 /** Collection source, title, and optional add-game control used by the browser. */
 type CollectionBrowserProps = {
   currency: string;
+  expansionsOpen?: boolean;
   headingLevel?: "h1" | "h2";
   quickAction?: ReactNode;
   source: CollectionSource;
@@ -55,6 +56,7 @@ type CollectionBrowserProps = {
  *
  * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
+ * @param root0.expansionsOpen - Whether the expansions under each game start open.
  * @param root0.headingLevel - Level of the title, lower when the page has its own.
  * @param root0.quickAction - Optional add-game trigger beside the title.
  * @param root0.source - Private first page and facets, or the games of a public share, which is read-only.
@@ -63,6 +65,7 @@ type CollectionBrowserProps = {
  */
 export function CollectionBrowser({
   currency,
+  expansionsOpen = false,
   headingLevel = "h1",
   quickAction,
   source,
@@ -151,6 +154,7 @@ export function CollectionBrowser({
             <GameCard
               currency={currency}
               expansions={group.expansions}
+              expansionsOpen={expansionsOpen}
               game={group.base}
               index={index}
               key={group.base.id}

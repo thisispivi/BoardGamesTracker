@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { layoutSwarm, packBubbles } from "@/utils/chartLayout";
+import { layoutSwarm, packBubbles, positionOnSwarm } from "@/utils/chartLayout";
 
 describe("layoutSwarm", () => {
   it("places light games left of heavy ones and stacks games of equal weight", () => {
@@ -20,6 +20,34 @@ describe("layoutSwarm", () => {
 
     expect(large.size).toBeLessThan(small.size);
     expect(large.spots).toHaveLength(60);
+  });
+
+  it("packs three hundred games into blocks of recognizable, separate covers", () => {
+    const weights = Array.from({ length: 300 }, (_, index) =>
+      index < 295 ? 1.5 + (index / 295) * 2.4 : 4.5,
+    );
+    for (const [width, readable, tallest] of [
+      [330, 17, 640],
+      [1000, 30, 480],
+    ] as const) {
+      const { bandShares, height, size, spots } = layoutSwarm(weights, width);
+
+      expect(size).toBeGreaterThanOrEqual(readable);
+      expect(height).toBeLessThanOrEqual(tallest);
+      expect(bandShares.reduce((sum, share) => sum + share, 0)).toBeCloseTo(1);
+      expect(
+        new Set(spots.map(({ bottom, left }) => `${bottom}:${left}`)).size,
+      ).toBe(300);
+      for (const { left } of spots) {
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(left + size).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
+  it("points at a complexity inside bands of any width", () => {
+    expect(positionOnSwarm(3, [0.25, 0.25, 0.25, 0.25])).toBeCloseTo(0.5);
+    expect(positionOnSwarm(2.5, [0.1, 0.6, 0.2, 0.1])).toBeCloseTo(0.4);
   });
 
   it("keeps every cover inside the width, on a phone too", () => {

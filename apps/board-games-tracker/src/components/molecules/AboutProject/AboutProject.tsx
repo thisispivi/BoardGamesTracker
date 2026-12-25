@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { LogoMark } from "@/components/atoms/LogoMark/LogoMark";
 import { Tile } from "@/components/atoms/Tile/Tile";
 import { ProjectLinks } from "@/components/molecules/ProjectLinks/ProjectLinks";
 
@@ -21,7 +22,7 @@ const credits = [
   { name: "BoardGameGeek", href: "https://boardgamegeek.com/", use: "bgg" },
 ] as const;
 
-/** Prefix of the logo and author picture in a statically deployed build. */
+/** Prefix of the author picture in a statically deployed build. */
 type AboutProjectProps = {
   assetBasePath?: string;
 };
@@ -37,13 +38,7 @@ export function AboutProject({
   return (
     <>
       <div className="bg-side text-side-foreground flex items-center gap-4.5 rounded-2xl p-5.5">
-        <Image
-          alt=""
-          className="size-16 shrink-0 rounded-xl"
-          height={64}
-          src={`${assetBasePath}/logo.svg`}
-          width={64}
-        />
+        <LogoMark className="size-16 shrink-0" />
         <div className="min-w-0">
           <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl leading-tight font-bold tracking-tight">
             Board Games Tracker

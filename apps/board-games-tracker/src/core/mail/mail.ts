@@ -1,4 +1,7 @@
-import type { AppLocale } from "@/core/preferences/preferences.contract";
+import type {
+  AppLocale,
+  ThemePreference,
+} from "@/core/preferences/preferences.contract";
 
 /** Transactional authentication messages delivered through SMTP. */
 export type TransactionalMailKind =
@@ -12,6 +15,7 @@ export type TransactionalMailInput = {
   locale: AppLocale;
   name: string;
   newEmail?: string;
+  theme: ThemePreference;
 };
 
 /** Fully rendered multipart email content ready for delivery. */

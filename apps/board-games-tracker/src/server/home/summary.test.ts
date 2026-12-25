@@ -90,7 +90,6 @@ describe("getHomeSummary", () => {
     expect(await getHomeSummary("owner")).toMatchObject({
       baseGames: 3,
       expansions: 1,
-      favorites: 1,
       playedBaseGames: 1,
       totalSpent: 100.5,
       wishlistGames: 1,
@@ -112,11 +111,10 @@ describe("getHomeSummary", () => {
     ]);
   });
 
-  it("lists favorites and picks the heaviest base game", async () => {
+  it("lists favorites and wanted games", async () => {
     const summary = await getHomeSummary("owner");
 
     expect(summary.favoriteGames.map((game) => game.name)).toEqual(["Azul"]);
-    expect(summary.heaviestGame?.name).toBe("Brass");
     expect(summary.wishlist.map((game) => game.name)).toEqual(["Dune"]);
   });
 
@@ -125,7 +123,6 @@ describe("getHomeSummary", () => {
 
     expect(summary).toMatchObject({
       baseGames: 1,
-      heaviestGame: null,
       totalSpent: 99,
       wishlistGames: 0,
     });

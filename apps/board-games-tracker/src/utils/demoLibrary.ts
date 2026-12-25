@@ -2,7 +2,7 @@ import type { DemoLibrary, HomeSummary } from "@/core";
 import { demoLibrarySchema } from "@/core";
 import exampleLibrary from "@/core/demo/library.json";
 import { calculateCollectionStats } from "@/utils/collectionStats";
-import { homeShelfSize, pickHeaviestGame } from "@/utils/homeSummary";
+import { homeShelfSize } from "@/utils/homeSummary";
 
 /** Fixed clock that keeps the fictional account's relative dates reproducible. */
 export const demoNow = new Date("2026-10-06T12:00:00Z");
@@ -48,8 +48,6 @@ export function summarizeDemoLibrary(library: DemoLibrary): HomeSummary {
     baseGames: stats.baseGames,
     expansions: stats.expansions,
     favoriteGames: favoriteGames.slice(0, homeShelfSize),
-    favorites: favoriteGames.length,
-    heaviestGame: pickHeaviestGame(baseGames),
     playedBaseGames: stats.playedBaseGames,
     recentlyAdded: library.collection.slice(0, homeShelfSize),
     totalSpent: stats.totalSpent,

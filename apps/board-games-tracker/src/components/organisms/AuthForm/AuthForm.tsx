@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, MailCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
@@ -207,6 +207,26 @@ export function AuthForm({
     );
   }
 
+  if (mode === "forgot" && !mailEnabled) {
+    return (
+      <div className="grid justify-items-center gap-3 text-center">
+        <KeyRound aria-hidden="true" className="text-primary size-12" />
+        <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+          {t("forgotTitle")}
+        </h1>
+        <p className="text-muted-foreground">{t("forgotUnavailable")}</p>
+        <Button
+          className="mt-3 w-full"
+          onClick={showSignIn}
+          type="button"
+          variant="secondary"
+        >
+          {t("backToSignIn")}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <>
       <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
@@ -287,7 +307,7 @@ export function AuthForm({
         {mode === "signup" ? (
           <p className="text-muted-foreground">{t("passwordHelp")}</p>
         ) : null}
-        {mode === "login" && mailEnabled ? (
+        {mode === "login" && !bootstrapRequired ? (
           <button
             className="text-primary justify-self-start font-semibold underline-offset-4 hover:underline"
             onClick={() => setMode("forgot")}

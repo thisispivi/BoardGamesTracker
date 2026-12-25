@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, type SQL, sql } from "drizzle-orm";
 
 import type { HomeSummary } from "@/core";
 import { locationCondition, selectCards } from "@/server/collection/library";
@@ -34,71 +34,54 @@ export async function getHomeSummary(userId: string): Promise<HomeSummary> {
     desc(collectionItems.createdAt),
     asc(collectionItems.id),
   ];
-  const [
-    totalRows,
-    favoriteGames,
-    unplayed,
-    recentlyAdded,
-    heaviest,
-    wishlist,
-  ] = await Promise.all([
-    db
-      .select({
-        baseGames: countWhere(
-          sql`${collectionItems.owned} and not ${games.isExpansion}`,
-        ),
-        expansions: countWhere(
-          sql`${collectionItems.owned} and ${games.isExpansion}`,
-        ),
-        favorites: countWhere(
-          sql`${collectionItems.owned} and ${collectionItems.favorite}`,
-        ),
-        playedBaseGames: countWhere(
-          sql`${collectionItems.owned} and not ${games.isExpansion} and ${collectionItems.hasPlayed}`,
-        ),
-        totalSpent:
-          sql<number>`coalesce(sum(${collectionItems.moneySpent}) filter (where ${collectionItems.owned}), 0)`.mapWith(
-            Number,
+  const [totalRows, favoriteGames, unplayed, recentlyAdded, wishlist] =
+    await Promise.all([
+      db
+        .select({
+          baseGames: countWhere(
+            sql`${collectionItems.owned} and not ${games.isExpansion}`,
           ),
-        wishlistGames: countWhere(sql`${collectionItems.wishlist}`),
-      })
-      .from(collectionItems)
-      .innerJoin(games, eq(collectionItems.gameId, games.id))
-      .where(eq(collectionItems.userId, userId)),
-    selectCards(
-      and(owned, eq(collectionItems.favorite, true)),
-      newestFirst,
-      homeShelfSize,
-      0,
-    ),
-    selectCards(
-      and(ownedBaseGame, eq(collectionItems.hasPlayed, false)),
-      newestFirst,
-      homeShelfSize,
-      0,
-    ),
-    selectCards(owned, newestFirst, homeShelfSize, 0),
-    selectCards(
-      and(ownedBaseGame, gt(games.weight, 0)),
-      [desc(games.weight), asc(games.name), asc(collectionItems.id)],
-      1,
-      0,
-    ),
-    selectCards(
-      locationCondition(userId, "wishlist"),
-      newestFirst,
-      homeShelfSize,
-      0,
-    ),
-  ]);
+          expansions: countWhere(
+            sql`${collectionItems.owned} and ${games.isExpansion}`,
+          ),
+          playedBaseGames: countWhere(
+            sql`${collectionItems.owned} and not ${games.isExpansion} and ${collectionItems.hasPlayed}`,
+          ),
+          totalSpent:
+            sql<number>`coalesce(sum(${collectionItems.moneySpent}) filter (where ${collectionItems.owned}), 0)`.mapWith(
+              Number,
+            ),
+          wishlistGames: countWhere(sql`${collectionItems.wishlist}`),
+        })
+        .from(collectionItems)
+        .innerJoin(games, eq(collectionItems.gameId, games.id))
+        .where(eq(collectionItems.userId, userId)),
+      selectCards(
+        and(owned, eq(collectionItems.favorite, true)),
+        newestFirst,
+        homeShelfSize,
+        0,
+      ),
+      selectCards(
+        and(ownedBaseGame, eq(collectionItems.hasPlayed, false)),
+        newestFirst,
+        homeShelfSize,
+        0,
+      ),
+      selectCards(owned, newestFirst, homeShelfSize, 0),
+      selectCards(
+        locationCondition(userId, "wishlist"),
+        newestFirst,
+        homeShelfSize,
+        0,
+      ),
+    ]);
   const totals = totalRows[0];
 
   return {
     baseGames: totals?.baseGames ?? 0,
     expansions: totals?.expansions ?? 0,
     favoriteGames,
-    favorites: totals?.favorites ?? 0,
-    heaviestGame: heaviest[0] ?? null,
     playedBaseGames: totals?.playedBaseGames ?? 0,
     recentlyAdded,
     totalSpent: totals?.totalSpent ?? 0,

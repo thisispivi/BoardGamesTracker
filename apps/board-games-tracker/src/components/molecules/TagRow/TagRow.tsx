@@ -113,12 +113,18 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
         {hidden > 0 ? (
           <Tooltip
             content={
-              <span className="flex flex-wrap gap-1.25 py-1">
+              <span className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
-                  <TagPill key={tag.label} tag={tag} />
+                  <TagPill
+                    className="rounded-md px-2.5 text-[0.8125rem] leading-7 whitespace-normal"
+                    key={tag.label}
+                    tag={tag}
+                  />
                 ))}
               </span>
             }
+            openOnTap
+            tone="card"
           >
             <button
               aria-label={t("moreTags", { count: hidden })}

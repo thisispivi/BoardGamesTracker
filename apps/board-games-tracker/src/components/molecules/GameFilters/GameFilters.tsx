@@ -11,10 +11,12 @@ import {
   Shapes,
   Tags,
   Users,
+  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo } from "react";
 
+import { InfoHint } from "@/components/atoms/InfoHint/InfoHint";
 import { Segmented } from "@/components/atoms/Segmented/Segmented";
 import { Select } from "@/components/atoms/Select/Select";
 import { ComplexityField } from "@/components/molecules/ComplexityField/ComplexityField";
@@ -30,9 +32,12 @@ import type {
   MultiSelectOption,
 } from "@/core";
 import { useFilterLabels } from "@/hooks/useFilterLabels";
-import { cn } from "@/utils/cn";
 import { getTaxonomyLabel, isExpansionCategory } from "@/utils/gameTaxonomy";
-import { listActiveFilters } from "@/utils/libraryFilters";
+import {
+  clearFilter,
+  type FilterFacet,
+  listActiveFilters,
+} from "@/utils/libraryFilters";
 
 const librarySorts: LibrarySort[] = [
   "nameAscending",
@@ -126,12 +131,25 @@ export function GameFilters({
     [games, locale],
   );
 
+  /**
+   * Prepares the clear button of one filter.
+   *
+   * @param facet - Filter the button belongs to.
+   * @returns The handler, or null while the filter is not set.
+   */
+  function clearing(facet: FilterFacet): (() => void) | null {
+    return active.has(facet)
+      ? () => onChange(clearFilter(filters, facet))
+      : null;
+  }
+
   return (
     <div className="grid gap-5.5">
       <FilterField
+        hint={t("hints.players")}
         icon={Users}
-        isActive={active.has("players")}
         label={t("names.players")}
+        onClear={clearing("players")}
         value={labels.players(filters.players)}
       >
         <PlayerCountField
@@ -141,9 +159,10 @@ export function GameFilters({
         />
       </FilterField>
       <FilterField
+        hint={t("hints.playtime")}
         icon={Clock3}
-        isActive={active.has("playtime")}
         label={t("names.playtime")}
+        onClear={clearing("playtime")}
         value={labels.playtime(filters.playtime)}
       >
         <PlaytimeField
@@ -153,9 +172,10 @@ export function GameFilters({
         />
       </FilterField>
       <FilterField
+        hint={t("hints.complexity")}
         icon={Brain}
-        isActive={active.has("weight")}
         label={t("names.complexity")}
+        onClear={clearing("weight")}
         value={
           filters.weight === "all"
             ? t("anyComplexity")
@@ -168,7 +188,12 @@ export function GameFilters({
         />
       </FilterField>
       {showPlayed ? (
-        <FilterField icon={CircleCheck} label={t("names.played")}>
+        <FilterField
+          hint={t("hints.played")}
+          icon={CircleCheck}
+          label={t("names.played")}
+          onClear={clearing("playedFilter")}
+        >
           <Segmented
             label={t("names.played")}
             onValueChange={(playedFilter) =>
@@ -183,7 +208,12 @@ export function GameFilters({
         </FilterField>
       ) : null}
       {showFavorites ? (
-        <FilterField icon={Heart} label={t("names.favorites")}>
+        <FilterField
+          hint={t("hints.favorites")}
+          icon={Heart}
+          label={t("names.favorites")}
+          onClear={clearing("favoriteFilter")}
+        >
           <Segmented
             label={t("names.favorites")}
             onValueChange={(favoriteFilter) =>
@@ -198,7 +228,12 @@ export function GameFilters({
         </FilterField>
       ) : null}
       {showGameType ? (
-        <FilterField icon={Layers} label={t("names.gameType")}>
+        <FilterField
+          hint={t("hints.gameType")}
+          icon={Layers}
+          label={t("names.gameType")}
+          onClear={clearing("gameType")}
+        >
           <Segmented
             label={t("names.gameType")}
             onValueChange={(gameType) => onChange({ ...filters, gameType })}
@@ -210,7 +245,16 @@ export function GameFilters({
           />
         </FilterField>
       ) : null}
-      <FilterField icon={Tags} label={t("names.taxonomy")}>
+      <FilterField
+        hint={t("hints.taxonomy")}
+        icon={Tags}
+        label={t("names.taxonomy")}
+        onClear={
+          active.has("categories") || active.has("mechanics")
+            ? () => onChange({ ...filters, categories: [], mechanics: [] })
+            : null
+        }
+      >
         <div className="grid gap-2">
           <MultiSelect
             emptyLabel={t("noFilterOptions")}
@@ -237,7 +281,16 @@ export function GameFilters({
         </div>
       </FilterField>
       {showSort ? (
-        <FilterField icon={ArrowDownUp} label={t("names.sort")}>
+        <FilterField
+          hint={t("hints.sort")}
+          icon={ArrowDownUp}
+          label={t("names.sort")}
+          onClear={
+            filters.sort === "nameAscending"
+              ? null
+              : () => onChange({ ...filters, sort: "nameAscending" })
+          }
+        >
           <Select
             ariaLabel={t("names.sort")}
             onValueChange={(value) =>
@@ -260,41 +313,53 @@ export function GameFilters({
   );
 }
 
-/** Name, icon, and current value shown above one filter. */
+/** Name, explanation, and current value shown above one filter. */
 type FilterFieldProps = {
   children: ReactNode;
+  hint: string;
   icon: LucideIcon;
-  isActive?: boolean;
   label: string;
+  onClear: (() => void) | null;
   value?: string;
 };
 
 /**
- * Names one filter and says what it is currently set to.
+ * Names one filter, says what it is set to, and clears it.
  */
 function FilterField({
   children,
+  hint,
   icon: Icon,
-  isActive = false,
   label,
+  onClear,
   value,
 }: FilterFieldProps): ReactNode {
+  const t = useTranslations("libraryFilters");
   return (
     <div className="min-w-0">
-      <p className="mb-2.25 flex items-center gap-2 font-bold">
+      <div className="mb-1.5 flex min-h-8 items-center gap-2 font-bold">
         <Icon aria-hidden="true" className="text-primary size-4.75 shrink-0" />
         {label}
-        {value === undefined ? null : (
-          <span
-            className={cn(
-              "ml-auto text-right font-semibold",
-              isActive ? "text-accent" : "text-muted-foreground",
-            )}
-          >
-            {value}
-          </span>
-        )}
-      </p>
+        <InfoHint>{hint}</InfoHint>
+        <span className="ml-auto flex min-w-0 items-center gap-1 text-right font-semibold">
+          {value === undefined ? null : (
+            <span className={onClear ? "text-accent" : "text-muted-foreground"}>
+              {value}
+            </span>
+          )}
+          {onClear ? (
+            <button
+              aria-label={t("clear", { name: label })}
+              className="text-primary hover:bg-muted animate-pop flex h-8 shrink-0 items-center gap-1 rounded-md px-2 transition-colors"
+              onClick={onClear}
+              type="button"
+            >
+              <X aria-hidden="true" className="size-4" />
+              {t("clearShort")}
+            </button>
+          ) : null}
+        </span>
+      </div>
       {children}
     </div>
   );

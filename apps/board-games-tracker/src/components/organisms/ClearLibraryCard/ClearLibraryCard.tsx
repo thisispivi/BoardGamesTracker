@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { BookOpen, ShoppingBag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useActionState, useState } from "react";
@@ -47,6 +47,7 @@ export function ClearLibraryCard({
   return (
     <SettingRow
       description={t(isWishlist ? "clear.wishlistBody" : "clear.body")}
+      icon={isWishlist ? ShoppingBag : BookOpen}
       title={t(isWishlist ? "navigation.wishlist" : "navigation.collection")}
     >
       <Modal

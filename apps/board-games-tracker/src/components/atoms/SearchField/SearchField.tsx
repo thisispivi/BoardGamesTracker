@@ -1,4 +1,5 @@
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode, Ref } from "react";
 
 import { cn } from "@/utils/cn";
@@ -32,6 +33,7 @@ export function SearchField({
   tone = "muted",
   value,
 }: SearchFieldProps): ReactNode {
+  const t = useTranslations("common");
   return (
     <label className={cn("relative block min-w-0", className)}>
       <span className="sr-only">{label}</span>
@@ -42,7 +44,7 @@ export function SearchField({
       <input
         autoFocus={autoFocus}
         className={cn(
-          "placeholder:text-muted-foreground h-11 w-full rounded-lg pr-3.5 pl-10.5 transition-colors placeholder:opacity-100",
+          "placeholder:text-muted-foreground h-11 w-full rounded-lg pr-11 pl-10.5 transition-colors placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden",
           tone === "card" ? "bg-card" : "bg-muted hover:bg-muted-strong",
         )}
         maxLength={maxLength}
@@ -52,7 +54,23 @@ export function SearchField({
         type="search"
         value={value}
       />
-      {children}
+      {children ??
+        (value === "" ? null : (
+          <button
+            aria-label={t("clearSearch")}
+            className="text-muted-foreground hover:text-primary absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md transition-colors"
+            onClick={(event) => {
+              onValueChange("");
+              event.currentTarget
+                .closest("label")
+                ?.querySelector("input")
+                ?.focus();
+            }}
+            type="button"
+          >
+            <X aria-hidden="true" className="size-4.5" />
+          </button>
+        ))}
     </label>
   );
 }

@@ -1,7 +1,8 @@
 # Redesign: Soft tiles
 
-Status on 2026-12-24: approved and built in the app. This folder keeps the
-proposal it was built from.
+Status on 2026-12-25: approved, built, and released as version 1.0. This folder
+keeps the proposal it was built from; [Changes after the first
+build](#changes-after-the-first-build) lists where the app moved on.
 
 Open [soft-tiles.html](./soft-tiles.html) in a browser to try it. Navigation,
 search, filters, sorting, favourites, played, remove with undo, themes, the reel
@@ -57,16 +58,25 @@ lists (merged into the complexity chart), and exact typed values in filters.
 Colours are the tokens in `apps/board-games-tracker/src/app/globals.css`; tints
 are mixed from them.
 
-## Still open
+## Changes after the first build
 
-- Feedback on this round.
-- Not drawn: add, edit, purchase and confirm dialogs, loading states, sign-in,
-  admin and the shared library page.
-- Profile picture storage: `user.image` exists in the schema and is unused.
-
-Proposed build order: colours, icons, controls, motion and navigation;
-Collection, Wishlist and filters; Home; Stats; Settings, Profile and About; the
-undrawn screens.
+- **Home:** the selected cover is framed while the others dim, and an arrow ties
+  it to a light details panel. The row below holds games played, number of games
+  and expansions, and money spent.
+- **Stats:** a library too large for readable covers is packed into one block per
+  difficulty, each as wide as its share of the games.
+- **Collection:** an account setting opens every expansion list; a list shows up
+  to three expansions and scrolls.
+- **Filters:** every filter explains itself and has its own Clear.
+- **Settings:** an icon on every row, and an orange ring and tick on the chosen
+  theme.
+- **Administration:** three tabs: Users, Board games, Activity.
+- **Profile picture:** an uploaded photo is moved and zoomed inside a circle
+  before it is saved.
+- **Tooltips:** they wait 0.6 seconds; on touch screens, hold a control or tap an
+  information icon.
+- **Loading:** every page shows its own outline instead of a spinner.
+- **Emails:** same colours as the app, in the account's language and theme.
 
 ## Earlier rounds
 

@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useHashValue } from "@/hooks/useHashValue";
 
@@ -29,5 +29,15 @@ describe("useHashValue", () => {
     expect(result.current[0]).toBe("money");
     expect(window.location.hash).toBe("#money");
     expect(window.history.length).toBe(entries);
+  });
+
+  it("passes no history state, so Next.js keeps the tab when the page refreshes", () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    const { result } = renderHook(() => useHashValue(tabs, "games"));
+
+    act(() => result.current[1]("money"));
+
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "#money");
+    replaceState.mockRestore();
   });
 });

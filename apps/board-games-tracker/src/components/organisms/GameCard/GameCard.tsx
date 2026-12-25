@@ -18,6 +18,7 @@ import { cn } from "@/utils/cn";
 type GameCardProps = {
   currency: string;
   expansions?: LibraryGame[];
+  expansionsOpen?: boolean;
   game: LibraryGame;
   index?: number;
   readOnly?: boolean;
@@ -29,12 +30,13 @@ type GameCardProps = {
 export function GameCard({
   currency,
   expansions = [],
+  expansionsOpen = false,
   game,
   index = 0,
   readOnly = false,
 }: GameCardProps): ReactNode {
   const t = useTranslations("collection");
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(expansionsOpen);
   const { isRemoved, remove } = useRemoveGame(game);
   const panelId = useId();
 
@@ -78,14 +80,16 @@ export function GameCard({
             />
           </button>
           <Fold id={panelId} open={isOpen}>
-            {expansions.map((expansion) => (
-              <ExpansionRow
-                currency={currency}
-                game={expansion}
-                key={expansion.id}
-                readOnly={readOnly}
-              />
-            ))}
+            <div className="max-h-42 overflow-y-auto overscroll-contain">
+              {expansions.map((expansion) => (
+                <ExpansionRow
+                  currency={currency}
+                  game={expansion}
+                  key={expansion.id}
+                  readOnly={readOnly}
+                />
+              ))}
+            </div>
           </Fold>
         </>
       ) : null}

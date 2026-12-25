@@ -47,7 +47,8 @@
     "banned": "Questo account è stato sospeso. Contatta un amministratore.",
     "signUpDisabled": "Le registrazioni sono chiuse su questa istanza.",
     "passwordCompromised": "Questa password compare in violazioni di dati note. Scegline un’altra.",
-    "tooManyAttempts": "Troppi tentativi di accesso per questo account. Riprova tra qualche minuto."
+    "tooManyAttempts": "Troppi tentativi di accesso per questo account. Riprova tra qualche minuto.",
+    "forgotUnavailable": "Questo sito non può ancora inviare email. Chiedi all’amministratore un link per reimpostare la password: può copiarlo dalla pagina Amministrazione."
   },
   "reset": {
     "metaTitle": "Reimposta password",
@@ -69,15 +70,14 @@
     "cancel": "Annulla",
     "close": "Chiudi",
     "loading": "Caricamento",
-    "loadingCollection": "Caricamento collezione",
-    "loadingWishlist": "Caricamento lista desideri",
     "yearUnknown": "Anno sconosciuto",
     "expansion": "Espansione",
     "duration": "{hours, plural, =0 {{minutes} min} other {{minutes, plural, =0 {{hours} h} other {{hours}h {minutes}m}}}}",
     "fraction": "{part} su {total}",
     "previous": "Precedente",
     "next": "Successiva",
-    "page": "Pagina {page} di {pages}"
+    "page": "Pagina {page} di {pages}",
+    "clearSearch": "Cancella ricerca"
   },
   "nav": {
     "primary": "Navigazione principale",
@@ -119,8 +119,6 @@
     "playedOf": "giochi giocati su {total}",
     "spent": "Speso",
     "expansions": "Espansioni",
-    "favorites": "{count, plural, one {# preferito} other {# preferiti}}",
-    "heaviest": "Il gioco più impegnativo",
     "openWishlist": "Apri lista desideri",
     "shelf": "La tua libreria",
     "shelves": {
@@ -134,7 +132,8 @@
       "recent": "Ancora nessun gioco.",
       "favorites": "Tocca il cuore di un gioco per metterlo qui.",
       "wishlist": "La lista desideri è vuota."
-    }
+    },
+    "games": "Giochi"
   },
   "collection": {
     "metaTitle": "Collezione",
@@ -204,7 +203,19 @@
     "timeOver": "Oltre {time}",
     "timeRange": "{from} – {to}",
     "tableSize": "{size, select, 1 {1 giocatore} other {{size} giocatori}}, {count, plural, one {# gioco} other {# giochi}}",
-    "notFavorites": "Non preferiti"
+    "notFavorites": "Non preferiti",
+    "clear": "Azzera: {name}",
+    "clearShort": "Azzera",
+    "hints": {
+      "players": "Giochi adatti a questo numero di giocatori. Scegli un secondo numero per un intervallo.",
+      "playtime": "Confronta la durata massima indicata sulla scatola.",
+      "complexity": "Quanto è difficile imparare e giocare, secondo la comunità di BoardGameGeek.",
+      "played": "Se hai segnato il gioco come giocato.",
+      "favorites": "Se hai messo il cuore al gioco.",
+      "gameType": "Mostra i giochi completi o solo le espansioni, che ne richiedono uno.",
+      "taxonomy": "Un gioco compare quando ha almeno una delle categorie scelte e una delle meccaniche scelte.",
+      "sort": "L’ordine dei giochi nella pagina."
+    }
   },
   "libraryPagination": {
     "loadingMore": "Caricamento di altri giochi",
@@ -326,7 +337,10 @@
       "data": "Dati",
       "clear": "Svuota",
       "about": "Informazioni"
-    }
+    },
+    "expansionsOpen": "Espansioni aperte",
+    "expansionsOpenBody": "Mostra le espansioni di ogni gioco della collezione senza aprirle una per una.",
+    "saveFailed": "Impossibile salvare l’impostazione. Riprova."
   },
   "sharing": {
     "metaTitle": "Libreria condivisa",
@@ -412,7 +426,20 @@
     "taxonomyChart": "Cosa possiedi di più",
     "categories": "Categorie",
     "mechanics": "Meccaniche",
-    "fittingGames": "{count, plural, one {# gioco} other {# giochi}} per {players, plural, one {{size} giocatore} other {{size} giocatori}}"
+    "fittingGames": "{count, plural, one {# gioco} other {# giochi}} per {players, plural, one {{size} giocatore} other {{size} giocatori}}",
+    "hints": {
+      "complexity": "Ogni copertina è un tuo gioco, posizionato secondo la complessità di BoardGameGeek da 1 a 5. Passa sopra una copertina, o toccala, per vederne il nome.",
+      "taxonomy": "Più grande è la bolla, più giochi condividono quella categoria o meccanica.",
+      "decades": "Quando sono stati pubblicati i tuoi giochi.",
+      "expensive": "I giochi per cui hai speso di più. I regali sono esclusi.",
+      "prices": "Quanti giochi rientrano in ogni fascia di prezzo.",
+      "players": "Scegli una colonna per vedere quali giochi funzionano con quel numero di giocatori.",
+      "playtime": "Quanto durano i tuoi giochi base, usando la durata massima sulla scatola.",
+      "totalItems": "Tutto ciò che possiedi, espansioni incluse.",
+      "averagePrice": "Totale speso diviso per i giochi che hai pagato.",
+      "medianPrice": "Metà dei giochi costa meno e metà costa di più, quindi un solo gioco molto caro la cambia poco.",
+      "pricedCoverage": "Giochi con un prezzo o segnati come regalo. Gli altri mancano da queste cifre."
+    }
   },
   "data": {
     "exportTitle": "Esporta",
@@ -480,6 +507,11 @@
     "roles": {
       "admin": "Amministratore",
       "user": "Membro"
+    },
+    "tabs": {
+      "users": "Utenti",
+      "games": "Giochi",
+      "activity": "Attività"
     }
   },
   "adminGames": {
@@ -600,6 +632,10 @@
     "pictureFailed": "Impossibile salvare l’immagine. Riprova.",
     "pictureTooLarge": "L’immagine non può superare 1 MB.",
     "pictureTooMany": "Troppe immagini. Riprova tra un minuto.",
-    "pictureUnsupported": "Scegli un’immagine JPEG, PNG o WebP."
+    "pictureUnsupported": "Scegli un’immagine JPEG, PNG o WebP.",
+    "cropTitle": "Scegli cosa mostrare",
+    "cropHelp": "Trascina per spostare la foto, poi ingrandisci con il cursore, la rotellina o due dita.",
+    "zoom": "Ingrandimento",
+    "savePhoto": "Salva foto"
   }
 }

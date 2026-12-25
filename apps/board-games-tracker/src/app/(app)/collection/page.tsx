@@ -42,6 +42,7 @@ export default async function CollectionPage(): Promise<ReactNode> {
   return (
     <CollectionBrowser
       currency={preferences.currency}
+      expansionsOpen={preferences.expansionsOpen}
       quickAction={<AddGameDialog currency={preferences.currency} />}
       source={{ facetGames, initialPage, kind: "private" }}
       title={t("collection.title")}

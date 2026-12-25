@@ -34,7 +34,7 @@ export function useHashValue<Value extends string>(
   return [
     values.find((value) => value === hash) ?? fallback,
     (value) => {
-      window.history.replaceState(window.history.state, "", `#${value}`);
+      window.history.replaceState(null, "", `#${value}`);
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     },
   ];

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Trash2, UserRoundX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -190,6 +190,7 @@ export function AccountSettingsCard({
       <Tile>
         <SettingRow
           description={t("settings.deleteAccountSummary")}
+          icon={UserRoundX}
           title={t("settings.deleteAccount")}
         >
           <ConfirmDialog

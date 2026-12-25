@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: 5 * 1024 * 1024 + 256_000,
     },
+    staleTimes: { dynamic: 300 },
     typedEnv: true,
   },
 };

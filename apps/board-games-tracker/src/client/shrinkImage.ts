@@ -6,18 +6,29 @@ const pictureSide = 512;
 /** Compression quality of the picture sent to the server. */
 const pictureQuality = 0.86;
 
+/** Square part of a photo, in the photo's own pixels. */
+type PhotoSquare = {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+};
+
 /**
- * Crops a photo to its middle square and makes it small enough to upload.
+ * Cuts one square out of a photo and makes it small enough to upload.
  *
  * Drawing the photo again also leaves its location and camera details behind.
  *
  * @param file - Photo chosen on the device.
+ * @param area - Part of the photo to keep.
  * @returns A square JPEG.
  */
-export async function shrinkImage(file: File): Promise<Blob> {
+export async function shrinkImage(
+  file: File,
+  area: PhotoSquare,
+): Promise<Blob> {
   const photo = await createImageBitmap(file);
   try {
-    const side = Math.min(photo.width, photo.height);
     const canvas = document.createElement("canvas");
     canvas.width = pictureSide;
     canvas.height = pictureSide;
@@ -27,10 +38,10 @@ export async function shrinkImage(file: File): Promise<Blob> {
     context.fillRect(0, 0, pictureSide, pictureSide);
     context.drawImage(
       photo,
-      (photo.width - side) / 2,
-      (photo.height - side) / 2,
-      side,
-      side,
+      area.x,
+      area.y,
+      area.width,
+      area.height,
       0,
       0,
       pictureSide,

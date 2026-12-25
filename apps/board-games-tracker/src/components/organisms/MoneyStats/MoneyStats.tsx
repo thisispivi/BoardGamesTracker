@@ -61,16 +61,19 @@ export function MoneyStats({ currency, stats }: MoneyStatsProps): ReactNode {
           },
           {
             format: formatCurrency,
+            hint: t("hints.averagePrice"),
             label: t("averagePrice"),
             value: stats.averageSpent,
           },
           {
             format: formatCurrency,
+            hint: t("hints.medianPrice"),
             label: t("medianPrice"),
             value: stats.medianSpent,
           },
           {
             format: (value) => format.number(Math.round(value)),
+            hint: t("hints.pricedCoverage"),
             label: t("pricedCoverage"),
             suffix: t("outOf", { total: stats.totalItems }),
             value: stats.pricedItems,
@@ -79,7 +82,11 @@ export function MoneyStats({ currency, stats }: MoneyStatsProps): ReactNode {
         tone="accent"
       />
       <div className="grid gap-3 xl:grid-cols-3">
-        <ChartCard className="xl:col-span-2" title={t("expensiveChart")}>
+        <ChartCard
+          className="xl:col-span-2"
+          hint={t("hints.expensive")}
+          title={t("expensiveChart")}
+        >
           {stats.mostExpensive.length > 0 ? (
             <PriceRanking
               formatPrice={formatCurrency}
@@ -89,7 +96,7 @@ export function MoneyStats({ currency, stats }: MoneyStatsProps): ReactNode {
             <EmptyChart />
           )}
         </ChartCard>
-        <ChartCard title={t("priceChart")}>
+        <ChartCard hint={t("hints.prices")} title={t("priceChart")}>
           {stats.prices.some(({ value }) => value > 0) ? (
             <ColumnChart
               columns={stats.prices.map(({ key, value }) => {

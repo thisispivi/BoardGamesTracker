@@ -16,18 +16,13 @@ const menuButtonClass =
 /** Account and library sizes shown in the phone menu. */
 type MobileMenuProps = {
   account: ShellAccount;
-  assetBasePath: string;
   counts: LibraryCounts;
 };
 
 /**
  * Menu button of the phone top bar and the full-screen menu it opens.
  */
-export function MobileMenu({
-  account,
-  assetBasePath,
-  counts,
-}: MobileMenuProps): ReactNode {
+export function MobileMenu({ account, counts }: MobileMenuProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const t = useTranslations("nav");
   return (
@@ -49,7 +44,7 @@ export function MobileMenu({
         >
           <Dialog.Title className="sr-only">{t("primary")}</Dialog.Title>
           <div className="mb-5 flex items-center justify-between">
-            <Logo assetBasePath={assetBasePath} />
+            <Logo />
             <Dialog.Close asChild>
               <button
                 aria-label={t("close")}

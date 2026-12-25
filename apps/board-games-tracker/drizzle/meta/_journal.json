@@ -120,6 +120,13 @@
       "when": 1798136707766,
       "tag": "0016_modern_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798223393069,
+      "tag": "0017_fearless_reaper",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
@@ -7,6 +8,7 @@ type SwitchProps = {
   checked: boolean;
   description?: string;
   disabled?: boolean;
+  icon?: LucideIcon;
   label: string;
   name?: string;
   onCheckedChange: (checked: boolean) => void;
@@ -19,6 +21,7 @@ export function Switch({
   checked,
   description,
   disabled = false,
+  icon: Icon,
   label,
   name,
   onCheckedChange,
@@ -30,11 +33,19 @@ export function Switch({
         disabled && "opacity-55",
       )}
     >
-      <span className="min-w-0">
-        <span className="block text-[0.9375rem] font-semibold">{label}</span>
-        {description === undefined ? null : (
-          <span className="text-muted-foreground block">{description}</span>
-        )}
+      <span className="flex min-w-0 gap-3">
+        {Icon ? (
+          <Icon
+            aria-hidden="true"
+            className="text-primary mt-0.5 size-4.75 shrink-0"
+          />
+        ) : null}
+        <span className="min-w-0">
+          <span className="block text-[0.9375rem] font-semibold">{label}</span>
+          {description === undefined ? null : (
+            <span className="text-muted-foreground block">{description}</span>
+          )}
+        </span>
       </span>
       <input
         aria-label={label}

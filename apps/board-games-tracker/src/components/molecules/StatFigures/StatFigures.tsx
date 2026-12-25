@@ -3,11 +3,13 @@
 import type { ReactNode } from "react";
 
 import { CountUp } from "@/components/atoms/CountUp/CountUp";
+import { InfoHint } from "@/components/atoms/InfoHint/InfoHint";
 import { cn } from "@/utils/cn";
 
 /** One large figure, how to write it, and what it counts. */
 type StatFigure = {
   format: (value: number) => string;
+  hint?: string;
   label: string;
   suffix?: string;
   value: number;
@@ -32,6 +34,11 @@ export function StatFigures({
         <div className="flex min-w-0 flex-col-reverse" key={figure.label}>
           <dt className="text-muted-foreground text-[0.9375rem] leading-tight">
             {figure.label}
+            {figure.hint === undefined ? null : (
+              <span className="ml-1.5 inline-block">
+                <InfoHint>{figure.hint}</InfoHint>
+              </span>
+            )}
           </dt>
           <dd
             className={cn(

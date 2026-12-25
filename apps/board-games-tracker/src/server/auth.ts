@@ -99,13 +99,17 @@ export const auth = betterAuth({
             {
               user,
               url,
-            }: { user: { email: string; name: string }; url: string },
+            }: {
+              user: { email: string; id: string; name: string };
+              url: string;
+            },
             request?: Request,
           ) =>
             sendAuthActionMail({
               kind: "passwordReset",
               name: user.name,
               recipient: user.email,
+              userId: user.id,
               url,
               ...(request === undefined ? {} : { request }),
             }),
@@ -123,13 +127,17 @@ export const auth = betterAuth({
             {
               user,
               url,
-            }: { user: { email: string; name: string }; url: string },
+            }: {
+              user: { email: string; id: string; name: string };
+              url: string;
+            },
             request?: Request,
           ) =>
             sendAuthActionMail({
               kind: "verification",
               name: user.name,
               recipient: user.email,
+              userId: user.id,
               url,
               ...(request === undefined ? {} : { request }),
             }),
@@ -147,7 +155,7 @@ export const auth = betterAuth({
                 newEmail,
                 url,
               }: {
-                user: { email: string; name: string };
+                user: { email: string; id: string; name: string };
                 newEmail: string;
                 url: string;
               },
@@ -158,6 +166,7 @@ export const auth = betterAuth({
                 name: user.name,
                 newEmail,
                 recipient: user.email,
+                userId: user.id,
                 url,
                 ...(request === undefined ? {} : { request }),
               }),
@@ -187,13 +196,17 @@ export const auth = betterAuth({
               {
                 user,
                 url,
-              }: { user: { email: string; name: string }; url: string },
+              }: {
+                user: { email: string; id: string; name: string };
+                url: string;
+              },
               request?: Request,
             ) =>
               sendAuthActionMail({
                 kind: "accountDeletion",
                 name: user.name,
                 recipient: user.email,
+                userId: user.id,
                 url,
                 ...(request === undefined ? {} : { request }),
               }),
