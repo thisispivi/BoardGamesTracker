@@ -19,17 +19,25 @@ export default function Loading(): ReactNode {
           {(["general", "sharing", "data", "clear", "about"] as const).map(
             (name) => (
               <p
-                className="flex h-11 items-center px-3 font-semibold lg:px-3.5 lg:text-[0.9375rem]"
+                className="flex h-11 items-center gap-2 px-3 font-semibold lg:gap-3 lg:px-3.5 lg:text-[0.9375rem]"
                 key={name}
               >
+                <span className="bone size-4.75" />
                 {t(`settings.tabs.${name}`)}
               </p>
             ),
           )}
         </div>
         <div className="grid min-w-0 gap-3">
-          <div className="bg-card h-55 rounded-2xl" />
-          <div className="bg-card h-60 rounded-2xl" />
+          <div className="bg-card grid h-54.5 content-start gap-4 rounded-2xl p-5.5 lg:h-56.5">
+            <div className="bone h-7 w-32" />
+            <div className="bone h-32 rounded-lg" />
+          </div>
+          <div className="bg-card grid h-99 content-start gap-4 rounded-2xl p-5.5 md:h-60">
+            <div className="bone h-11 rounded-lg" />
+            <div className="bone h-11 rounded-lg" />
+            <div className="bone h-11 rounded-lg" />
+          </div>
         </div>
       </div>
     </SkeletonRegion>

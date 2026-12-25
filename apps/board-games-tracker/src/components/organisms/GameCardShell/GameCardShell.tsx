@@ -45,11 +45,10 @@ export function GameCardShell({
   return (
     <article
       className={cn(
-        "group/card bg-card animate-rise hover:shadow-lift min-w-0 rounded-xl p-2.5 transition duration-280",
+        "group/card bg-card hover:shadow-lift min-w-0 rounded-xl p-2.5 transition duration-280",
         isRemoved && "scale-94 opacity-0",
       )}
       inert={isRemoved}
-      style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
     >
       <div className="flex gap-3 min-[24rem]:gap-3.5">
         <GameArtworkLink

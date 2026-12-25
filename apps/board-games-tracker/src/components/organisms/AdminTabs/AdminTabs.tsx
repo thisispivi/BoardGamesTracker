@@ -49,7 +49,7 @@ export function AdminTabs({ panels }: AdminTabsProps): ReactNode {
           value={view}
         />
       </PageHeader>
-      <div className="animate-enter grid gap-3" key={view}>
+      <div className="grid gap-3" key={view}>
         {panels[view]}
       </div>
     </>

@@ -34,7 +34,6 @@
     0 18px 40px -14px rgb(9 33 25 / 0.42), 0 2px 8px rgb(9 33 25 / 0.1);
   --shadow-lift: 0 12px 26px -16px rgb(9 33 25 / 0.5);
   --animate-enter: enter 400ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  --animate-rise: rise 450ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-drop: drop 500ms cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
   --animate-pop: pop 400ms cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
   --animate-hop: hop 450ms cubic-bezier(0.3, 1.45, 0.5, 1);
@@ -45,12 +44,6 @@
     from {
       opacity: 0;
       transform: translateY(10px);
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(18px);
     }
   }
   @keyframes drop {
@@ -193,6 +186,18 @@ input:disabled,
   opacity: 1;
 }
 
+@layer components {
+  .settle:where(.bg-card, .bg-side) > *,
+  .settle :where(.bg-card, .bg-side) > * {
+    animation: settle 280ms var(--ease-out);
+  }
+
+  .bone {
+    @apply bg-muted-strong rounded-md;
+    animation: bone 900ms ease-in-out infinite alternate;
+  }
+}
+
 .app-spinner {
   display: inline-block;
   border: 0.18em solid color-mix(in srgb, currentColor 22%, transparent);
@@ -219,6 +224,18 @@ input:disabled,
 @keyframes app-spinner-turn {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.4;
+  }
+}
+
+@keyframes bone {
+  to {
+    opacity: 0.5;
   }
 }
 
@@ -302,7 +319,8 @@ input:disabled,
 }
 
 .float-content[data-state="open"],
-.float-content[data-state="delayed-open"] {
+.float-content[data-state="delayed-open"],
+.float-content[data-state="instant-open"] {
   animation: float-in 220ms var(--ease-out);
 }
 

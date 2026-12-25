@@ -20,8 +20,8 @@ export function LibraryPageSkeleton({
     <SkeletonRegion>
       <PageHeader title={title}>
         <div className="bg-card h-11 flex-1 rounded-lg md:w-65 md:flex-none" />
-        <div className="bg-card h-11 w-26 rounded-lg" />
-        <div className="bg-muted-strong h-11 w-34 rounded-lg" />
+        <div className="bg-card h-11 w-26.5 rounded-lg" />
+        <div className="bone h-11 w-22.5 rounded-lg md:w-36.5" />
       </PageHeader>
       <LibraryGrid>
         {Array.from({ length: 12 }, (_, index) => (

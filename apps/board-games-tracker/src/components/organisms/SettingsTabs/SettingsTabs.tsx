@@ -69,7 +69,7 @@ export function SettingsTabs({ notice, panels }: SettingsTabsProps): ReactNode {
             </button>
           ))}
         </nav>
-        <div className="animate-enter grid min-w-0 gap-3" key={active}>
+        <div className="grid min-w-0 gap-3" key={active}>
           {panels[active]}
         </div>
       </div>

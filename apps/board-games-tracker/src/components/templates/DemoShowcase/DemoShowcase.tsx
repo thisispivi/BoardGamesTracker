@@ -148,7 +148,7 @@ function DemoShell({ basePath, library, view }: DemoShowcaseProps): ReactNode {
         wishlist: library.wishlist.length,
       }}
     >
-      <div className="animate-enter">
+      <div className="settle">
         <DemoPage basePath={basePath} library={library} view={view} />
       </div>
     </AppShell>

@@ -10,8 +10,6 @@ import {
   useState,
 } from "react";
 
-import { cn } from "@/utils/cn";
-
 /** How long a finger rests on a control before its tooltip opens, in milliseconds. */
 const holdDelayMs = 450;
 
@@ -23,7 +21,6 @@ type TooltipProps = {
   children: React.ReactElement;
   content: React.ReactNode;
   openOnTap?: boolean;
-  tone?: "card" | "plain";
 };
 
 /**
@@ -46,14 +43,12 @@ function isControl(element: Element): boolean {
  * @param root0.children - Content rendered inside the component.
  * @param root0.content - Accessible tooltip text or element.
  * @param root0.openOnTap - Whether a tap opens the tooltip although the trigger is a control.
- * @param root0.tone - Inverted for short labels, or a card for richer content.
  * @returns The rendered tooltip.
  */
 export function Tooltip({
   children,
   content,
   openOnTap = false,
-  tone = "plain",
 }: TooltipProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const holdTimer = useRef<number | undefined>(undefined);
@@ -127,12 +122,7 @@ export function Tooltip({
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
-            className={cn(
-              "float-content z-120",
-              tone === "card"
-                ? "bg-popover text-foreground shadow-float max-w-80 rounded-xl p-3.5 text-sm leading-snug"
-                : "bg-foreground text-background max-w-72 rounded-md px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold",
-            )}
+            className="float-content bg-popover text-foreground shadow-float z-120 max-w-80 rounded-lg px-3 py-2 text-sm leading-snug font-medium"
             collisionPadding={8}
             side="top"
             sideOffset={8}

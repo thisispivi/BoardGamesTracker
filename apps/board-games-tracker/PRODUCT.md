@@ -32,20 +32,22 @@ collection when it is bought.
 
 ## Capabilities and Constraints
 
-- Pages: home, collection, wishlist, pick a game, stats, settings, admin, sign
-  in, and the public share page. A static read-only demo renders the same UI.
+- Pages: home, collection, wishlist, pick a game, stats, settings, profile,
+  admin, sign in, and the public share page. A static read-only demo renders the same UI.
 - "Library" means collection plus wishlist; "collection" means owned games only.
 - English and Italian; light and dark themes.
-- The redesign may change type, shapes, cards and page layouts. Pages, features
-  and navigation entries stay.
+- Pages, features and navigation entries stay unless a task says otherwise.
 
 ## Brand Commitments
 
 - The name Board Games Tracker and its cube logo.
 - The current colour palette, light and dark, as defined by the theme tokens in
   `src/app/globals.css`.
-- The current interface must not be the model for new work: the owner finds it
-  generic, wasteful of space, and weak on phones.
+- The 1.0 interface is the model for new work: solid rounded tiles on a tinted
+  ground, no thin lines or dividers, plain icons without a background, counts
+  instead of sentences, and compact spacing.
+- Floating surfaces (tooltips, menus, dropdowns) share the popover tokens in
+  both themes. Tiles stay solid while a page loads; only their contents fade.
 
 ## Evidence on Hand
 

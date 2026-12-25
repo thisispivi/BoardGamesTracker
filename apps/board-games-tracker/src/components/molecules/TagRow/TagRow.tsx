@@ -124,7 +124,6 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
               </span>
             }
             openOnTap
-            tone="card"
           >
             <button
               aria-label={t("moreTags", { count: hidden })}

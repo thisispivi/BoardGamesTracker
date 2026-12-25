@@ -66,7 +66,7 @@ export function LibraryInfiniteLoader({
       ) : isLoading ? (
         <div aria-busy="true" className="mt-3" role="status">
           <span className="sr-only">{t("loadingMore")}</span>
-          <div aria-hidden="true" className="animate-pulse">
+          <div aria-hidden="true">
             <LibraryGrid>
               <GameCardSkeleton />
               <GameCardSkeleton className="max-md:hidden" />

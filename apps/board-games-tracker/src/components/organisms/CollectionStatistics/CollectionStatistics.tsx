@@ -83,7 +83,7 @@ export function CollectionStatistics({
           value={view}
         />
       </PageHeader>
-      <div className="animate-enter" key={view}>
+      <div key={view}>
         {view === "games" ? (
           <GamesStats collection={collection} stats={stats} />
         ) : view === "money" ? (

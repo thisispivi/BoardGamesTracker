@@ -181,7 +181,7 @@ export function filterAndSortLibraryGames(
           { name: "mechanics", weight: 0.35 },
           { name: "families", weight: 0.15 },
         ],
-        threshold: 0.42,
+        threshold: 0.24,
         ignoreLocation: true,
         useTokenSearch: true,
       })

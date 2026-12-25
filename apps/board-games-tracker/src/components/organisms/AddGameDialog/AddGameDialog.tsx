@@ -9,6 +9,7 @@ import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button, buttonVariants } from "@/components/atoms/Button/Button";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { SearchField } from "@/components/atoms/SearchField/SearchField";
+import { SkeletonRegion } from "@/components/atoms/SkeletonRegion/SkeletonRegion";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
 import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
 import {
@@ -240,9 +241,19 @@ export function AddGameDialog({
     >
       {selected ? (
         loadingDetails ? (
-          <div className="text-primary grid place-items-center py-16">
-            <AppSpinner className="size-7" label={t("common.loading")} />
-          </div>
+          <SkeletonRegion>
+            <div className="flex gap-4">
+              <div className="bone h-31 w-26 shrink-0" />
+              <div className="grid content-center gap-2">
+                <div className="bone h-11 w-48 rounded-lg" />
+                <div className="bone h-11 w-40 rounded-lg" />
+              </div>
+            </div>
+            {destination === "collection" ? (
+              <div className="bone mt-5 h-19 rounded-lg" />
+            ) : null}
+            <div className="bone mt-5 ml-auto h-11 w-36 rounded-lg" />
+          </SkeletonRegion>
         ) : (
           <SelectedGameForm
             action={action}

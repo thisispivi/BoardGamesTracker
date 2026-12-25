@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import { cn } from "@/utils/cn";
 
@@ -38,7 +37,7 @@ export function PagedList({
 
   return (
     <>
-      <div aria-busy={pending} className="relative min-h-32">
+      <div aria-busy={pending} className="min-h-32">
         <div
           className={cn(
             "transition-opacity",
@@ -48,9 +47,9 @@ export function PagedList({
           {children}
         </div>
         {pending ? (
-          <div className="text-primary absolute inset-0 grid place-items-center">
-            <AppSpinner className="size-8" label={loadingLabel} />
-          </div>
+          <span className="sr-only" role="status">
+            {loadingLabel}
+          </span>
         ) : null}
       </div>
       <nav
