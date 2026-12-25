@@ -81,6 +81,7 @@
   },
   "nav": {
     "primary": "Primary navigation",
+    "skip": "Skip to content",
     "open": "Open navigation",
     "close": "Close navigation"
   },

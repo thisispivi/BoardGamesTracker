@@ -81,6 +81,7 @@
   },
   "nav": {
     "primary": "Navigazione principale",
+    "skip": "Vai al contenuto",
     "open": "Apri navigazione",
     "close": "Chiudi navigazione"
   },

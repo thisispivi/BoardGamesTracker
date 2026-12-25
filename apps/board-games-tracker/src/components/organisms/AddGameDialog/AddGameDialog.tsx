@@ -29,6 +29,9 @@ const initialState: CollectionActionState = { success: false, message: "" };
 /** Delay that prevents unfinished typing from exhausting free search engines. */
 const searchDelayMs = 600;
 
+/** Longest wait for a search or a game's details, in milliseconds. */
+const requestTimeoutMs = 30_000;
+
 /**
  * Client-side results cache shared by every dialog instance in the tab.
  *
@@ -130,7 +133,10 @@ export function AddGameDialog({
     const controller = new AbortController();
     const bggId = selected.bggId;
     void fetch(`/api/games/metadata?bggId=${bggId}`, {
-      signal: controller.signal,
+      signal: AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(requestTimeoutMs),
+      ]),
     })
       .then(async (response) => {
         const payload = gameMetadataResponseSchema.safeParse(
@@ -160,7 +166,10 @@ export function AddGameDialog({
     const timeout = window.setTimeout(() => {
       setSearching(true);
       void fetch(`/api/games/search?q=${encodeURIComponent(term)}`, {
-        signal: controller.signal,
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(requestTimeoutMs),
+        ]),
       })
         .then(async (response) => {
           const payload = gameSearchResponseSchema.safeParse(

@@ -185,6 +185,47 @@ describe("AdminGamesPanel", () => {
     );
   });
 
+  it("reloads the search in use when a catalog refresh ends, not the one it started with", async () => {
+    vi.useFakeTimers();
+    let finishBatch: (batch: unknown) => void = () => undefined;
+    refreshGameCatalogBatchAction.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishBatch = resolve;
+        }),
+    );
+    getAdminGamesPageAction.mockResolvedValue({
+      games: [buildGame("Root")],
+      page: 1,
+      pages: 1,
+    });
+    renderPanel();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Refresh all from BGG" }),
+    );
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Refresh all games" }),
+      );
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    fireEvent.change(screen.getByPlaceholderText("Search by name or BGG id"), {
+      target: { value: "Root" },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    getAdminGamesPageAction.mockClear();
+
+    await act(async () => {
+      finishBatch({ failed: 0, nextCursor: null, refreshed: 1, total: 1 });
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    expect(getAdminGamesPageAction).toHaveBeenCalledExactlyOnceWith(1, "Root");
+  });
+
   it("shows a progress bar that advances with each catalog batch", async () => {
     vi.useFakeTimers();
     const pendingBatches: ((batch: unknown) => void)[] = [];

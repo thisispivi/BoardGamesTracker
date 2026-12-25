@@ -141,7 +141,7 @@ export function AppNavigation({
         <Avatar image={account.image} name={account.name} />
         <span className={cn("min-w-0 leading-snug", labelClass)}>
           <span className="block truncate">{account.name}</span>
-          <span className="block truncate text-[0.8125rem] font-medium opacity-80">
+          <span className="block truncate text-[0.8125rem] font-medium opacity-90">
             {account.caption}
           </span>
         </span>
