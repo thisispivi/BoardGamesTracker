@@ -87,6 +87,7 @@ describe("buildTransactionalMail", () => {
       kind: "passwordReset",
       locale: "en",
       name: "Alex",
+      theme: "system",
     });
 
     expect(mail.subject).toBe(english.mail.passwordReset.subject);
@@ -106,11 +107,36 @@ describe("buildTransactionalMail", () => {
       kind: "emailChange",
       locale: "en",
       name: "<script>alert(1)</script>",
+      theme: "system",
       newEmail: "new<script>@example.com",
     });
 
     expect(mail.html).not.toContain("<script>alert");
     expect(mail.html).toContain("&lt;script&gt;");
     expect(mail.html).toContain("&amp;amp=value");
+  });
+
+  it("follows the device only when no appearance was chosen", async () => {
+    const build = (theme: "dark" | "light" | "system") =>
+      buildTransactionalMail({
+        actionUrl: "https://games.example/verify",
+        appUrl: "https://games.example",
+        kind: "verification",
+        locale: "en",
+        name: "Ada",
+        theme,
+      });
+    const [dark, light, system] = await Promise.all([
+      build("dark"),
+      build("light"),
+      build("system"),
+    ]);
+
+    expect(system.html).toContain("prefers-color-scheme: dark");
+    expect(dark.html).not.toContain("prefers-color-scheme");
+    expect(light.html).not.toContain("prefers-color-scheme");
+    expect(dark.html).toContain('content="dark"');
+    expect(dark.html).toContain("background:#111511");
+    expect(light.html).toContain("background:#f6f4ed");
   });
 });

@@ -18,6 +18,9 @@ export function pickRandomGame(
   return candidates[Math.floor(random() * candidates.length)] ?? null;
 }
 
+/** Covers kept on each side of the one in the middle, so the reel never shows its ends. */
+export const reelMargin = 5;
+
 /**
  * Lays out a spin reel that stops on the winner without a game sitting next
  * to itself.
@@ -46,8 +49,8 @@ export function buildReelSequence<TGame extends { gameId: string }>(
     return { items: [], winnerIndex: 0 };
   }
 
-  const itemCount = Math.max(20, Math.min(32, order.length * 4));
-  const winnerIndex = itemCount - 3;
+  const itemCount = Math.max(24, Math.min(36, order.length * 4));
+  const winnerIndex = itemCount - reelMargin - 1;
   const offset = winnerPosition - (winnerIndex % order.length) + order.length;
   const items = Array.from(
     { length: itemCount },

@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { LibraryPageSkeleton } from "@/components/organisms/LibraryPageSkeleton/LibraryPageSkeleton";
 
 /**
- * Shows the collection layout while its server data is loading.
+ * Outline of the collection while its games load.
  *
- * @returns A localized collection-page skeleton.
+ * @returns The page outline.
  */
 export default function Loading(): ReactNode {
-  const t = useTranslations("common");
-  return <LibraryPageSkeleton label={t("loadingCollection")} />;
+  const t = useTranslations();
+  return <LibraryPageSkeleton title={t("collection.title")} />;
 }

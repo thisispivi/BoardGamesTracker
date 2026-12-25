@@ -1,15 +1,16 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, ExternalLink, Plus, Search, X } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, ChevronRight, ExternalLink, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useActionState, useEffect, useState } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
-import { Button } from "@/components/atoms/Button/Button";
+import { Button, buttonVariants } from "@/components/atoms/Button/Button";
+import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
+import { SearchField } from "@/components/atoms/SearchField/SearchField";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
+import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
 import {
   type BggMetadata,
   type CollectionActionState,
@@ -201,142 +202,122 @@ export function AddGameDialog({
   }, [cached, open, selected, term]);
 
   return (
-    <Dialog.Root onOpenChange={changeOpen} open={open}>
-      <Dialog.Trigger asChild>
-        <Button type="button">
-          <Plus aria-hidden="true" className="size-4" />
-          {t(destination === "wishlist" ? "wishlist.add" : "add.button")}
+    <Modal
+      description={selected ? t("add.selectedBody") : t("add.searchBody")}
+      onOpenChange={changeOpen}
+      open={open}
+      size="lg"
+      title={
+        selected
+          ? selected.name
+          : t(destination === "wishlist" ? "wishlist.add" : "add.button")
+      }
+      trigger={
+        <Button
+          aria-label={t(
+            destination === "wishlist" ? "wishlist.add" : "add.button",
+          )}
+          type="button"
+        >
+          <Plus aria-hidden="true" />
+          <span className="max-[23.75rem]:sr-only lg:hidden">
+            {t("add.short")}
+          </span>
+          <span className="max-lg:hidden">
+            {t(destination === "wishlist" ? "wishlist.add" : "add.button")}
+          </span>
         </Button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/45 backdrop-blur-sm" />
-        <Dialog.Content className="dialog-content bg-card fixed top-1/2 left-1/2 z-51 flex max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl flex-col overflow-hidden rounded-xl border shadow-2xl focus:outline-none">
-          <header className="flex shrink-0 items-start justify-between gap-5 border-b px-6 py-5 sm:px-8 sm:py-6">
-            <div className="min-w-0">
-              <p className="text-primary text-xs font-bold tracking-widest uppercase">
-                {t("add.eyebrow")}
-              </p>
-              <Dialog.Title className="font-display mt-1 truncate text-2xl font-bold">
-                {selected ? selected.name : t("add.findTitle")}
-              </Dialog.Title>
-              <Dialog.Description className="text-muted-foreground mt-2 text-sm">
-                {selected ? t("add.selectedBody") : t("add.searchBodyWithUrl")}
-              </Dialog.Description>
-            </div>
-            <Dialog.Close asChild>
+      }
+    >
+      {selected ? (
+        loadingDetails ? (
+          <div className="text-primary grid place-items-center py-16">
+            <AppSpinner className="size-7" label={t("common.loading")} />
+          </div>
+        ) : (
+          <SelectedGameForm
+            action={action}
+            adding={adding}
+            currency={currency}
+            destination={destination}
+            details={details}
+            onChooseAnother={() => setSelected(null)}
+            selected={selected}
+          />
+        )
+      ) : (
+        <>
+          <SearchField
+            autoFocus
+            label={t("add.gameTitle")}
+            maxLength={searchQueryLengthRange.max}
+            onValueChange={changeQuery}
+            placeholder={t("add.searchPlaceholder")}
+            value={query}
+          >
+            {searching ? (
+              <AppSpinner
+                className="text-primary absolute top-[calc(50%-0.5rem)] right-4 size-4"
+                label={t("common.loading")}
+              />
+            ) : null}
+          </SearchField>
+
+          <div
+            aria-live="polite"
+            className="mt-3 grid content-start gap-1.5 md:min-h-64"
+          >
+            {visibleResults.map((result) => (
               <button
-                aria-label={t("common.close")}
-                className="hover:bg-muted grid size-10 shrink-0 place-items-center rounded-full transition"
+                className="hover:bg-muted flex w-full items-center gap-3.5 rounded-xl p-2 text-left transition-colors"
+                key={result.bggId}
+                onClick={() => setSelected(result)}
                 type="button"
               >
-                <X className="size-5" />
-              </button>
-            </Dialog.Close>
-          </header>
-
-          <div className="modal-scroll-area min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-8">
-            {selected ? (
-              loadingDetails ? (
-                <div className="grid place-items-center py-16">
-                  <AppSpinner className="size-6" label={t("common.loading")} />
-                </div>
-              ) : (
-                <SelectedGameForm
-                  action={action}
-                  adding={adding}
-                  currency={currency}
-                  destination={destination}
-                  details={details}
-                  onChooseAnother={() => setSelected(null)}
-                  selected={selected}
+                <GameArtwork
+                  className="size-15 shrink-0"
+                  decorative
+                  imageUrl={result.imageUrl}
+                  name={result.name}
                 />
-              )
-            ) : (
-              <div>
-                <label className="relative block">
-                  <span className="sr-only">{t("add.gameTitle")}</span>
-                  <Search className="text-muted-foreground absolute top-1/2 left-4 size-4 -translate-y-1/2" />
-                  <input
-                    autoFocus
-                    className="bg-background h-12 w-full rounded-lg border pr-12 pl-11 transition"
-                    maxLength={searchQueryLengthRange.max}
-                    minLength={searchQueryLengthRange.min}
-                    onChange={(event) => changeQuery(event.target.value)}
-                    placeholder={t("add.searchPlaceholder")}
-                    value={query}
-                  />
-                  {searching ? (
-                    <AppSpinner
-                      className="absolute top-[calc(50%-0.5rem)] right-4 size-4"
-                      label={t("common.loading")}
-                    />
-                  ) : null}
-                </label>
-
-                <div aria-live="polite" className="mt-5 space-y-2">
-                  {visibleResults.map((result) => (
-                    <button
-                      className="hover:bg-muted/60 flex w-full items-center gap-4 rounded-lg border p-3 text-left transition"
-                      key={result.bggId}
-                      onClick={() => setSelected(result)}
-                      type="button"
-                    >
-                      <span className="bg-muted relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg">
-                        {result.imageUrl ? (
-                          <Image
-                            alt=""
-                            className="object-cover"
-                            fill
-                            sizes="64px"
-                            src={result.imageUrl}
-                          />
-                        ) : (
-                          <span className="text-primary font-display text-lg font-bold">
-                            {result.name.slice(0, 1).toUpperCase()}
-                          </span>
-                        )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.9375rem] leading-tight font-bold wrap-anywhere">
+                    {result.name}
+                  </span>
+                  <span className="text-muted-foreground mt-0.5 block">
+                    {result.yearPublished ?? t("common.yearUnknown")}
+                    {result.isExpansion ? (
+                      <span className="text-accent ml-2.25 font-semibold">
+                        {t("common.expansion")}
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-bold">{result.name}</p>
-                        <p className="text-muted-foreground mt-1 flex items-center gap-2 text-xs">
-                          <span>
-                            {result.yearPublished ?? t("common.yearUnknown")} ·{" "}
-                            {t("common.bggId", { id: result.bggId })}
-                          </span>
-                          {result.isExpansion ? (
-                            <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 font-bold">
-                              {t("common.expansion")}
-                            </span>
-                          ) : null}
-                        </p>
-                      </div>
-                      <span className="text-primary ml-auto shrink-0 text-xs font-bold">
-                        {t("add.choose")}
-                      </span>
-                    </button>
-                  ))}
-                  {!searching && searchError ? (
-                    <p className="text-danger py-8 text-center text-sm">
-                      {searchError === "unavailable"
-                        ? t("add.unavailable")
-                        : searchError}
-                    </p>
-                  ) : null}
-                  {!searching &&
-                  !searchError &&
-                  (hasSearched || cached !== undefined) &&
-                  visibleResults.length === 0 ? (
-                    <p className="text-muted-foreground py-8 text-center text-sm">
-                      {t("add.resultsHint")}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            )}
+                    ) : null}
+                  </span>
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="text-primary size-4.75 shrink-0"
+                />
+              </button>
+            ))}
+            {!searching && searchError ? (
+              <p className="text-danger py-10 text-center">
+                {searchError === "unavailable"
+                  ? t("add.unavailable")
+                  : searchError}
+              </p>
+            ) : null}
+            {!searching &&
+            !searchError &&
+            (hasSearched || cached !== undefined) &&
+            visibleResults.length === 0 ? (
+              <p className="text-muted-foreground py-10 text-center">
+                {t("add.resultsHint")}
+              </p>
+            ) : null}
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </>
+      )}
+    </Modal>
   );
 }
 
@@ -385,26 +366,32 @@ function SelectedGameForm({
         type="hidden"
         value={selected.selectionToken}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-        <button
-          className="text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm font-bold"
-          onClick={onChooseAnother}
-          type="button"
-        >
-          <ArrowLeft className="size-4" /> {t("add.chooseAnother")}
-        </button>
-        <a
-          className="text-primary flex items-center gap-2 text-sm font-bold hover:underline"
-          href={selected.bggUrl}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {t("add.viewBgg")} <ExternalLink className="size-4" />
-        </a>
+      <div className="flex gap-4">
+        <GameArtwork
+          className="h-31 w-26 shrink-0"
+          decorative
+          imageUrl={selected.imageUrl}
+          name={selected.name}
+        />
+        <div className="grid content-center justify-items-start gap-2">
+          <a
+            className={buttonVariants({ variant: "secondary" })}
+            href={selected.bggUrl}
+            rel="noreferrer"
+            target="_blank"
+          >
+            <ExternalLink aria-hidden="true" />
+            {t("add.viewBgg")}
+          </a>
+          <Button onClick={onChooseAnother} type="button" variant="secondary">
+            <ArrowLeft aria-hidden="true" />
+            {t("add.chooseAnother")}
+          </Button>
+        </div>
       </div>
 
       {details ? null : (
-        <p className="border-accent/40 bg-accent/10 rounded-lg border px-4 py-3 text-xs leading-5">
+        <p className="text-accent rounded-lg bg-[color-mix(in_srgb,var(--accent)_13%,var(--card))] px-4 py-3">
           {t("add.metadataUnavailable")}
         </p>
       )}
@@ -417,26 +404,16 @@ function SelectedGameForm({
           <input name="gifted" type="hidden" value="false" />
         </>
       )}
-      <div className="flex justify-end border-t pt-5">
-        <Button
-          aria-label={adding ? t("common.loading") : undefined}
-          disabled={adding}
-          type="submit"
-        >
+      <ModalFooter>
+        <Button disabled={adding} type="submit">
           {adding ? (
-            <AppSpinner className="size-4" label={t("common.loading")} />
+            <AppSpinner className="size-4.5" label={t("common.loading")} />
           ) : (
-            <Plus className="size-4" />
+            <Plus aria-hidden="true" />
           )}
-          {!adding
-            ? t(
-                destination === "wishlist"
-                  ? "wishlist.addSubmit"
-                  : "add.submit",
-              )
-            : null}
+          {t(destination === "wishlist" ? "wishlist.addSubmit" : "add.submit")}
         </Button>
-      </div>
+      </ModalFooter>
     </form>
   );
 }

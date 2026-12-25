@@ -11,7 +11,6 @@ import { cn } from "@/utils/cn";
 
 /** Artwork size and game used by the BoardGameGeek artwork link. */
 type GameArtworkLinkProps = {
-  artworkClassName?: string;
   className?: string;
   eager?: boolean;
   game: LibraryGame;
@@ -24,14 +23,12 @@ type GameArtworkLinkProps = {
  * sizes the library cards use; every action lives beside the image instead.
  *
  * @param root0 - Props.
- * @param root0.artworkClassName - Optional classes merged with the artwork box, for example to follow the link's height instead of staying square.
  * @param root0.className - Optional classes merged with the artwork size.
  * @param root0.eager - Whether the artwork should load with high priority.
  * @param root0.game - Game record whose artwork and identity are linked.
  * @returns Linked artwork sized by the caller.
  */
 export function GameArtworkLink({
-  artworkClassName,
   className,
   eager = false,
   game,
@@ -41,17 +38,16 @@ export function GameArtworkLink({
     <Tooltip content={t("game.openBgg")}>
       <a
         aria-label={t("game.openBggAria", { name: game.name })}
-        className={cn(
-          "ring-primary/50 block min-w-0 shrink-0 self-start rounded-lg ring-offset-2 ring-offset-transparent transition hover:ring-2",
-          className,
-        )}
+        className={cn("block shrink-0 self-start rounded-md", className)}
         href={getBggGameUrl(game.bggId)}
         rel="noopener noreferrer"
         target="_blank"
       >
         <GameArtwork
-          className={cn("rounded-lg", artworkClassName)}
+          className="aspect-auto size-full rounded-[inherit]"
+          decorative
           eager={eager}
+          imageClassName="transition-transform duration-500 group-hover/card:scale-106"
           imageUrl={game.imageUrl}
           name={game.name}
         />

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { LogoMark } from "@/components/atoms/LogoMark/LogoMark";
+import { Tile } from "@/components/atoms/Tile/Tile";
 import { ProjectLinks } from "@/components/molecules/ProjectLinks/ProjectLinks";
 
 /** The release of the running version. */
@@ -20,78 +22,78 @@ const credits = [
   { name: "BoardGameGeek", href: "https://boardgamegeek.com/", use: "bgg" },
 ] as const;
 
+/** Prefix of the author picture in a statically deployed build. */
+type AboutProjectProps = {
+  assetBasePath?: string;
+};
+
 /**
- * The About card's body: the application with its version, its author, the
- * project links and the third-party work it ships.
- *
- * @returns The hero, the links and the credit list.
+ * The application with its version, its author, the project links, and the
+ * third-party work it ships.
  */
-export function AboutProject(): ReactNode {
-  const t = useTranslations();
+export function AboutProject({
+  assetBasePath = "",
+}: AboutProjectProps): ReactNode {
+  const t = useTranslations("links");
   return (
-    <div className="grid gap-5 text-sm">
-      <div className="from-accent/20 to-muted flex flex-wrap items-center gap-4 rounded-xl bg-linear-to-br to-70% p-4">
-        <Image
-          alt=""
-          aria-hidden="true"
-          className="size-12 shrink-0"
-          height={64}
-          src="/logo.svg"
-          width={64}
-        />
-        <div className="grid min-w-0 flex-1 basis-44 gap-2">
-          <p className="font-display flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold">
+    <>
+      <div className="bg-side text-side-foreground flex items-center gap-4.5 rounded-2xl p-5.5">
+        <LogoMark className="size-16 shrink-0" />
+        <div className="min-w-0">
+          <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl leading-tight font-bold tracking-tight">
             Board Games Tracker
             <a
-              className="bg-card text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium"
+              className="rounded-md bg-white/13 px-2.25 py-0.5 text-[0.8125rem] font-semibold tracking-normal transition-colors hover:bg-white/24"
               href={releaseUrl}
               rel="noopener noreferrer"
               target="_blank"
             >
               v{version}
-              <span className="sr-only"> {t("links.newTab")}</span>
+              <span className="sr-only"> {t("newTab")}</span>
             </a>
-          </p>
-          <p className="text-muted-foreground flex items-center gap-2">
+          </h2>
+          <p className="mt-1.75 flex items-center gap-2.25">
             <Image
               alt=""
-              className="bg-card size-8 shrink-0 rounded-full border"
+              className="size-8 shrink-0 rounded-full bg-white/13"
               height={64}
-              src="/author.png"
+              src={`${assetBasePath}/author.png`}
               width={64}
             />
-            {t("links.author")}
+            {t("author")}
           </p>
         </div>
       </div>
-      <ProjectLinks />
-      <div className="grid gap-2">
-        <h3 className="font-bold">{t("links.credits")}</h3>
-        <ul className="grid gap-2 sm:grid-cols-2">
+      <Tile>
+        <ProjectLinks />
+        <h2 className="mt-5.5 text-lg font-bold tracking-tight">
+          {t("credits")}
+        </h2>
+        <ul className="mt-2.5 grid gap-2 md:grid-cols-2">
           {credits.map((credit) => (
             <li key={credit.name}>
               <a
-                className="bg-muted hover:bg-muted/70 flex h-full items-center gap-3 rounded-lg px-3 py-2.5 transition"
+                className="group/credit bg-muted hover:bg-muted-strong flex h-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.75 transition-colors"
                 href={credit.href}
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{credit.name}</span>
+                <span className="min-w-0">
+                  <strong className="block font-bold">{credit.name}</strong>
                   <span className="text-muted-foreground block">
-                    {t(`links.${credit.use}`)}
+                    {t(credit.use)}
                   </span>
                 </span>
-                <span className="sr-only">{t("links.newTab")}</span>
+                <span className="sr-only">{t("newTab")}</span>
                 <ArrowUpRight
                   aria-hidden="true"
-                  className="text-muted-foreground size-4 shrink-0"
+                  className="text-primary size-4.75 shrink-0 transition-transform duration-280 group-hover/credit:translate-x-0.5 group-hover/credit:-translate-y-0.5"
                 />
               </a>
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+      </Tile>
+    </>
   );
 }

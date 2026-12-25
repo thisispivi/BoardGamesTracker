@@ -4,65 +4,57 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
 
-/** Properties used to render safe game artwork and its fallback. */
+/** Game identity, artwork, and presentation of one box cover. */
 type GameArtworkProps = {
-  eager?: boolean;
-  name: string;
-  imageUrl: string | null;
   className?: string;
+  decorative?: boolean;
+  eager?: boolean;
   imageClassName?: string;
+  imageUrl: string | null;
+  name: string;
+  sizes?: string;
 };
 
 /**
- * Responsive game-box artwork with a polished text fallback.
+ * Responsive game-box artwork that falls back to the title on a solid tile.
  *
- * @param root0 - Props.
- * @param root0.eager - Whether the artwork should load with high priority.
- * @param root0.name - Game name used for accessible artwork text.
- * @param root0.imageUrl - Validated artwork URL, when the game has one.
- * @param root0.className - Optional classes merged with the component styles.
- * @param root0.imageClassName - Optional classes applied to the image element.
- * @returns The rendered game artwork.
+ * A decorative cover sits beside its own title or inside a labelled control, so
+ * it is hidden from assistive technology instead of repeating the name.
  */
 export function GameArtwork({
-  eager = false,
-  name,
-  imageUrl,
   className,
+  decorative = false,
+  eager = false,
   imageClassName,
+  imageUrl,
+  name,
+  sizes = "(max-width: 768px) 30vw, 200px",
 }: GameArtworkProps): ReactNode {
   const t = useTranslations();
-  if (imageUrl) {
-    return (
-      <div
-        className={cn(
-          "bg-muted relative aspect-square overflow-hidden rounded-lg shadow-sm",
-          className,
-        )}
-      >
-        <Image
-          alt={t("game.artworkAlt", { name })}
-          className={cn("object-cover", imageClassName)}
-          fill
-          loading={eager ? "eager" : "lazy"}
-          sizes="(max-width: 768px) 50vw, 20vw"
-          src={imageUrl}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div
+    <span
+      aria-hidden={decorative ? "true" : undefined}
       className={cn(
-        "from-primary text-primary-foreground @container relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-linear-to-br to-[#0d2923] p-2 text-center shadow-sm",
+        "bg-muted @container relative block aspect-square overflow-hidden rounded-lg",
         className,
       )}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,white,transparent_35%)] opacity-25" />
-      <span className="font-display relative line-clamp-4 text-[clamp(0.5rem,11cqw,1.125rem)] leading-tight font-bold">
-        {name}
-      </span>
-    </div>
+      {imageUrl ? (
+        <Image
+          alt={decorative ? "" : t("game.artworkAlt", { name })}
+          className={cn("object-cover", imageClassName)}
+          fill
+          loading={eager ? "eager" : "lazy"}
+          sizes={sizes}
+          src={imageUrl}
+        />
+      ) : (
+        <span className="bg-primary text-primary-foreground absolute inset-0 grid place-items-center p-1.5 text-center">
+          <span className="line-clamp-4 text-[clamp(0.5rem,12cqw,1.125rem)] leading-tight font-bold wrap-anywhere">
+            {name}
+          </span>
+        </span>
+      )}
+    </span>
   );
 }

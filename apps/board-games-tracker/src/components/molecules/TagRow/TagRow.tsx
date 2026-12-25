@@ -26,10 +26,10 @@ function TagPill({ className, tag }: TagPillProps): ReactNode {
   return (
     <span
       className={cn(
-        "rounded-full px-2 py-0.5 text-[0.6875rem] leading-4 font-semibold whitespace-nowrap",
+        "rounded-sm px-1.75 text-xs leading-5 font-semibold whitespace-nowrap",
         tag.tone === "mechanic"
-          ? "bg-primary/10 text-primary"
-          : "bg-accent/10 text-accent",
+          ? "bg-muted text-primary"
+          : "text-accent bg-[color-mix(in_srgb,var(--accent)_13%,var(--card))]",
         className,
       )}
     >
@@ -95,7 +95,7 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
     <div className={cn("relative min-w-0", className)}>
       <div
         aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-x-0 top-0 flex flex-nowrap gap-1.5 overflow-hidden"
+        className="pointer-events-none invisible absolute inset-x-0 top-0 flex flex-nowrap gap-1.25 overflow-hidden"
         ref={measureRef}
       >
         {tags.map((tag) => (
@@ -106,7 +106,7 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
           tag={{ label: `+${tags.length}`, tone: "category" }}
         />
       </div>
-      <div className="flex min-w-0 flex-nowrap gap-1.5 overflow-hidden">
+      <div className="flex min-w-0 flex-nowrap gap-1.25 overflow-hidden">
         {visible.map((tag) => (
           <TagPill className="shrink-0" key={tag.label} tag={tag} />
         ))}
@@ -115,14 +115,20 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
             content={
               <span className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
-                  <TagPill key={tag.label} tag={tag} />
+                  <TagPill
+                    className="rounded-md px-2.5 text-[0.8125rem] leading-7 whitespace-normal"
+                    key={tag.label}
+                    tag={tag}
+                  />
                 ))}
               </span>
             }
+            openOnTap
+            tone="card"
           >
             <button
               aria-label={t("moreTags", { count: hidden })}
-              className="bg-muted text-muted-foreground hover:bg-accent/10 hover:text-accent shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] leading-4 font-semibold tabular-nums transition"
+              className="text-muted-foreground hover:text-primary shrink-0 rounded-sm px-1 text-xs leading-5 font-semibold transition-colors"
               type="button"
             >
               +{hidden}

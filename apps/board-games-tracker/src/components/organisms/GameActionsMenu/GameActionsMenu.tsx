@@ -5,99 +5,87 @@ import { EllipsisVertical, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
-import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
-import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
+import { IconButton } from "@/components/atoms/IconButton/IconButton";
 import { EditGameDialog } from "@/components/organisms/EditGameDialog/EditGameDialog";
 import type { LibraryGame } from "@/core";
-import { removeGameAction } from "@/server/actions/collection";
 import { getBggGameUrl } from "@/utils/bggGameUrl";
 import { cn } from "@/utils/cn";
 
-/** Shared layout of one row inside the overflow menu. */
+/** Shared look of one row inside the menu. */
 const menuItemClass =
-  "hover:bg-muted focus-visible:bg-muted flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium transition";
+  "flex min-h-10.5 w-full items-center gap-2.75 rounded-md px-2.75 text-left font-semibold transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_13%,var(--popover))] [&_svg]:size-4.75 [&_svg]:shrink-0 [&_svg]:text-primary";
 
-/** Game and currency used by the per-card overflow menu. */
+/** Game, currency, and removal handler used by the per-card menu. */
 type GameActionsMenuProps = {
   currency: string;
   game: LibraryGame;
+  onRemove: () => void;
 };
 
 /**
- * Overflow menu offering the edit, BoardGameGeek, and removal actions of a game.
+ * Menu offering the edit, BoardGameGeek, and removal actions of a game.
  *
- * The menu closes before either dialog opens, so focus moves from the trigger
- * into the dialog instead of into a control that is about to unmount.
- *
- * @param root0 - Props.
- * @param root0.currency - ISO currency code used to format monetary values.
- * @param root0.game - Game record the actions apply to.
- * @returns The rendered actions menu together with the dialogs it opens.
+ * The menu closes before the editor opens, so focus moves from the trigger into
+ * the dialog instead of into a control that is about to unmount.
  */
 export function GameActionsMenu({
   currency,
   game,
+  onRemove,
 }: GameActionsMenuProps): ReactNode {
-  const t = useTranslations();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [removeOpen, setRemoveOpen] = useState(false);
+  const t = useTranslations("game");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   return (
     <>
-      <Popover.Root onOpenChange={setMenuOpen} open={menuOpen}>
-        <Tooltip content={t("game.moreActionsHint")}>
-          <Popover.Trigger asChild>
-            <button
-              aria-label={t("game.moreActions", { name: game.name })}
-              className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 shrink-0 place-items-center rounded-full transition"
-              type="button"
-            >
-              <EllipsisVertical className="size-4" />
-            </button>
-          </Popover.Trigger>
-        </Tooltip>
+      <Popover.Root onOpenChange={setIsMenuOpen} open={isMenuOpen}>
+        <Popover.Trigger asChild>
+          <IconButton
+            hint={t("more")}
+            label={t("moreActions", { name: game.name })}
+          >
+            <EllipsisVertical aria-hidden="true" />
+          </IconButton>
+        </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
             align="end"
-            className="popover-content bg-card z-80 w-48 rounded-lg border p-1.5 shadow-2xl"
+            className="float-content bg-popover shadow-float z-70 grid w-60 gap-0.5 rounded-xl p-1.5 focus:outline-none"
             collisionPadding={12}
             sideOffset={6}
           >
             <button
               className={menuItemClass}
               onClick={() => {
-                setMenuOpen(false);
-                setEditOpen(true);
+                setIsMenuOpen(false);
+                setIsEditOpen(true);
               }}
               type="button"
             >
-              <Pencil className="size-4 shrink-0" />
-              {t("game.edit")}
+              <Pencil aria-hidden="true" />
+              {t("edit")}
             </button>
             <a
               className={menuItemClass}
               href={getBggGameUrl(game.bggId)}
-              onClick={() => setMenuOpen(false)}
+              onClick={() => setIsMenuOpen(false)}
               rel="noopener noreferrer"
               target="_blank"
             >
-              <ExternalLink className="size-4 shrink-0" />
-              {t("game.openBgg")}
+              <ExternalLink aria-hidden="true" />
+              {t("openBgg")}
             </a>
             <button
-              className={cn(
-                menuItemClass,
-                "text-danger hover:bg-danger/10 focus-visible:bg-danger/10",
-              )}
+              className={cn(menuItemClass, "text-danger [&_svg]:text-danger")}
               onClick={() => {
-                setMenuOpen(false);
-                setRemoveOpen(true);
+                setIsMenuOpen(false);
+                onRemove();
               }}
               type="button"
             >
-              <Trash2 className="size-4 shrink-0" />
-              {t("game.remove")}
+              <Trash2 aria-hidden="true" />
+              {t("remove")}
             </button>
           </Popover.Content>
         </Popover.Portal>
@@ -105,18 +93,8 @@ export function GameActionsMenu({
       <EditGameDialog
         currency={currency}
         game={game}
-        onOpenChange={setEditOpen}
-        open={editOpen}
-      />
-      <ConfirmDialog
-        action={removeGameAction}
-        cancelLabel={t("common.cancel")}
-        confirmLabel={t("game.remove")}
-        description={t("game.removeBody")}
-        fields={{ itemId: game.id }}
-        onOpenChange={setRemoveOpen}
-        open={removeOpen}
-        title={t("game.removeTitle", { name: game.name })}
+        onOpenChange={setIsEditOpen}
+        open={isEditOpen}
       />
     </>
   );

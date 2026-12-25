@@ -1,7 +1,6 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
-import { Clock3, Pencil, RefreshCw, Search, Users, X } from "lucide-react";
+import { Clock3, Pencil, RefreshCw, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -15,9 +14,12 @@ import { toast } from "sonner";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
-import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
+import { IconButton } from "@/components/atoms/IconButton/IconButton";
+import { SearchField } from "@/components/atoms/SearchField/SearchField";
+import { Select } from "@/components/atoms/Select/Select";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
 import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
+import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
 import { PagedList } from "@/components/molecules/PagedList/PagedList";
 import {
   type AdminGame,
@@ -78,209 +80,190 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
   useActionFeedback(refreshState, onClose);
 
   return (
-    <Dialog.Root onOpenChange={(next) => (next ? null : onClose())} open>
-      <Dialog.Portal>
-        <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/45 backdrop-blur-sm" />
-        <Dialog.Content className="dialog-content bg-card fixed top-1/2 left-1/2 z-51 flex max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden rounded-xl border shadow-2xl focus:outline-none">
-          <header className="flex shrink-0 items-start justify-between gap-5 border-b px-6 py-5">
-            <div className="min-w-0">
-              <p className="text-primary text-xs font-bold tracking-widest uppercase">
-                {t("adminGames.eyebrow")}
-              </p>
-              <Dialog.Title className="font-display mt-1 truncate text-xl font-bold">
-                {game.name}
-              </Dialog.Title>
-              <Dialog.Description className="text-muted-foreground mt-1 text-xs">
-                {t("common.bggId", { id: game.bggId })} ·{" "}
-                {t("adminGames.owners", { count: game.owners })}
-              </Dialog.Description>
-            </div>
-            <Dialog.Close asChild>
-              <button
-                aria-label={t("common.close")}
-                className="hover:bg-muted grid size-10 shrink-0 place-items-center rounded-full transition"
-                type="button"
-              >
-                <X className="size-5" />
-              </button>
-            </Dialog.Close>
-          </header>
+    <Modal
+      description={t("adminGames.owners", { count: game.owners })}
+      onOpenChange={(next) => (next ? null : onClose())}
+      open
+      size="lg"
+      title={game.name}
+    >
+      <form action={refresh} className="mb-6">
+        <input name="gameId" type="hidden" value={game.id} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-muted-foreground min-w-0 grow basis-72">
+            {t("adminGames.refreshHelp")}
+          </p>
+          <Button disabled={refreshing} type="submit" variant="secondary">
+            {refreshing ? (
+              <AppSpinner className="size-4.5" label={t("common.loading")} />
+            ) : (
+              <RefreshCw aria-hidden="true" />
+            )}
+            {t("adminGames.refresh")}
+          </Button>
+        </div>
+      </form>
 
-          <div className="modal-scroll-area min-h-0 flex-1 overflow-y-auto px-6 py-6">
-            <form action={refresh} className="mb-6">
-              <input name="gameId" type="hidden" value={game.id} />
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-                <p className="text-muted-foreground min-w-0 flex-1 text-xs leading-5">
-                  {t("adminGames.refreshHelp")}
-                </p>
-                <Button disabled={refreshing} type="submit" variant="secondary">
-                  {refreshing ? (
-                    <AppSpinner
-                      className="size-4"
-                      label={t("common.loading")}
-                    />
-                  ) : (
-                    <RefreshCw className="size-4" />
-                  )}
-                  {t("adminGames.refresh")}
-                </Button>
-              </div>
-            </form>
-
-            <form action={save} className="space-y-5">
-              <input name="gameId" type="hidden" value={game.id} />
-              <LabeledField label={t("adminGames.name")}>
-                <input
-                  className="field-input"
-                  defaultValue={game.name}
-                  maxLength={maxGameNameLength}
-                  name="name"
-                  required
-                />
-              </LabeledField>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <LabeledField label={t("add.year")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.yearPublished ?? ""}
-                    max={latestPublicationYear}
-                    min={earliestPublicationYear}
-                    name="yearPublished"
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("add.minPlayers")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.minPlayers}
-                    max={maxPlayerCount}
-                    min={1}
-                    name="minPlayers"
-                    required
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("add.maxPlayers")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.maxPlayers}
-                    max={maxPlayerCount}
-                    min={1}
-                    name="maxPlayers"
-                    required
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("add.minMinutes")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.minPlaytime}
-                    max={maxPlaytimeMinutes}
-                    min={0}
-                    name="minPlaytime"
-                    required
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("add.maxMinutes")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.maxPlaytime}
-                    max={maxPlaytimeMinutes}
-                    min={0}
-                    name="maxPlaytime"
-                    required
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("add.complexity")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.weight ?? ""}
-                    max={gameWeightRange.max}
-                    min={0}
-                    name="weight"
-                    step="any"
-                    type="number"
-                  />
-                </LabeledField>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <LabeledField label={t("adminGames.rating")}>
-                  <input
-                    className="field-input"
-                    defaultValue={game.bggRating ?? ""}
-                    max={maxRating}
-                    min={0}
-                    name="bggRating"
-                    step={0.01}
-                    type="number"
-                  />
-                </LabeledField>
-                <LabeledField label={t("adminGames.kind")}>
-                  <select
-                    className="field-input"
-                    defaultValue={String(game.isExpansion)}
-                    name="isExpansion"
-                  >
-                    <option value="false">{t("adminGames.baseGame")}</option>
-                    <option value="true">{t("common.expansion")}</option>
-                  </select>
-                </LabeledField>
-              </div>
-              <LabeledField label={t("add.categories")}>
-                <input
-                  className="field-input"
-                  defaultValue={game.categories.join(", ")}
-                  maxLength={maxTaxonomyListLength}
-                  name="categories"
-                />
-              </LabeledField>
-              <LabeledField label={t("add.mechanics")}>
-                <input
-                  className="field-input"
-                  defaultValue={game.mechanics.join(", ")}
-                  maxLength={maxTaxonomyListLength}
-                  name="mechanics"
-                />
-              </LabeledField>
-              <LabeledField label={t("add.families")}>
-                <input
-                  className="field-input"
-                  defaultValue={game.families.join(", ")}
-                  maxLength={maxTaxonomyListLength}
-                  name="families"
-                />
-              </LabeledField>
-              <LabeledField label={t("add.description")}>
-                <textarea
-                  className="field-input min-h-24 py-3"
-                  defaultValue={game.description}
-                  maxLength={maxGameDescriptionLength}
-                  name="description"
-                  rows={4}
-                />
-              </LabeledField>
-              <div className="flex justify-end gap-2 border-t pt-5">
-                <Button onClick={onClose} type="button" variant="secondary">
-                  {t("common.cancel")}
-                </Button>
-                <Button disabled={saving} type="submit">
-                  {saving ? (
-                    <AppSpinner
-                      className="size-4"
-                      label={t("common.loading")}
-                    />
-                  ) : null}
-                  {t("adminGames.save")}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      <form action={save} className="space-y-5">
+        <input name="gameId" type="hidden" value={game.id} />
+        <LabeledField label={t("adminGames.name")}>
+          <input
+            className="field-input"
+            defaultValue={game.name}
+            maxLength={maxGameNameLength}
+            name="name"
+            required
+          />
+        </LabeledField>
+        <div className="grid gap-4 md:grid-cols-3">
+          <LabeledField label={t("add.year")}>
+            <input
+              className="field-input"
+              defaultValue={game.yearPublished ?? ""}
+              max={latestPublicationYear}
+              min={earliestPublicationYear}
+              name="yearPublished"
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("add.minPlayers")}>
+            <input
+              className="field-input"
+              defaultValue={game.minPlayers}
+              max={maxPlayerCount}
+              min={1}
+              name="minPlayers"
+              required
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("add.maxPlayers")}>
+            <input
+              className="field-input"
+              defaultValue={game.maxPlayers}
+              max={maxPlayerCount}
+              min={1}
+              name="maxPlayers"
+              required
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("add.minMinutes")}>
+            <input
+              className="field-input"
+              defaultValue={game.minPlaytime}
+              max={maxPlaytimeMinutes}
+              min={0}
+              name="minPlaytime"
+              required
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("add.maxMinutes")}>
+            <input
+              className="field-input"
+              defaultValue={game.maxPlaytime}
+              max={maxPlaytimeMinutes}
+              min={0}
+              name="maxPlaytime"
+              required
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("add.complexity")}>
+            <input
+              className="field-input"
+              defaultValue={game.weight ?? ""}
+              max={gameWeightRange.max}
+              min={0}
+              name="weight"
+              step="any"
+              type="number"
+            />
+          </LabeledField>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <LabeledField label={t("adminGames.rating")}>
+            <input
+              className="field-input"
+              defaultValue={game.bggRating ?? ""}
+              max={maxRating}
+              min={0}
+              name="bggRating"
+              step={0.01}
+              type="number"
+            />
+          </LabeledField>
+          <LabeledField label={t("adminGames.kind")}>
+            <Select
+              ariaLabel={t("adminGames.kind")}
+              defaultValue={String(game.isExpansion)}
+              name="isExpansion"
+              options={[
+                { label: t("adminGames.baseGame"), value: "false" },
+                { label: t("common.expansion"), value: "true" },
+              ]}
+            />
+          </LabeledField>
+        </div>
+        <LabeledField label={t("add.categories")}>
+          <input
+            className="field-input"
+            defaultValue={game.categories.join(", ")}
+            maxLength={maxTaxonomyListLength}
+            name="categories"
+          />
+        </LabeledField>
+        <LabeledField label={t("add.mechanics")}>
+          <input
+            className="field-input"
+            defaultValue={game.mechanics.join(", ")}
+            maxLength={maxTaxonomyListLength}
+            name="mechanics"
+          />
+        </LabeledField>
+        <LabeledField label={t("add.families")}>
+          <input
+            className="field-input"
+            defaultValue={game.families.join(", ")}
+            maxLength={maxTaxonomyListLength}
+            name="families"
+          />
+        </LabeledField>
+        <LabeledField label={t("add.description")}>
+          <textarea
+            className="field-input min-h-24 py-3"
+            defaultValue={game.description}
+            maxLength={maxGameDescriptionLength}
+            name="description"
+            rows={4}
+          />
+        </LabeledField>
+        <ModalFooter>
+          <Button onClick={onClose} type="button" variant="secondary">
+            {t("common.cancel")}
+          </Button>
+          <Button disabled={saving} type="submit">
+            {saving ? (
+              <AppSpinner className="size-4.5" label={t("common.loading")} />
+            ) : null}
+            {t("adminGames.save")}
+          </Button>
+        </ModalFooter>
+      </form>
+    </Modal>
   );
+}
+
+/**
+ * Writes a range, or one number when both ends are the same.
+ *
+ * @param min - Lower end.
+ * @param max - Upper end.
+ * @returns The written range.
+ */
+function formatRange(min: number, max: number): string {
+  return min === max ? String(min) : `${min}–${max}`;
 }
 
 /** Callback the catalog header runs once a refresh stops. */
@@ -362,30 +345,26 @@ function CatalogHeader({ onFinished }: CatalogHeaderProps): ReactNode {
   }
 
   return (
-    <div className="mb-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="grow basis-72">
-          <p className="text-primary text-xs font-bold tracking-widest uppercase">
-            {t("adminGames.eyebrow")}
-          </p>
-          <h2 className="font-display mt-1 text-xl font-bold">
+          <h2 className="text-lg font-bold tracking-tight">
             {t("adminGames.title")}
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-6">
+          <p className="text-muted-foreground max-w-[62ch]">
             {t("adminGames.body")}
           </p>
         </div>
         <Button
-          className="shrink-0"
           disabled={progress !== null}
           onClick={() => setConfirming(true)}
           type="button"
           variant="secondary"
         >
           {progress === null ? (
-            <RefreshCw className="size-4" />
+            <RefreshCw aria-hidden="true" />
           ) : (
-            <AppSpinner className="size-4" label={t("common.loading")} />
+            <AppSpinner className="size-4.5" label={t("common.loading")} />
           )}
           {t("adminGames.refreshAll")}
         </Button>
@@ -401,7 +380,7 @@ function CatalogHeader({ onFinished }: CatalogHeaderProps): ReactNode {
       <p
         aria-live="polite"
         className={cn(
-          "text-muted-foreground text-xs leading-5 tabular-nums",
+          "text-muted-foreground",
           progress === null ? null : "mt-2",
         )}
       >
@@ -482,17 +461,13 @@ export function AdminGamesPanel({
   return (
     <>
       <CatalogHeader onFinished={() => loadPage(result.page, query)} />
-      <label className="relative mb-5 block">
-        <span className="sr-only">{t("adminGames.searchLabel")}</span>
-        <Search className="text-muted-foreground absolute top-1/2 left-4 size-4 -translate-y-1/2" />
-        <input
-          className="bg-background h-11 w-full rounded-lg border pr-4 pl-11 text-sm transition"
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("adminGames.searchPlaceholder")}
-          type="search"
-          value={query}
-        />
-      </label>
+      <SearchField
+        className="mb-3"
+        label={t("adminGames.searchLabel")}
+        onValueChange={setQuery}
+        placeholder={t("adminGames.searchPlaceholder")}
+        value={query}
+      />
 
       <PagedList
         loadingLabel={t("adminGames.loading")}
@@ -503,48 +478,44 @@ export function AdminGamesPanel({
         pending={pending}
       >
         {result.games.length === 0 ? (
-          <p className="text-muted-foreground py-12 text-center text-sm">
+          <p className="text-muted-foreground py-12 text-center">
             {t("adminGames.empty")}
           </p>
         ) : (
-          <ul className="divide-y">
+          <ul>
             {result.games.map((game) => (
-              <li className="flex items-center gap-4 py-3" key={game.id}>
+              <li className="flex items-center gap-3.5 py-2" key={game.id}>
                 <GameArtwork
-                  className="size-12 shrink-0 rounded-lg"
+                  className="size-13 shrink-0 rounded-md"
                   imageUrl={game.imageUrl}
                   name={game.name}
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{game.name}</p>
-                  <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <span>{t("common.bggId", { id: game.bggId })}</span>
-                    <span className="flex items-center gap-1">
-                      <Users className="size-3" />
-                      {game.minPlayers}–{game.maxPlayers}
+                  <p className="text-muted-foreground flex flex-wrap items-center gap-x-3.5 [&_span]:flex [&_span]:items-center [&_span]:gap-1.5 [&_svg]:size-4">
+                    <span>
+                      <Users aria-hidden="true" />
+                      {formatRange(game.minPlayers, game.maxPlayers)}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Clock3 className="size-3" />
-                      {game.minPlaytime}–{game.maxPlaytime}
+                    <span>
+                      <Clock3 aria-hidden="true" />
+                      {formatRange(game.minPlaytime, game.maxPlaytime)}
                     </span>
                     <span>{game.yearPublished ?? t("common.yearUnknown")}</span>
                     {game.isExpansion ? (
-                      <span className="bg-accent/15 text-accent rounded-full px-2 py-0.5 font-bold">
+                      <span className="text-accent font-semibold">
                         {t("common.expansion")}
                       </span>
                     ) : null}
                   </p>
                 </div>
-                <Tooltip content={t("adminGames.editHint")}>
-                  <button
-                    aria-label={t("adminGames.edit", { name: game.name })}
-                    className="text-muted-foreground hover:bg-muted hover:text-primary shrink-0 rounded-md p-2 transition"
-                    onClick={() => setEditing(game)}
-                    type="button"
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                </Tooltip>
+                <IconButton
+                  hint={t("adminGames.editHint")}
+                  label={t("adminGames.edit", { name: game.name })}
+                  onClick={() => setEditing(game)}
+                >
+                  <Pencil aria-hidden="true" />
+                </IconButton>
               </li>
             ))}
           </ul>

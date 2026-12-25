@@ -1,6 +1,6 @@
 {
   "name": "board-games-tracker",
-  "version": "0.6.1",
+  "version": "1.0.0",
   "private": true,
   "description": "A secure, self-hosted board-game collection and game-night picker.",
   "license": "MIT",
@@ -57,7 +57,7 @@
     "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "recharts": "^3.11.3",
+    "react-easy-crop": "^6.3.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "stopword": "^3.1.5",

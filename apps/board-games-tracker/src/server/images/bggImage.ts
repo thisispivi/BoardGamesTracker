@@ -24,10 +24,12 @@ function parseSourceUrl(rawUrl: string): URL {
 /**
  * Detects the supported image MIME type from trusted file signatures.
  *
- * @param data - Untrusted bytes received from the remote image host.
+ * @param data - Untrusted bytes received from an image host or an upload.
  * @returns The supported image MIME type, or null when the bytes are unknown.
  */
-function detectMimeType(data: Buffer): StoredGameImage["mimeType"] | null {
+export function detectMimeType(
+  data: Buffer,
+): StoredGameImage["mimeType"] | null {
   if (
     data.length >= 3 &&
     data[0] === 0xff &&

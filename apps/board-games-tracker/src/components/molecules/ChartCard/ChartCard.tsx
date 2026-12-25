@@ -1,54 +1,44 @@
 import type { ReactNode } from "react";
 
+import { InfoHint } from "@/components/atoms/InfoHint/InfoHint";
 import { cn } from "@/utils/cn";
 
-/** Heading, optional caption, and visualization rendered inside a card. */
+/** Title, content, and optional controls of a chart tile. */
 type ChartCardProps = {
+  action?: ReactNode;
   children: ReactNode;
   className?: string;
-  compact?: boolean;
-  hint?: string;
+  hint: string;
   title: string;
 };
 
 /**
- * Translucent chart frame with a softly tinted plotting area.
- *
- * @param root0 - Props.
- * @param root0.children - Content rendered inside the component.
- * @param root0.className - Optional classes merged with the component styles, typically a column span.
- * @param root0.compact - Whether the plotting area uses the shorter height suited to a handful of ranked rows.
- * @param root0.hint - Localized caption explaining how the chart counts its data.
- * @param root0.title - Localized heading displayed by the component.
- * @returns A titled card containing the supplied chart.
+ * Tile holding one chart under its title.
  */
 export function ChartCard({
+  action,
   children,
   className,
-  compact = false,
   hint,
   title,
 }: ChartCardProps): ReactNode {
   return (
     <section
       className={cn(
-        "glass-panel min-w-0 overflow-hidden rounded-xl p-5 sm:p-7",
+        "bg-card flex min-w-0 flex-col rounded-2xl p-4 md:p-4.5",
         className,
       )}
     >
-      <h2 className="font-display text-xl font-bold">{title}</h2>
-      {hint ? (
-        <p className="text-muted-foreground mt-1 text-xs leading-5">{hint}</p>
-      ) : null}
-      <div
-        className={cn(
-          "bg-muted/25 min-w-0 rounded-lg p-3 sm:p-4",
-          compact ? "h-72" : "h-88",
-          hint ? "mt-3" : "mt-5",
-        )}
-      >
-        {children}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg leading-tight font-bold tracking-tight">
+            {title}
+          </h2>
+          <InfoHint>{hint}</InfoHint>
+        </div>
+        {action}
       </div>
+      {children}
     </section>
   );
 }

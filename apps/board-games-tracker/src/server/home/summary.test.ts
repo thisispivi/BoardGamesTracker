@@ -90,7 +90,6 @@ describe("getHomeSummary", () => {
     expect(await getHomeSummary("owner")).toMatchObject({
       baseGames: 3,
       expansions: 1,
-      favorites: 1,
       playedBaseGames: 1,
       totalSpent: 100.5,
       wishlistGames: 1,
@@ -104,22 +103,18 @@ describe("getHomeSummary", () => {
       "Brass",
       "Catan",
     ]);
-    expect(summary.recentlyAdded.map((entry) => entry.game.name)).toEqual([
+    expect(summary.recentlyAdded.map((game) => game.name)).toEqual([
       "Catan: Seafarers",
       "Brass",
       "Catan",
       "Azul",
     ]);
-    expect(summary.recentlyAdded[0]?.addedAt).toEqual(
-      new Date("2026-04-01T10:00:00Z"),
-    );
   });
 
-  it("leads the showcase with favorites and picks the heaviest base game", async () => {
+  it("lists favorites and wanted games", async () => {
     const summary = await getHomeSummary("owner");
 
-    expect(summary.showcase[0]?.name).toBe("Azul");
-    expect(summary.heaviestGame?.name).toBe("Brass");
+    expect(summary.favoriteGames.map((game) => game.name)).toEqual(["Azul"]);
     expect(summary.wishlist.map((game) => game.name)).toEqual(["Dune"]);
   });
 
@@ -128,10 +123,11 @@ describe("getHomeSummary", () => {
 
     expect(summary).toMatchObject({
       baseGames: 1,
-      heaviestGame: null,
       totalSpent: 99,
       wishlistGames: 0,
     });
-    expect(summary.showcase.map((game) => game.name)).toEqual(["Everdell"]);
+    expect(summary.favoriteGames.map((game) => game.name)).toEqual([
+      "Everdell",
+    ]);
   });
 });

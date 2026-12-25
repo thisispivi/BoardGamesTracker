@@ -3,42 +3,36 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
 
-/** Defines the reusable visual variants shared by buttons and button-like links. */
+/** Shared button looks, also applied to links that act as buttons. */
 export const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-lg font-semibold whitespace-nowrap transition active:scale-97 disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-4.75 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground shadow-sm hover:brightness-110",
-        secondary:
-          "border bg-card text-card-foreground hover:bg-muted hover:border-accent/50",
-        ghost: "text-foreground hover:bg-muted",
-        danger: "bg-danger text-white hover:brightness-110",
+          "bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_88%,var(--foreground))]",
+        secondary: "bg-muted hover:bg-muted-strong [&_svg]:text-primary",
+        surface: "bg-card hover:bg-muted-strong [&_svg]:text-primary",
+        side: "bg-white/12 hover:bg-white/22",
+        danger:
+          "text-danger hover:bg-danger hover:text-card bg-[color-mix(in_srgb,var(--danger)_12%,var(--card))]",
       },
       size: {
-        sm: "h-9 px-4",
-        md: "h-11 px-5",
-        lg: "h-13 px-7 text-base",
-        icon: "size-10 p-0",
+        sm: "h-9.5 px-3.5",
+        md: "h-11 px-4",
+        lg: "h-13.5 px-6 text-base",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
-/** Native and product-specific properties accepted by the button primitive. */
+/** Native button attributes with the product's look and size. */
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof buttonVariants>;
 
 /**
  * Reusable button primitive with product variants.
- *
- * @param root0 - Props.
- * @param root0.className - Optional classes merged with the component styles.
- * @param root0.variant - Product color variant applied to the control.
- * @param root0.size - Product size variant applied to the control.
- * @returns The rendered button.
  */
 export function Button({
   className,

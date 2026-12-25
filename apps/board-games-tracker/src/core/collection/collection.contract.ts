@@ -69,3 +69,25 @@ export const purchaseCollectionItemSchema = z
 
 /** Validates the collection destination selected by the user. */
 export const libraryDestinationSchema = z.enum(["collection", "wishlist"]);
+
+/**
+ * Validates an entry that was just removed, so that it can be put back.
+ *
+ * It holds only the account's own data about the game. The account itself is
+ * never part of it and always comes from the session.
+ */
+export const removedLibraryItemSchema = z.object({
+  createdAt: z.date(),
+  favorite: z.boolean(),
+  gameId: z.uuid(),
+  gifted: z.boolean(),
+  hasPlayed: z.boolean(),
+  id: itemIdSchema,
+  moneySpent: moneySpentSchema,
+  notes: z.string().max(maxNotesLength),
+  owned: z.boolean(),
+  personalRating: z.number().min(0).max(maxRating).nullable(),
+});
+
+/** Entry returned by a removal and accepted back by its undo. */
+export type RemovedLibraryItem = z.infer<typeof removedLibraryItemSchema>;

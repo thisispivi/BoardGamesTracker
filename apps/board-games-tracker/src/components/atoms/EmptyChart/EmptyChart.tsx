@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 export function EmptyChart(): ReactNode {
   const t = useTranslations();
   return (
-    <div className="text-muted-foreground grid h-full place-items-center text-sm">
+    <div className="text-muted-foreground grid h-full min-h-32 place-items-center text-center">
       {t("stats.noData")}
     </div>
   );

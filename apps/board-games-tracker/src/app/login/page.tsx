@@ -57,14 +57,12 @@ export default async function LoginPage({
 
   return (
     <AuthShell>
-      <div className="bg-card/95 shadow-soft rounded-xl border p-5 backdrop-blur-xl sm:p-8">
-        <AuthForm
-          allowSignUp={allowSignUp}
-          bootstrapRequired={bootstrapRequired}
-          initialMode={mode}
-          mailEnabled={isMailConfigured()}
-        />
-      </div>
+      <AuthForm
+        allowSignUp={allowSignUp}
+        bootstrapRequired={bootstrapRequired}
+        initialMode={mode}
+        mailEnabled={isMailConfigured()}
+      />
     </AuthShell>
   );
 }

@@ -42,40 +42,30 @@ export default async function WishlistPage(): Promise<ReactNode> {
     getTranslations(),
   ]);
 
-  return (
-    <>
-      <PageHeader
-        action={
-          facetGames.length === 0 ? (
-            <AddGameDialog
-              currency={preferences.currency}
-              destination="wishlist"
-            />
-          ) : null
-        }
-        description={t("wishlist.count", { count: facetGames.length })}
-        eyebrow={t("wishlist.eyebrow")}
-        title={t("wishlist.title")}
-      />
-      {facetGames.length > 0 ? (
-        <WishlistBrowser
-          currency={preferences.currency}
-          facetGames={facetGames}
-          initialPage={initialPage}
-          quickAction={
-            <AddGameDialog
-              currency={preferences.currency}
-              destination="wishlist"
-            />
-          }
-        />
-      ) : (
+  const addGame = (
+    <AddGameDialog currency={preferences.currency} destination="wishlist" />
+  );
+
+  if (facetGames.length === 0) {
+    return (
+      <>
+        <PageHeader count="0" title={t("wishlist.title")} />
         <EmptyState
+          action={addGame}
           description={t("wishlist.emptyBody")}
           icon={ShoppingBag}
           title={t("wishlist.emptyTitle")}
         />
-      )}
-    </>
+      </>
+    );
+  }
+
+  return (
+    <WishlistBrowser
+      currency={preferences.currency}
+      facetGames={facetGames}
+      initialPage={initialPage}
+      quickAction={addGame}
+    />
   );
 }

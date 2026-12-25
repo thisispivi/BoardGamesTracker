@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
+import { Button } from "@/components/atoms/Button/Button";
 
 /**
  * Revokes the current session from the account area.
@@ -34,13 +35,14 @@ export function SignOutButton(): ReactNode {
   }
 
   return (
-    <button
-      className="text-muted-foreground hover:bg-danger/10 hover:text-danger mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition"
+    <Button
+      className="w-full"
       onClick={() => void signOut()}
       type="button"
+      variant="side"
     >
-      <LogOut className="size-4.5" />
+      <LogOut aria-hidden="true" />
       {t("navigation.logout")}
-    </button>
+    </Button>
   );
 }

@@ -29,6 +29,7 @@ export const demoViews = [
   "wishlist",
   "play",
   "stats",
+  "settings",
 ] as const;
 
 /** Page names exported by the static showcase. */

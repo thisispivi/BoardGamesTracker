@@ -19,6 +19,7 @@ import {
 } from "drizzle-orm";
 
 import type {
+  LibraryCounts,
   LibraryFacetGame,
   LibraryFilters,
   LibraryGame,
@@ -45,7 +46,7 @@ const maxSearchTerms = 8;
 const maxAttachedExpansions = 2_000;
 
 /** Columns required to render one collection or wishlist card. */
-export const librarySelection = {
+const librarySelection = {
   id: collectionItems.id,
   favorite: collectionItems.favorite,
   hasPlayed: collectionItems.hasPlayed,
@@ -83,7 +84,7 @@ type LibraryRow = LibraryGame & { imageChecksum: string | null };
  * @param row - Card columns selected together with the artwork checksum.
  * @returns The serializable card, pointing at cached artwork when it exists.
  */
-export function normalizeLibraryRow(row: LibraryRow): LibraryGame {
+function normalizeLibraryRow(row: LibraryRow): LibraryGame {
   const { imageChecksum, ...game } = row;
   const cachedUrl = imageChecksum ? `/api/game-images/${imageChecksum}` : null;
   return {
@@ -159,8 +160,10 @@ function filterConditions(filters: LibraryFilters): SQL[] {
     conditions.push(
       gt(games.maxPlaytime, 0),
       gte(games.maxPlaytime, filters.playtime.min),
-      lte(games.maxPlaytime, filters.playtime.max),
     );
+    if (filters.playtime.max < playtimeRangeBounds.max) {
+      conditions.push(lte(games.maxPlaytime, filters.playtime.max));
+    }
   }
   if (filters.weight === "light") {
     conditions.push(lte(games.weight, 2));
@@ -308,7 +311,7 @@ async function getLibraryItems(
 }
 
 /**
- * Fetches lightweight taxonomy data without loading every card into the browser.
+ * Fetches lightweight filter data without loading every card into the browser.
  *
  * @param userId - The authenticated user identifier.
  * @param location - Private library section whose available facets are collected.
@@ -322,7 +325,10 @@ export async function getLibraryFacetGames(
     .select({
       categories: games.categories,
       isExpansion: games.isExpansion,
+      maxPlayers: games.maxPlayers,
+      maxPlaytime: games.maxPlaytime,
       mechanics: games.mechanics,
+      minPlayers: games.minPlayers,
     })
     .from(collectionItems)
     .innerJoin(games, eq(collectionItems.gameId, games.id))
@@ -482,4 +488,28 @@ export function getCollection(userId: string): Promise<LibraryGame[]> {
  */
 export function getWishlist(userId: string): Promise<LibraryGame[]> {
   return getLibraryItems(userId, "wishlist");
+}
+
+/**
+ * Counts the owned base games and wanted games shown beside the menu entries.
+ *
+ * @param userId - Account whose library is counted.
+ * @returns Both sizes; zero for an empty library.
+ */
+export async function getLibraryCounts(userId: string): Promise<LibraryCounts> {
+  const [counts] = await db
+    .select({
+      collection:
+        sql<number>`count(*) filter (where ${collectionItems.owned} and not ${games.isExpansion})`.mapWith(
+          Number,
+        ),
+      wishlist:
+        sql<number>`count(*) filter (where ${collectionItems.wishlist})`.mapWith(
+          Number,
+        ),
+    })
+    .from(collectionItems)
+    .innerJoin(games, eq(collectionItems.gameId, games.id))
+    .where(eq(collectionItems.userId, userId));
+  return counts ?? { collection: 0, wishlist: 0 };
 }

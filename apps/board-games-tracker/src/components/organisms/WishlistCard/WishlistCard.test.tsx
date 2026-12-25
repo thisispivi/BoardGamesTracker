@@ -1,7 +1,9 @@
 import messages from "@messages/en.json";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+
+const { removeGameAction } = vi.hoisted(() => ({ removeGameAction: vi.fn() }));
 
 import { WishlistCard } from "@/components/organisms/WishlistCard/WishlistCard";
 import type { LibraryGame } from "@/core";
@@ -12,7 +14,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/server/actions/collection", () => ({
   moveWishlistToCollectionAction: vi.fn(),
-  removeGameAction: vi.fn(),
+  removeGameAction,
+  restoreGameAction: vi.fn(),
 }));
 
 const game: LibraryGame = {
@@ -61,9 +64,7 @@ describe("WishlistCard", () => {
     expect(screen.getByText("2018")).toBeInTheDocument();
     expect(screen.getAllByText("Economic").length).toBeGreaterThan(0);
     expect(screen.queryAllByText("Expansion for Base-game")).toHaveLength(0);
-    expect(
-      screen.getByRole("listitem", { name: "Players: 2–4" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Players: 2–4")).toBeInTheDocument();
     const artworkLink = screen.getByRole("link", {
       name: "Open Brass: Birmingham on BoardGameGeek",
     });
@@ -71,7 +72,6 @@ describe("WishlistCard", () => {
       "href",
       "https://boardgamegeek.com/boardgame/224517",
     );
-    expect(artworkLink.getAttribute("class")).toContain("aspect-square");
   });
 
   it("never shows a price for a game that is not owned yet", () => {
@@ -81,7 +81,7 @@ describe("WishlistCard", () => {
     expect(screen.queryByText("Gifted")).toBeNull();
   });
 
-  it("opens the purchase and removal dialogs from the card actions", () => {
+  it("opens the purchase dialog and removes at once from the card actions", async () => {
     renderCard();
 
     fireEvent.click(
@@ -100,13 +100,10 @@ describe("WishlistCard", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Remove Brass: Birmingham from the wishlist?",
+        name: "Remove Brass: Birmingham from the wishlist",
       }),
     );
-    expect(
-      screen.getByRole("alertdialog", {
-        name: "Remove Brass: Birmingham from the wishlist?",
-      }),
-    ).toBeInTheDocument();
+    await waitFor(() => expect(removeGameAction).toHaveBeenCalledTimes(1));
+    expect(removeGameAction.mock.calls[0]?.[0].get("itemId")).toBe("item-id");
   });
 });

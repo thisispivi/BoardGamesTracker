@@ -21,7 +21,7 @@ describe("static demo wishlist", () => {
     );
     expect(
       screen.queryByRole("button", {
-        name: messages.wishlist.purchaseHint,
+        name: /to your collection|from the wishlist/,
       }),
     ).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search games" }), {
@@ -33,6 +33,8 @@ describe("static demo wishlist", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search games" }), {
       target: { value: "zzqxvnonexistenttitle" },
     });
-    expect(screen.getByText(messages.wishlist.noMatches)).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.libraryFilters.noMatches),
+    ).toBeInTheDocument();
   });
 });

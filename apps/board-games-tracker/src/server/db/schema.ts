@@ -39,6 +39,9 @@ export const user = pgTable(
     shareWishlist: boolean("share_wishlist").notNull().default(false),
     sharePrices: boolean("share_prices").notNull().default(false),
     shareToken: text("share_token"),
+    expansionsOpen: boolean("expansions_open").notNull().default(false),
+    locale: text("locale"),
+    theme: text("theme"),
     banned: boolean("banned").notNull().default(false),
     banReason: text("ban_reason"),
     banExpires: timestamp("ban_expires", { withTimezone: true }),
@@ -48,6 +51,11 @@ export const user = pgTable(
     index("user_role_idx").on(table.role),
     uniqueIndex("user_share_token_unique").on(table.shareToken),
     check("user_currency_check", sql`${table.currency} ~ '^[A-Z]{3}$'`),
+    check("user_locale_check", sql`${table.locale} in ('en', 'it')`),
+    check(
+      "user_theme_check",
+      sql`${table.theme} in ('light', 'dark', 'system')`,
+    ),
     check(
       "user_share_token_check",
       sql`${table.shareToken} is null or ${table.shareToken} ~ '^[a-f0-9]{32}$'`,
@@ -165,6 +173,37 @@ export const gameImages = pgTable(
     check(
       "game_images_size_check",
       sql`${table.size} > 0 and ${table.size} <= 5242880 and octet_length(${table.data}) = ${table.size}`,
+    ),
+  ],
+);
+
+/** Picture each account uploaded for itself, removed with the account. */
+export const profilePictures = pgTable(
+  "profile_pictures",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    checksum: text("checksum").notNull(),
+    data: bytea("data").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "profile_pictures_checksum_check",
+      sql`${table.checksum} ~ '^[a-f0-9]{64}$'`,
+    ),
+    check(
+      "profile_pictures_mime_type_check",
+      sql`${table.mimeType} in ('image/jpeg', 'image/png', 'image/webp')`,
+    ),
+    check(
+      "profile_pictures_size_check",
+      sql`${table.size} > 0 and ${table.size} <= 1048576 and octet_length(${table.data}) = ${table.size}`,
     ),
   ],
 );

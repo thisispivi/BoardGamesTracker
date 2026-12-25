@@ -17,7 +17,7 @@ function MessageProbe({ count, minutes }: { count: number; minutes: number }) {
   const t = useTranslations();
   return (
     <>
-      <p>{t("collection.gameCount", { count })}</p>
+      <p>{t("collection.expansionCount", { count })}</p>
       <p>
         {t("common.duration", {
           hours: Math.floor(minutes / 60),
@@ -36,8 +36,8 @@ describe("next-intl message rendering", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText("2 games")).toBeInTheDocument();
-    expect(screen.getByText("1 h 30 min")).toBeInTheDocument();
+    expect(screen.getByText("2 expansions")).toBeInTheDocument();
+    expect(screen.getByText("1h 30m")).toBeInTheDocument();
   });
 
   it("renders Italian ICU plurals and durations", () => {
@@ -47,7 +47,7 @@ describe("next-intl message rendering", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText("1 gioco")).toBeInTheDocument();
+    expect(screen.getByText("1 espansione")).toBeInTheDocument();
     expect(screen.getByText("45 min")).toBeInTheDocument();
   });
 });

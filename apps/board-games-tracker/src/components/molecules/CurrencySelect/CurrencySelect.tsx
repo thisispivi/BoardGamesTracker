@@ -47,18 +47,18 @@ export function CurrencySelect({
   }
 
   return (
-    <div aria-busy={pending} className="w-full sm:max-w-sm">
+    <div aria-busy={pending} className="min-w-0">
       <Select
         ariaLabel={t("settings.currency")}
         onValueChange={changeCurrency}
         options={currencies.map((value) => ({
           value,
           label: (
-            <span className="flex items-center gap-3">
-              <span className="select-option-mark bg-primary/10 text-primary grid size-7 place-items-center rounded-md text-xs font-black">
+            <span>
+              <strong className="text-primary inline-block min-w-9 font-bold">
                 {getCurrencySymbol(value)}
-              </span>
-              <span>{value}</span>
+              </strong>
+              {value}
             </span>
           ),
         }))}

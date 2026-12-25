@@ -4,6 +4,7 @@ import english from "@messages/en.json";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { appFont } from "@/app/font";
 import { appViewport } from "@/utils/viewport";
 
 /** Metadata identifying the example library rather than an authenticated account. */
@@ -35,7 +36,12 @@ type DemoLayoutProps = {
  */
 export default function DemoLayout({ children }: DemoLayoutProps): ReactNode {
   return (
-    <html data-scroll-behavior="smooth" lang="en" suppressHydrationWarning>
+    <html
+      className={appFont.variable}
+      data-scroll-behavior="smooth"
+      lang="en"
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );

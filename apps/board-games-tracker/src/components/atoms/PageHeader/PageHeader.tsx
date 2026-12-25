@@ -1,41 +1,34 @@
 import type { ReactNode } from "react";
 
-/** Properties displayed by a page-level heading. */
+/** Title of a page or section, its count, and its controls. */
 type PageHeaderProps = {
-  eyebrow: string;
+  as?: "h1" | "h2";
+  children?: ReactNode;
+  count?: string;
   title: string;
-  description: string;
-  action?: React.ReactNode;
 };
 
 /**
- * Consistent title, eyebrow, description, and action region.
- *
- * @param root0 - Props.
- * @param root0.eyebrow - Optional context displayed above the page title.
- * @param root0.title - Localized heading displayed by the component.
- * @param root0.description - Localized explanatory text shown to the user.
- * @param root0.action - Server action invoked by the form.
- * @returns The rendered page header.
+ * Title row of a page: the title, an optional count beside it, and controls
+ * that wrap under both when space runs out.
  */
 export function PageHeader({
-  eyebrow,
+  as: Heading = "h1",
+  children,
+  count,
   title,
-  description,
-  action,
 }: PageHeaderProps): ReactNode {
   return (
-    <header className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-3xl">
-        <p className="text-accent mb-2 text-xs font-bold tracking-[0.18em] uppercase">
-          {eyebrow}
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {title}
-        </h1>
-        <p className="text-muted-foreground mt-3">{description}</p>
-      </div>
-      {action}
+    <header className="mb-4 flex flex-wrap items-center gap-2 md:mb-5 md:gap-2.5">
+      <Heading className="text-primary mr-auto flex w-full items-center gap-2.5 text-[1.625rem] leading-tight font-bold tracking-tight md:w-auto md:text-3xl">
+        {title}
+        {count === undefined ? null : (
+          <span className="bg-muted-strong rounded-md px-2.5 py-0.5 text-base tracking-normal">
+            {count}
+          </span>
+        )}
+      </Heading>
+      {children}
     </header>
   );
 }

@@ -1,5 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import messages from "@messages/en.json";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Puzzle } from "lucide-react";
+import { NextIntlClientProvider } from "next-intl";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -19,17 +22,17 @@ const options = [
 function MultiSelectFixture() {
   const [values, setValues] = useState<string[]>([]);
   return (
-    <MultiSelect
-      ariaLabel="Filter by mechanic"
-      clearLabel="Clear selection"
-      emptyLabel="No matching options."
-      onValueChange={setValues}
-      options={options}
-      placeholder="All mechanics"
-      searchPlaceholder="Search mechanics…"
-      selectedSummary="Selected"
-      values={values}
-    />
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <MultiSelect
+        emptyLabel="No matching options."
+        icon={Puzzle}
+        label="Mechanics"
+        onValueChange={setValues}
+        options={options}
+        searchPlaceholder="Search mechanics…"
+        values={values}
+      />
+    </NextIntlClientProvider>
   );
 }
 
@@ -38,28 +41,29 @@ describe("MultiSelect", () => {
     const user = userEvent.setup();
     render(<MultiSelectFixture />);
 
-    await user.click(
-      screen.getByRole("button", { name: "Filter by mechanic" }),
-    );
-    const listbox = screen.getByRole("listbox", {
-      name: "Filter by mechanic",
-    });
-    expect(listbox).toHaveClass("max-h-72", "overflow-y-auto");
+    const trigger = screen.getByRole("button", { name: /^Mechanics/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-    await user.type(screen.getByPlaceholderText("Search mechanics…"), "coop");
-    expect(within(listbox).getAllByRole("option")).toHaveLength(1);
-    await user.click(
-      within(listbox).getByRole("option", { name: /Cooperative Game/ }),
-    );
+    const search = screen.getByRole("searchbox", { name: "Search mechanics…" });
+    await user.type(search, "coop");
+    expect(screen.queryByRole("button", { name: /Dice Rolling/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Cooperative Game/ }));
 
-    await user.clear(screen.getByPlaceholderText("Search mechanics…"));
-    await user.click(
-      within(listbox).getByRole("option", { name: /Dice Rolling/ }),
-    );
-    const trigger = screen.getByRole("button", {
-      name: "Filter by mechanic",
-    });
-    expect(trigger).toHaveTextContent("Selected");
-    expect(within(trigger).getByText("2")).toBeVisible();
+    await user.clear(search);
+    await user.click(screen.getByRole("button", { name: /Dice Rolling/ }));
+    expect(trigger).toHaveTextContent("Mechanics2");
+
+    await user.click(screen.getByRole("button", { name: /Dice Rolling/ }));
+    expect(trigger).toHaveTextContent("Mechanics1");
+  });
+
+  it("says when no option matches the search", async () => {
+    const user = userEvent.setup();
+    render(<MultiSelectFixture />);
+    await user.click(screen.getByRole("button", { name: /^Mechanics/ }));
+    await user.type(screen.getByRole("searchbox"), "zzz");
+    expect(screen.getByText("No matching options.")).toBeInTheDocument();
   });
 });

@@ -1,450 +1,399 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
-import {
-  ChevronDown,
-  Dices,
-  LayoutGrid,
-  ListFilter,
-  RotateCcw,
-  X,
-} from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowRight, Dices, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
+import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
+import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
 import { GameFilters } from "@/components/molecules/GameFilters/GameFilters";
+import { Modal } from "@/components/molecules/Modal/Modal";
 import type { LibraryFilters, LibraryGame } from "@/core";
-import { useDurationFormatter } from "@/hooks/useDurationFormatter";
+import { cn } from "@/utils/cn";
 import {
   createLibraryFilters,
   filterAndSortLibraryGames,
+  listActiveFilters,
 } from "@/utils/libraryFilters";
-import { buildReelSequence, pickRandomGame } from "@/utils/picker";
+import { buildReelSequence, pickRandomGame, reelMargin } from "@/utils/picker";
 
-/** A game duplicated into the animated picker reel. */
-type ReelGame = {
-  gameId: string;
-  imageUrl?: string | null;
-  name: string;
-};
+/** Width of one cover on the reel, in pixels. */
+const reelCardWidth = 148;
 
-/** Prepared reel sequence, winner, and animation identity for one spin. */
+/** Distance between the left edges of two covers, in pixels. */
+const reelStep = 182;
+
+/** Pause on the winning cover before its details take over. */
+const revealDelayMs = 480;
+
+/** Prepared covers of one spin and the position of its winner. */
 type ReelRun = {
   id: number;
-  items: ReelGame[];
-  startX: number;
-  targetX: number;
-  winnerId: string;
+  items: LibraryGame[];
+  winnerIndex: number;
 };
+
+/** What the stage is showing. */
+type Stage = "idle" | "landed" | "revealed" | "spinning";
 
 /** Collection games available to the game-night picker. */
 type GamePickerProps = { games: LibraryGame[] };
 
 /**
- * Animated filter-and-reel experience for choosing a collection game.
+ * Track offset that puts one cover in the middle of the reel.
  *
- * @param root0 - Props.
- * @param root0.games - Game records available to the component.
- * @returns The rendered game picker.
+ * @param index - Position of the cover on the track.
+ * @returns The horizontal offset in pixels.
+ */
+function centerOn(index: number): number {
+  return -(index * reelStep + reelCardWidth / 2);
+}
+
+/**
+ * Filter-and-reel page that chooses tonight's game from the collection.
  */
 export function GamePicker({ games }: GamePickerProps): ReactNode {
   const locale = useLocale();
   const t = useTranslations();
-  const formatDuration = useDurationFormatter();
   const reduceMotion = useReducedMotion();
   const [filters, setFilters] = useState<LibraryFilters>(() => ({
     ...createLibraryFilters(),
     gameType: "baseGames",
   }));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [spinning, setSpinning] = useState(false);
-  const [reelRun, setReelRun] = useState<ReelRun | null>(null);
-  const reelCardRef = useRef<HTMLDivElement>(null);
-  const reelStageRef = useRef<HTMLElement>(null);
-  const reelTrackRef = useRef<HTMLDivElement>(null);
-  const reelRunId = useRef(0);
-  const candidates = useMemo(
-    () => filterAndSortLibraryGames(games, filters, locale),
-    [filters, games, locale],
+  const [run, setRun] = useState<ReelRun | null>(null);
+  const [selected, setSelected] = useState<LibraryGame | null>(null);
+  const [stage, setStage] = useState<Stage>("idle");
+  const stageRef = useRef<HTMLElement>(null);
+  const baseGames = useMemo(
+    () => games.filter((game) => !game.isExpansion),
+    [games],
   );
-  const selected = games.find((game) => game.gameId === selectedId) ?? null;
+  const candidates = useMemo(
+    () => filterAndSortLibraryGames(baseGames, filters, locale),
+    [baseGames, filters, locale],
+  );
+  const activeCount = listActiveFilters(filters, ["gameType"]).length;
+  const isBusy = stage === "spinning" || stage === "landed";
+
+  useEffect(() => {
+    if (stage !== "landed") return;
+    const timer = window.setTimeout(
+      () => setStage("revealed"),
+      reduceMotion ? 0 : revealDelayMs,
+    );
+    return () => window.clearTimeout(timer);
+  }, [reduceMotion, stage]);
 
   /**
-   * Runs a cover reel that decelerates onto a preselected eligible game.
+   * Applies new filters and puts the matching covers back on the reel.
+   *
+   * @param next - Complete filter state after the change.
+   */
+  function changeFilters(next: LibraryFilters): void {
+    setFilters(next);
+    setRun(null);
+    setStage("idle");
+  }
+
+  /**
+   * Picks the winner first, then runs a reel that slows down onto it.
    */
   function spin(): void {
-    if (candidates.length === 0 || spinning) {
-      return;
-    }
-
-    const picked = pickRandomGame(candidates);
-    if (!picked) return;
-
-    const { cardWidth, gap } = getReelMetrics(
-      reelCardRef.current,
-      reelTrackRef.current,
-    );
-    const { items, winnerIndex } = buildReelSequence(candidates, picked.gameId);
-
-    reelRunId.current += 1;
-    setSelectedId(null);
-    setSpinning(true);
-    setReelRun({
-      id: reelRunId.current,
-      items,
-      startX: -cardWidth / 2,
-      targetX: -(winnerIndex * (cardWidth + gap) + cardWidth / 2),
-      winnerId: picked.gameId,
+    const winner = pickRandomGame(candidates);
+    if (!winner || isBusy) return;
+    setRun({
+      id: (run?.id ?? 0) + 1,
+      ...buildReelSequence(candidates, winner.gameId),
     });
+    setSelected(winner);
+    setStage("spinning");
   }
 
   /**
-   * Reveals a manually chosen candidate and scrolls the stage below the filters into view.
+   * Shows a game chosen by hand and brings the stage into view.
    *
-   * @param gameId - Stable identifier of the chosen game.
+   * @param game - Game picked from the covers.
    */
-  function selectCandidate(gameId: string): void {
-    setSelectedId(gameId);
-    reelStageRef.current?.scrollIntoView({
+  function choose(game: LibraryGame): void {
+    setSelected(game);
+    setRun(null);
+    setStage("revealed");
+    stageRef.current?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
-      block: "start",
+      block: "nearest",
     });
   }
 
-  if (games.length === 0) {
+  if (baseGames.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed p-8 text-center sm:p-16">
-        <Dices className="text-primary mx-auto size-10" />
-        <h2 className="font-display mt-5 text-2xl font-bold">
-          {t("picker.emptyTitle")}
-        </h2>
-        <p className="text-muted-foreground mt-2">{t("picker.emptyBody")}</p>
-      </div>
+      <>
+        <PageHeader title={t("play.title")} />
+        <EmptyState
+          description={t("picker.emptyBody")}
+          icon={Dices}
+          title={t("picker.emptyTitle")}
+        />
+      </>
     );
   }
 
-  return (
-    <div className="flex flex-wrap items-stretch gap-6">
-      <GameFilters
-        className="min-w-0 grow basis-128"
-        filters={filters}
-        games={games}
-        onChange={setFilters}
-        showBrowseControls
-        showFavorites
-        showPlayed
-      />
-
-      <section
-        className="bg-card shadow-soft relative grid min-h-117.5 min-w-0 grow basis-150 scroll-mt-24 place-items-center overflow-hidden rounded-xl border px-4 pt-20 pb-5 sm:min-h-142.5 sm:px-6 sm:pt-24 sm:pb-6"
-        ref={reelStageRef}
+  const filterForm = (
+    <GameFilters
+      filters={filters}
+      games={baseGames}
+      onChange={changeFilters}
+      showFavorites
+      showPlayed
+    />
+  );
+  const clearButton =
+    activeCount > 0 ? (
+      <button
+        className="hover:bg-muted text-primary h-9 rounded-lg px-3 font-semibold transition-colors"
+        onClick={() =>
+          changeFilters({ ...createLibraryFilters(), gameType: "baseGames" })
+        }
+        type="button"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,color-mix(in_srgb,var(--primary)_17%,transparent),transparent_48%)] opacity-50" />
-        <div className="absolute inset-x-4 top-4 z-40 flex justify-center sm:inset-x-6 sm:top-6">
-          <PossibleGamesDialog
-            candidates={candidates}
-            onSelect={selectCandidate}
-          />
+        {t("libraryFilters.clearAll")}
+      </button>
+    ) : null;
+
+  return (
+    <>
+      <PageHeader title={t("play.title")}>
+        <div className="max-md:w-full lg:hidden">
+          <Modal
+            headerAction={clearButton}
+            title={t("libraryFilters.filters")}
+            trigger={
+              <Button className="w-full" type="button" variant="surface">
+                <SlidersHorizontal aria-hidden="true" />
+                {t("libraryFilters.filters")}
+                {activeCount > 0 ? (
+                  <span className="bg-accent text-accent-foreground min-w-5 rounded-full px-1.25 text-center text-xs leading-5 font-bold">
+                    {activeCount}
+                  </span>
+                ) : null}
+              </Button>
+            }
+            variant="sheet"
+          >
+            {filterForm}
+          </Modal>
         </div>
-        <AnimatePresence mode="wait">
-          {selected && !spinning ? (
-            <motion.div
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              className="relative z-10 w-full max-w-sm text-center"
-              exit={{ opacity: 0, scale: 0.9 }}
-              initial={{ opacity: 0, scale: 0.85, y: 20 }}
-              key={selected.id}
+      </PageHeader>
+
+      <div className="grid items-start gap-3 lg:grid-cols-[20.625rem_minmax(0,1fr)] xl:grid-cols-[25rem_minmax(0,1fr)]">
+        <section
+          aria-label={t("libraryFilters.filters")}
+          className="bg-card rounded-2xl p-4.5 max-lg:hidden"
+        >
+          <div className="mb-3 flex h-9 items-center justify-between">
+            <h2 className="text-lg font-bold tracking-tight">
+              {t("libraryFilters.filters")}
+            </h2>
+            {clearButton}
+          </div>
+          {filterForm}
+        </section>
+
+        <section
+          aria-label={t("play.title")}
+          className="bg-side text-side-foreground flex min-h-130 flex-col items-center gap-5 overflow-hidden rounded-3xl p-4.5 lg:sticky lg:top-5 lg:min-h-[clamp(37.5rem,calc(100dvh-7rem),53rem)]"
+          ref={stageRef}
+        >
+          <CandidatesDialog candidates={candidates} onSelect={choose} />
+
+          {stage === "revealed" && selected ? (
+            <div
+              aria-live="polite"
+              className="grid flex-1 content-center justify-items-center gap-2 text-center"
             >
-              <p className="text-accent mb-4 text-xs font-bold tracking-[0.2em] uppercase">
-                {t("picker.tonight")}
-              </p>
               <GameArtwork
-                className="shadow-2xl"
+                className="animate-pop mb-3 aspect-auto h-62.5 w-52.5 rounded-2xl"
+                decorative
+                eager
                 imageUrl={selected.imageUrl}
                 name={selected.name}
+                sizes="210px"
               />
-              <h2 className="font-display mt-6 text-3xl font-bold">
+              <h2 className="animate-enter text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
                 {selected.name}
               </h2>
-              <p className="text-muted-foreground mt-2 text-sm">
-                {selected.minPlayers}–{selected.maxPlayers}{" "}
-                {t("common.players")} · {formatDuration(selected.maxPlaytime)}
-              </p>
-              <Button
-                className="mt-6"
-                onClick={spin}
-                type="button"
-                variant="secondary"
-              >
-                <RotateCcw className="size-4" /> {t("picker.spinAgain")}
-              </Button>
-            </motion.div>
-          ) : (
-            <motion.div
-              animate={{ opacity: 1 }}
-              className="relative z-10 w-full min-w-0 text-center"
-              initial={{ opacity: 0 }}
-              key="reel"
-            >
-              <CoverReel
-                candidates={candidates}
-                cardRef={reelCardRef}
-                onComplete={() => {
-                  if (!reelRun || !spinning) return;
-                  setSelectedId(reelRun.winnerId);
-                  setSpinning(false);
-                }}
-                reduceMotion={reduceMotion ?? false}
-                reelRun={reelRun}
-                spinning={spinning}
-                trackRef={reelTrackRef}
+              <GameFacts
+                className="animate-enter justify-center text-base"
+                game={selected}
+                tone="side"
               />
-              <Button
-                className="mt-10 min-w-48"
-                disabled={spinning || candidates.length === 0}
-                onClick={spin}
-                size="lg"
-                type="button"
-              >
-                {spinning ? (
-                  <>
-                    <RotateCcw className="size-4 animate-spin" />{" "}
-                    {t("picker.choosing")}
-                  </>
-                ) : (
-                  <>
-                    <Dices className="size-4" /> {t("picker.spin")}
-                  </>
-                )}
-              </Button>
-              {candidates.length === 0 ? (
-                <p className="text-danger mt-4 text-sm">{t("picker.noFit")}</p>
-              ) : null}
-            </motion.div>
+            </div>
+          ) : (
+            <Reel
+              candidates={candidates}
+              isLanded={stage === "landed"}
+              onLanded={() => setStage("landed")}
+              reduceMotion={reduceMotion ?? false}
+              run={run}
+            />
           )}
-        </AnimatePresence>
-      </section>
-    </div>
+
+          <Button
+            className="bg-background text-primary dark:bg-primary dark:text-primary-foreground dark:hover:bg-side-active dark:hover:text-side-active-foreground mb-3 h-14.5 px-7.5 text-[1.0625rem] hover:bg-white"
+            disabled={isBusy || candidates.length === 0}
+            onClick={spin}
+            size="lg"
+            type="button"
+          >
+            <Dices
+              aria-hidden="true"
+              className={cn(isBusy && "animate-spin")}
+            />
+            {t(
+              candidates.length === 0
+                ? "picker.noFit"
+                : isBusy
+                  ? "picker.choosing"
+                  : stage === "revealed"
+                    ? "picker.spinAgain"
+                    : "picker.spin",
+            )}
+          </Button>
+        </section>
+      </div>
+    </>
   );
 }
 
-/** Eligible games and selection callback used by the candidate dialog. */
-type PossibleGamesDialogProps = {
-  candidates: ReelGame[];
-  onSelect: (gameId: string) => void;
+/** Eligible games and the handler that receives a chosen one. */
+type CandidatesDialogProps = {
+  candidates: LibraryGame[];
+  onSelect: (game: LibraryGame) => void;
 };
 
 /**
- * Opens the complete eligible-game set as a responsive cover gallery.
- *
- * @param root0 - Props.
- * @param root0.candidates - Games eligible for display or selection.
- * @param root0.onSelect - Callback invoked with the selected game identifier.
- * @returns A dialog listing games that satisfy the current filters.
+ * Shows every eligible game as a cover that can be chosen directly.
  */
-function PossibleGamesDialog({
+function CandidatesDialog({
   candidates,
   onSelect,
-}: PossibleGamesDialogProps): ReactNode {
-  const t = useTranslations();
+}: CandidatesDialogProps): ReactNode {
+  const t = useTranslations("picker");
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>
-        <button
-          className="bg-background/90 hover:border-primary/40 hover:bg-background group flex w-full max-w-sm items-center gap-3 rounded-lg border px-3 py-2.5 text-left shadow-lg backdrop-blur-md transition sm:px-4"
+    <Modal
+      onOpenChange={setIsOpen}
+      open={isOpen}
+      size="lg"
+      title={t("possibleGames", { count: candidates.length })}
+      trigger={
+        <Button
+          className="h-12"
+          disabled={candidates.length === 0}
           type="button"
+          variant="side"
         >
-          <span className="bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-lg shadow-sm">
-            <LayoutGrid className="size-4" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold">
-              {t("picker.possibleGames", { count: candidates.length })}
-            </span>
-            <span className="text-muted-foreground block truncate text-xs">
-              {t("picker.viewPossibleGames")}
-            </span>
-          </span>
-          <ChevronDown className="text-muted-foreground size-4 -rotate-90 transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="edit-dialog-overlay fixed inset-0 z-90 bg-black/55 backdrop-blur-sm" />
-        <Dialog.Content className="edit-dialog-content bg-card fixed inset-x-0 bottom-0 z-91 flex max-h-[calc(100dvh-0.5rem)] flex-col overflow-hidden rounded-t-xl border shadow-2xl focus:outline-none sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:max-h-[min(86vh,50rem)] sm:w-[min(calc(100vw-2rem),58rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl">
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b p-5 sm:p-7">
-            <div className="flex min-w-0 items-center gap-4">
-              <span className="bg-primary/10 text-primary grid size-11 shrink-0 place-items-center rounded-lg">
-                <LayoutGrid className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <Dialog.Title className="font-display text-xl font-bold sm:text-2xl">
-                  {t("picker.possibleGamesTitle")}
-                </Dialog.Title>
-                <Dialog.Description className="text-muted-foreground mt-1 text-sm">
-                  {t("picker.possibleGamesDescription", {
-                    count: candidates.length,
-                  })}
-                </Dialog.Description>
-              </div>
-            </div>
-            <Dialog.Close asChild>
-              <button
-                aria-label={t("common.close")}
-                className="hover:bg-muted grid size-10 shrink-0 place-items-center rounded-lg transition"
-                type="button"
-              >
-                <X className="size-5" />
-              </button>
-            </Dialog.Close>
-          </div>
-          {candidates.length > 0 ? (
-            <div className="filter-options grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 sm:grid-cols-3 sm:gap-4 sm:p-6 lg:grid-cols-4">
-              {candidates.map((candidate) => (
-                <Dialog.Close asChild key={candidate.gameId}>
-                  <button
-                    className="group/game hover:bg-muted hover:border-primary/40 min-w-0 rounded-lg border p-2 text-left transition-colors sm:p-3"
-                    onClick={() => onSelect(candidate.gameId)}
-                    type="button"
-                  >
-                    <GameArtwork
-                      className="rounded-lg shadow-md transition group-hover/game:shadow-xl"
-                      imageUrl={candidate.imageUrl ?? null}
-                      name={candidate.name}
-                    />
-                    <span className="mt-3 line-clamp-2 block px-1 text-sm leading-tight font-bold">
-                      {candidate.name}
-                    </span>
-                  </button>
-                </Dialog.Close>
-              ))}
-            </div>
-          ) : (
-            <div className="grid min-h-52 place-items-center p-8 text-center">
-              <div>
-                <ListFilter className="text-muted-foreground mx-auto size-8" />
-                <p className="text-muted-foreground mt-3 text-sm">
-                  {t("picker.noFit")}
-                </p>
-              </div>
-            </div>
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+          <LayoutGrid aria-hidden="true" />
+          {t("possibleGames", { count: candidates.length })}
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      }
+    >
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-3.5 pt-1">
+        {candidates.map((game) => (
+          <button
+            className="group/game self-start rounded-lg text-left leading-tight font-semibold"
+            key={game.gameId}
+            onClick={() => {
+              setIsOpen(false);
+              onSelect(game);
+            }}
+            type="button"
+          >
+            <GameArtwork
+              className="ease-spring mb-1.75 aspect-5/6 transition-transform duration-280 group-hover/game:-translate-y-1"
+              decorative
+              imageUrl={game.imageUrl}
+              name={game.name}
+            />
+            <span className="line-clamp-2 wrap-anywhere">{game.name}</span>
+          </button>
+        ))}
+      </div>
+    </Modal>
   );
 }
 
-/** Prepared animation state and element references used by the cover reel. */
-type CoverReelProps = {
-  candidates: ReelGame[];
-  cardRef: React.RefObject<HTMLDivElement | null>;
-  onComplete: () => void;
+/** Covers at rest or spinning, and what to do once they stop. */
+type ReelProps = {
+  candidates: LibraryGame[];
+  isLanded: boolean;
+  onLanded: () => void;
   reduceMotion: boolean;
-  reelRun: ReelRun | null;
-  spinning: boolean;
-  trackRef: React.RefObject<HTMLDivElement | null>;
+  run: ReelRun | null;
 };
 
 /**
- * Displays eligible covers and decelerates the active run beneath the marker.
- *
- * @param root0 - Props.
- * @param root0.candidates - Games eligible for display or selection.
- * @param root0.cardRef - Reference that receives the winning card element.
- * @param root0.onComplete - Callback invoked after the reel settles on a winner.
- * @param root0.reduceMotion - Whether the operating system requests reduced animation.
- * @param root0.reelRun - Prepared reel sequence and winner for the current spin.
- * @param root0.spinning - Whether the reel animation is in progress.
- * @param root0.trackRef - Reference that receives the reel track element.
- * @returns The animated cover reel or its stable pre-spin state.
+ * Row of covers that runs past the middle and slows down onto the winner.
  */
-function CoverReel({
+function Reel({
   candidates,
-  cardRef,
-  onComplete,
+  isLanded,
+  onLanded,
   reduceMotion,
-  reelRun,
-  spinning,
-  trackRef,
-}: CoverReelProps): ReactNode {
-  const idleItems = candidates.slice(0, 8);
-  const items = reelRun?.items ?? idleItems;
-  const cards = items.map((game, index) => (
-    <div
-      className="w-28 shrink-0 sm:w-36 lg:w-40"
-      key={`${game.gameId}-${index}`}
-      ref={index === 0 ? cardRef : undefined}
-    >
-      <GameArtwork
-        className="ring-card shadow-lg ring-4"
-        eager={index < 5}
-        imageUrl={game.imageUrl ?? null}
-        name={game.name}
-      />
-      <p className="mt-3 line-clamp-2 text-sm leading-tight font-bold">
-        {game.name}
-      </p>
-    </div>
-  ));
+  run,
+}: ReelProps): ReactNode {
+  const items =
+    run?.items ??
+    Array.from(
+      { length: candidates.length === 0 ? 0 : reelMargin * 2 + 1 },
+      (_, index) => candidates[index % candidates.length],
+    );
+  const highlighted = run ? (isLanded ? run.winnerIndex : -1) : reelMargin;
 
   return (
-    <div className="relative mx-auto h-48 w-full max-w-3xl overflow-hidden sm:h-60">
-      <div className="from-card pointer-events-none absolute inset-y-0 left-0 z-20 w-12 bg-linear-to-r to-transparent sm:w-24" />
-      <div className="from-card pointer-events-none absolute inset-y-0 right-0 z-20 w-12 bg-linear-to-l to-transparent sm:w-24" />
-      <div className="bg-accent/10 ring-accent pointer-events-none absolute top-1/2 left-1/2 z-30 h-[calc(100%-0.75rem)] w-32 -translate-x-1/2 -translate-y-1/2 rounded-lg border-3 border-[color-mix(in_srgb,var(--accent)_60%,transparent)] shadow-xl ring-4 sm:w-40 lg:w-44" />
-      {reelRun ? (
-        <motion.div
-          animate={{ x: reelRun.targetX }}
-          aria-busy={spinning}
-          aria-live="polite"
-          className="absolute top-1/2 left-1/2 flex -translate-y-1/2 gap-3 sm:gap-4"
-          initial={{ x: reelRun.startX }}
-          key={reelRun.id}
-          onAnimationComplete={onComplete}
-          ref={trackRef}
-          transition={{
-            duration: reduceMotion ? 0.01 : 2.4,
-            ease: [0.12, 0.7, 0.1, 1],
-          }}
-        >
-          {cards}
-        </motion.div>
-      ) : (
-        <div
-          className="absolute top-1/2 left-1/2 flex -translate-x-14 -translate-y-1/2 gap-3 sm:-translate-x-18 sm:gap-4 lg:-translate-x-20"
-          ref={trackRef}
-        >
-          {cards}
-        </div>
-      )}
+    <div className="relative -mx-4.5 min-h-70 w-[calc(100%+2.25rem)] flex-1 overflow-hidden">
+      <motion.div
+        animate={{ x: centerOn(run?.winnerIndex ?? reelMargin) }}
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 -mt-22.5 flex gap-8.5"
+        initial={{ x: centerOn(reelMargin) }}
+        key={run?.id ?? "idle"}
+        onAnimationComplete={() => {
+          if (run && !isLanded) onLanded();
+        }}
+        transition={
+          run && !reduceMotion
+            ? { duration: 2.6, ease: [0.12, 0.7, 0.1, 1] }
+            : { duration: 0.01 }
+        }
+      >
+        {items.map((game, index) =>
+          game ? (
+            <span
+              className={cn(
+                "ease-spring h-45 w-37 shrink-0 rounded-xl transition-[scale,box-shadow] duration-280",
+                index === highlighted &&
+                  "scale-124 shadow-[0_0_0_8px_var(--accent)]",
+              )}
+              key={`${game.gameId}-${index}`}
+            >
+              <GameArtwork
+                className="aspect-auto size-full rounded-[inherit]"
+                decorative
+                eager
+                imageUrl={game.imageUrl}
+                name={game.name}
+                sizes="184px"
+              />
+            </span>
+          ) : null,
+        )}
+      </motion.div>
     </div>
   );
-}
-
-/**
- * Reads the rendered responsive card step before starting an animation.
- *
- * @param card - Winning card element used to calculate its final position.
- * @param track - Reel track element whose translation is calculated.
- * @returns Measured card width and inter-card gap for reel positioning.
- */
-function getReelMetrics(
-  card: HTMLDivElement | null,
-  track: HTMLDivElement | null,
-): { cardWidth: number; gap: number } {
-  const wide = window.matchMedia("(min-width: 1024px)").matches;
-  const medium = window.matchMedia("(min-width: 640px)").matches;
-  return {
-    cardWidth:
-      card?.getBoundingClientRect().width ?? (wide ? 160 : medium ? 144 : 112),
-    gap: track
-      ? Number.parseFloat(window.getComputedStyle(track).columnGap)
-      : medium
-        ? 16
-        : 12,
-  };
 }

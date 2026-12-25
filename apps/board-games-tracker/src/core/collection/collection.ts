@@ -8,10 +8,15 @@ import type {
 /** One complexity band over BoardGameGeek's inclusive one-to-five weight scale. */
 export type GameWeightBand = Exclude<LibraryWeightFilter, "all">;
 
-/** Taxonomy fields required to build complete library facet choices. */
+/** Fields required to show how many games each filter choice holds. */
 export type LibraryFacetGame = Pick<
   LibraryGame,
-  "categories" | "isExpansion" | "mechanics"
+  | "categories"
+  | "isExpansion"
+  | "maxPlayers"
+  | "maxPlaytime"
+  | "mechanics"
+  | "minPlayers"
 >;
 
 /** Loads one window of library results and stops once its signal aborts. */
@@ -24,4 +29,10 @@ export type LibraryPageLoader = (
 export type CollectionActionState = {
   success: boolean;
   message: string;
+};
+
+/** How many base games one account owns and how many games it wants. */
+export type LibraryCounts = {
+  collection: number;
+  wishlist: number;
 };

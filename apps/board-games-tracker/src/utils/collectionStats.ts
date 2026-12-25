@@ -19,9 +19,6 @@ const maxChartedPlayers = 8;
 /** Earliest publication year treated as a real date rather than missing data. */
 const earliestCredibleYear = 1900;
 
-/** Most rated base games listed in each of the easiest and hardest rankings. */
-const weightRankingSize = 8;
-
 /** Exclusive upper minute bounds for every session band except the last. */
 const playtimeBandCeilings: readonly [PlaytimeBand, number][] = [
   ["quick", 30],
@@ -67,7 +64,6 @@ export function calculateCollectionStats(
     totalItems: collection.length,
     baseGames: baseGames.length,
     expansions: collection.length - baseGames.length,
-    favorites: collection.filter((game) => game.favorite).length,
     pricedItems: priced.length,
     totalSpent: sum(collection.map((game) => game.moneySpent)),
     averageSpent: priced.length
@@ -80,6 +76,8 @@ export function calculateCollectionStats(
       .filter((game) => !game.gifted)
       .slice(0, 7)
       .map((game) => ({
+        bggId: game.bggId,
+        imageUrl: game.imageUrl,
         name: game.name,
         value: game.moneySpent,
       })),
@@ -98,44 +96,7 @@ export function calculateCollectionStats(
     prices: countPriceBands(collection),
     decades: countDecades(baseGames),
     playedBaseGames: baseGames.filter((game) => game.hasPlayed).length,
-    ...rankByWeight(baseGames),
   };
-}
-
-/**
- * Ranks rated base games into the easiest few and the hardest few.
- *
- * Each ranking holds at most {@link weightRankingSize} games. A shelf with too
- * few rated games to fill both gives its lighter half to the easiest ranking
- * and its heavier half to the hardest, so no title appears in both.
- *
- * @param baseGames - Base games whose BGG weight may be unknown.
- * @returns The lightest games, lightest first, and the heaviest games, heaviest first, each with its one-to-five weight.
- */
-function rankByWeight(
-  baseGames: StatGame[],
-): Pick<CollectionStats, "easiestGames" | "hardestGames"> {
-  const rated = baseGames
-    .flatMap((game) =>
-      game.weight !== null && game.weight > 0
-        ? [{ name: game.name, value: game.weight }]
-        : [],
-    )
-    .toSorted(
-      (left, right) =>
-        left.value - right.value || left.name.localeCompare(right.name),
-    );
-  const easiestGames = rated.slice(
-    0,
-    Math.min(weightRankingSize, Math.ceil(rated.length / 2)),
-  );
-  const hardestGames = rated
-    .slice(Math.max(easiestGames.length, rated.length - weightRankingSize))
-    .toSorted(
-      (left, right) =>
-        right.value - left.value || left.name.localeCompare(right.name),
-    );
-  return { easiestGames, hardestGames };
 }
 
 /**

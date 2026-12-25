@@ -28,13 +28,13 @@ function relayout(): void {
  * Detached elements report zero, matching a browser and revealing an observer
  * that is still measuring an element no longer in the document.
  *
- * @param scrollWidth - Width the heading content would need to fit on one line.
- * @param clientWidth - Width the heading is actually given.
+ * @param scrollHeight - Height the whole name would need.
+ * @param clientHeight - Height the heading is actually given.
  */
-function stubLayout(scrollWidth: number, clientWidth: number): void {
+function stubLayout(scrollHeight: number, clientHeight: number): void {
   for (const [property, value] of [
-    ["scrollWidth", scrollWidth],
-    ["clientWidth", clientWidth],
+    ["scrollHeight", scrollHeight],
+    ["clientHeight", clientHeight],
   ] as const) {
     Object.defineProperty(HTMLElement.prototype, property, {
       configurable: true,

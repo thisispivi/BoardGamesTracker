@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { GameCardSkeleton } from "@/components/atoms/GameCardSkeleton/GameCardSkeleton";
+import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
 
 /** Distance below the viewport at which the next page starts loading. */
 const preloadMargin = "0px 0px 600px 0px";
@@ -53,25 +54,24 @@ export function LibraryInfiniteLoader({
     <div ref={sentinelRef}>
       {hasFailed ? (
         <div
-          className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center"
+          className="bg-card mt-3 flex flex-col items-center gap-3 rounded-2xl p-6 text-center"
           role="alert"
         >
-          <p className="text-muted-foreground text-sm">{t("loadError")}</p>
+          <p className="text-muted-foreground">{t("loadError")}</p>
           <Button onClick={onRetry} type="button" variant="secondary">
-            <RotateCcw aria-hidden="true" className="size-4" />
+            <RotateCcw aria-hidden="true" />
             {t("retry")}
           </Button>
         </div>
       ) : isLoading ? (
-        <div aria-busy="true" className="mt-3 sm:mt-4" role="status">
+        <div aria-busy="true" className="mt-3" role="status">
           <span className="sr-only">{t("loadingMore")}</span>
-          <div
-            aria-hidden="true"
-            className="grid animate-pulse gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3"
-          >
-            <GameCardSkeleton />
-            <GameCardSkeleton className="hidden md:flex" />
-            <GameCardSkeleton className="hidden 2xl:flex" />
+          <div aria-hidden="true" className="animate-pulse">
+            <LibraryGrid>
+              <GameCardSkeleton />
+              <GameCardSkeleton className="max-md:hidden" />
+              <GameCardSkeleton className="max-lg:hidden" />
+            </LibraryGrid>
           </div>
         </div>
       ) : null}

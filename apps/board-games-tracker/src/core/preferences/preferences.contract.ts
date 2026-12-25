@@ -24,6 +24,12 @@ export const localeSchema = z.enum(["en", "it"]);
 /** Supported application locale. */
 export type AppLocale = z.infer<typeof localeSchema>;
 
+/** Appearance an account can ask for. */
+export const themePreferenceSchema = z.enum(["light", "dark", "system"]);
+
+/** Appearance an account asked for. */
+export type ThemePreference = z.infer<typeof themePreferenceSchema>;
+
 /** Validates library-sharing preferences, keeping prices opt-in. */
 export const sharingSchema = z
   .object({
@@ -44,3 +50,6 @@ export const sharingSchema = z
  * enforces the same shape, so anything else is refused without a lookup.
  */
 export const shareTokenSchema = z.string().regex(/^[a-f0-9]{32}$/);
+
+/** Whether expansion lists start open on the collection. */
+export const expansionsOpenSchema = z.boolean();

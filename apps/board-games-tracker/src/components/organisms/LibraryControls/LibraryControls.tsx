@@ -1,93 +1,159 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/atoms/Button/Button";
+import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { SearchField } from "@/components/atoms/SearchField/SearchField";
+import { ActiveFilters } from "@/components/molecules/ActiveFilters/ActiveFilters";
 import { GameFilters } from "@/components/molecules/GameFilters/GameFilters";
-import { LibraryToolbar } from "@/components/molecules/LibraryToolbar/LibraryToolbar";
+import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
 import type { LibraryFacetGame, LibraryFilters } from "@/core";
+import {
+  createLibraryFilters,
+  listActiveFilters,
+} from "@/utils/libraryFilters";
 
-/** Library filter state, the facets on offer, and the optional add-game control. */
+/** Title, filter state, the games behind it, and the optional add-game control. */
 type LibraryControlsProps = {
   action?: ReactNode;
   filters: LibraryFilters;
   games: LibraryFacetGame[];
+  headingLevel?: "h1" | "h2";
   onChange: (filters: LibraryFilters) => void;
+  resultCount: number;
   showFavorites?: boolean;
+  showGameType?: boolean;
   showPlayed?: boolean;
+  title: string;
+  total: number;
 };
 
 /**
- * Reduces browsing to one sticky bar, with every other filter inside a sheet.
+ * Title row of a library: its size, search, filters, and add button.
  *
- * The library itself is the point of these pages, so nothing above the cards
- * expands: search, the filter count, and adding a game stay on a single line,
- * and the full panel opens on request in a sheet that sits below select and
- * popover layers. Both surfaces edit one controlled state.
- *
- * @param root0 - Props.
- * @param root0.action - Add-game control shown in the bar, omitted from read-only libraries.
- * @param root0.filters - Current filter and ordering state.
- * @param root0.games - Games used to derive the available taxonomy options.
- * @param root0.onChange - Callback receiving the complete next filter state.
- * @param root0.showFavorites - Whether the favorites filter applies to this library.
- * @param root0.showPlayed - Whether private played status applies to this library.
- * @returns The sticky toolbar and the filter sheet it opens.
+ * Every other filter lives in a sheet, and the active ones stay visible as
+ * chips under the title. Pressing `/` jumps to the search box.
  */
 export function LibraryControls({
   action,
   filters,
   games,
+  headingLevel = "h1",
   onChange,
+  resultCount,
   showFavorites = false,
+  showGameType = false,
   showPlayed = false,
+  title,
+  total,
 }: LibraryControlsProps): ReactNode {
+  const common = useTranslations("common");
   const t = useTranslations("libraryFilters");
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const activeCount = listActiveFilters(filters).length;
+
+  useEffect(() => {
+    /**
+     * Focuses the search box unless the key was typed into a field or dialog.
+     *
+     * @param event - Key press anywhere on the page.
+     */
+    function focusSearch(event: KeyboardEvent): void {
+      const target = event.target;
+      if (
+        event.key !== "/" ||
+        (target instanceof HTMLElement &&
+          target.closest("input, textarea, [role=dialog]"))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    document.addEventListener("keydown", focusSearch);
+    return () => document.removeEventListener("keydown", focusSearch);
+  }, []);
 
   return (
     <>
-      <LibraryToolbar
-        action={action}
-        filters={filters}
-        onOpenFilters={() => setIsSheetOpen(true)}
-        onQueryChange={(query) => onChange({ ...filters, query })}
-        showFavorites={showFavorites}
-        showPlayed={showPlayed}
-      />
-
-      <Dialog.Root onOpenChange={setIsSheetOpen} open={isSheetOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="edit-dialog-overlay fixed inset-0 z-70 bg-black/55 backdrop-blur-sm" />
-          <Dialog.Content className="edit-dialog-content bg-card fixed inset-x-0 bottom-0 z-71 flex max-h-[85dvh] flex-col rounded-t-xl border p-4 shadow-2xl focus:outline-none md:inset-y-0 md:right-0 md:left-auto md:max-h-none md:w-[min(34rem,calc(100vw-2rem))] md:rounded-none md:p-6">
-            <div className="flex shrink-0 justify-end">
-              <Dialog.Title className="sr-only">{t("filters")}</Dialog.Title>
-              <Dialog.Close asChild>
-                <button
-                  aria-label={t("closeFilters")}
-                  className="hover:bg-muted grid size-10 shrink-0 place-items-center rounded-full transition"
-                  type="button"
-                >
-                  <X aria-hidden="true" className="size-5" />
-                </button>
-              </Dialog.Close>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
-              <GameFilters
-                className="border-0 p-0 shadow-none"
-                filters={filters}
-                games={games}
-                onChange={onChange}
-                showBrowseControls
-                showFavorites={showFavorites}
-                showPlayed={showPlayed}
-              />
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <PageHeader
+        as={headingLevel}
+        count={
+          resultCount === total
+            ? String(total)
+            : common("fraction", { part: resultCount, total })
+        }
+        title={title}
+      >
+        <SearchField
+          className="flex-1 md:w-65 md:flex-none"
+          inputRef={searchRef}
+          label={t("searchLabel")}
+          onValueChange={(query) => onChange({ ...filters, query })}
+          placeholder={t("names.search")}
+          tone="card"
+          value={filters.query}
+        />
+        <Modal
+          headerAction={
+            activeCount > 0 ? (
+              <button
+                className="hover:bg-muted text-primary h-9 rounded-lg px-3 font-semibold transition-colors"
+                onClick={() =>
+                  onChange({
+                    ...createLibraryFilters(),
+                    query: filters.query,
+                    sort: filters.sort,
+                  })
+                }
+                type="button"
+              >
+                {t("clearAll")}
+              </button>
+            ) : null
+          }
+          onOpenChange={setIsSheetOpen}
+          open={isSheetOpen}
+          title={t("filters")}
+          trigger={
+            <Button type="button" variant="surface">
+              <SlidersHorizontal aria-hidden="true" />
+              {t("filters")}
+              {activeCount > 0 ? (
+                <span className="bg-accent text-accent-foreground min-w-5 rounded-full px-1.25 text-center text-xs leading-5 font-bold">
+                  {activeCount}
+                </span>
+              ) : null}
+            </Button>
+          }
+          variant="sheet"
+        >
+          <GameFilters
+            filters={filters}
+            games={games}
+            onChange={onChange}
+            showFavorites={showFavorites}
+            showGameType={showGameType}
+            showPlayed={showPlayed}
+            showSort
+          />
+          <ModalFooter>
+            <Button
+              className="h-12.5 w-full"
+              onClick={() => setIsSheetOpen(false)}
+              type="button"
+            >
+              {t("showResults", { count: resultCount })}
+            </Button>
+          </ModalFooter>
+        </Modal>
+        {action}
+      </PageHeader>
+      <ActiveFilters filters={filters} onChange={onChange} />
     </>
   );
 }

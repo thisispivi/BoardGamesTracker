@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { LibraryPageSkeleton } from "@/components/organisms/LibraryPageSkeleton/LibraryPageSkeleton";
 
 /**
- * Shows the wishlist layout while its server data is loading.
+ * Outline of the wishlist while its games load.
  *
- * @returns A localized wishlist-page skeleton.
+ * @returns The page outline.
  */
 export default function Loading(): ReactNode {
-  const t = useTranslations("common");
-  return <LibraryPageSkeleton label={t("loadingWishlist")} />;
+  const t = useTranslations();
+  return <LibraryPageSkeleton title={t("wishlist.title")} />;
 }

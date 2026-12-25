@@ -2,6 +2,7 @@ import { CodeXml, Globe, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { buttonVariants } from "@/components/atoms/Button/Button";
 import { cn } from "@/utils/cn";
 
 /** The public demo of the application. */
@@ -17,8 +18,10 @@ const profileUrl = "https://github.com/thisispivi";
 const maintainerUrl = "https://linktree.pivi.dev/";
 
 /** Shared presentation of one external-link pill. */
-const linkClassName =
-  "hover:bg-muted hover:border-accent/50 flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition";
+const linkClassName = cn(
+  buttonVariants({ variant: "secondary" }),
+  "rounded-full",
+);
 
 /**
  * Draws the GitHub mark, which Lucide no longer ships as a brand icon.
@@ -29,7 +32,6 @@ function GithubMark(): ReactNode {
   return (
     <svg
       aria-hidden="true"
-      className="text-muted-foreground size-4 shrink-0"
       fill="currentColor"
       role="presentation"
       viewBox="0 0 16 16"
@@ -40,11 +42,6 @@ function GithubMark(): ReactNode {
   );
 }
 
-/** Placement of the external project links. */
-type ProjectLinksProps = {
-  className?: string;
-};
-
 /**
  * Links out to the source code and to the maintainer's profile and page.
  *
@@ -53,20 +50,17 @@ type ProjectLinksProps = {
  *
  * @returns The rendered external project links.
  */
-export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
+export function ProjectLinks(): ReactNode {
   const t = useTranslations("links");
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
+    <div className="flex flex-wrap gap-2">
       <a
         className={linkClassName}
         href={demoUrl}
         rel="noopener noreferrer"
         target="_blank"
       >
-        <Globe
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
+        <Globe aria-hidden="true" />
         {t("demo")}
         <span className="sr-only">{t("newTab")}</span>
       </a>
@@ -76,10 +70,7 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
         rel="noopener noreferrer"
         target="_blank"
       >
-        <CodeXml
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
+        <CodeXml aria-hidden="true" />
         {t("repository")}
         <span className="sr-only">{t("newTab")}</span>
       </a>
@@ -99,10 +90,7 @@ export function ProjectLinks({ className }: ProjectLinksProps): ReactNode {
         rel="noopener noreferrer"
         target="_blank"
       >
-        <UserRound
-          aria-hidden="true"
-          className="text-muted-foreground size-4 shrink-0"
-        />
+        <UserRound aria-hidden="true" />
         {t("maintainer")}
         <span className="sr-only">{t("newTab")}</span>
       </a>

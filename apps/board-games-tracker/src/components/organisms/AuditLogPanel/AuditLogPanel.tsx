@@ -42,7 +42,6 @@ export function AuditLogPanel({ initialPage }: AuditLogPanelProps): ReactNode {
 
   return (
     <PagedList
-      listClassName="filter-options"
       loadingLabel={t("admin.loading")}
       navigationLabel={t("admin.trail")}
       onPageChange={loadPage}
@@ -50,27 +49,29 @@ export function AuditLogPanel({ initialPage }: AuditLogPanelProps): ReactNode {
       pages={result.pages}
       pending={pending}
     >
-      {result.events.map((event) => (
-        <div
-          className="hover:bg-muted/60 grid gap-1 rounded-lg px-3 py-3 text-sm sm:grid-cols-[1fr_180px] sm:items-center"
-          key={event.id}
-        >
-          <div>
-            <strong>{event.action}</strong>
-            <span className="text-muted-foreground ml-2 text-xs">
-              {event.actorName ?? t("admin.system")} · {event.targetType}
+      <ul>
+        {result.events.map((event) => (
+          <li
+            className="flex flex-wrap items-baseline justify-between gap-x-4 py-2"
+            key={event.id}
+          >
+            <span className="min-w-0 wrap-anywhere">
+              <strong className="font-semibold">{event.action}</strong>{" "}
+              <span className="text-muted-foreground">
+                {event.actorName ?? t("admin.system")}, {event.targetType}
+              </span>
             </span>
-          </div>
-          <time className="text-muted-foreground text-xs sm:text-right">
-            {format.dateTime(new Date(event.createdAt), {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
-          </time>
-        </div>
-      ))}
+            <time className="text-muted-foreground">
+              {format.dateTime(new Date(event.createdAt), {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </time>
+          </li>
+        ))}
+      </ul>
       {result.events.length === 0 ? (
-        <p className="text-muted-foreground py-8 text-center text-sm">
+        <p className="text-muted-foreground py-8 text-center">
           {t("admin.noEvents")}
         </p>
       ) : null}

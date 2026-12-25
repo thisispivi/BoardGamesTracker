@@ -16,8 +16,13 @@ export const playerRangeBounds: NumberRange = { max: 12, min: 1 };
 /** Inclusive playtime bounds in minutes offered by the shared filter panel. */
 export const playtimeRangeBounds: NumberRange = { max: 360, min: 0 };
 
-/** Minute increment applied to the shared playtime range control. */
-export const playtimeRangeStep = 15;
+/** Playtimes, in minutes, the playtime control stops at. The last one also covers anything longer. */
+export const playtimeStops = [
+  0, 15, 30, 45, 60, 90, 120, 180, 240, 360,
+] as const;
+
+/** Largest table offered by the player control, which also covers any larger one. */
+export const largestTable = 8;
 
 /**
  * Reports whether a range still spans its full bounds and filters nothing out.
@@ -31,19 +36,28 @@ export function isFullRange(range: NumberRange, bounds: NumberRange): boolean {
 }
 
 /**
- * Constrains a range to its bounds while keeping the lower value below the upper one.
+ * Works out the player range after a table size is pressed.
  *
- * @param range - Range proposed by a slider or numeric input.
- * @param bounds - Inclusive bounds offered by the control.
- * @returns A range inside the bounds with ordered endpoints.
+ * The first press asks for exactly that many players, a second one on another
+ * size stretches to a range, and pressing the only chosen size again clears it.
+ * Once a range is set, the next press starts over.
+ *
+ * @param current - Range before the press; the full bounds when nothing is chosen.
+ * @param size - Pressed table size, where the largest also means anything above it.
+ * @returns The new range; the full bounds when the choice was cleared.
  */
-export function clampRange(
-  range: NumberRange,
-  bounds: NumberRange,
-): NumberRange {
-  const min = Math.min(Math.max(range.min, bounds.min), bounds.max);
-  const max = Math.min(Math.max(range.max, bounds.min), bounds.max);
-  return { max: Math.max(min, max), min: Math.min(min, max) };
+export function pickTableSize(current: NumberRange, size: number): NumberRange {
+  const upTo = (value: number): number =>
+    value >= largestTable ? playerRangeBounds.max : value;
+  const isSingle =
+    !isFullRange(current, playerRangeBounds) &&
+    current.max === upTo(current.min);
+  if (!isSingle) return { max: upTo(size), min: size };
+  if (current.min === size) return { ...playerRangeBounds };
+  return {
+    max: upTo(Math.max(current.min, size)),
+    min: Math.min(current.min, size),
+  };
 }
 
 /**
@@ -146,7 +160,8 @@ export function filterAndSortLibraryGames(
       (!playtimeActive ||
         (game.maxPlaytime > 0 &&
           game.maxPlaytime >= filters.playtime.min &&
-          game.maxPlaytime <= filters.playtime.max)) &&
+          (filters.playtime.max >= playtimeRangeBounds.max ||
+            game.maxPlaytime <= filters.playtime.max))) &&
       matchesWeight(game.weight, filters.weight) &&
       (filters.categories.length === 0 ||
         filters.categories.some((category) =>
@@ -203,37 +218,77 @@ export function filterAndSortLibraryGames(
   });
 }
 
-/** Facets a browsing surface exposes and therefore counts as active. */
-type ActiveFilterScope = {
-  favorites: boolean;
-  played: boolean;
-  query: boolean;
-};
+/**
+ * Clears one filter, or a single value of a list filter.
+ *
+ * @param filters - Current filter state.
+ * @param facet - Filter to clear.
+ * @param value - Category or mechanic to drop; the whole list when omitted.
+ * @returns The state without that filter.
+ */
+export function clearFilter(
+  filters: LibraryFilters,
+  facet: FilterFacet,
+  value?: string,
+): LibraryFilters {
+  if (
+    value !== undefined &&
+    (facet === "categories" || facet === "mechanics")
+  ) {
+    return {
+      ...filters,
+      [facet]: filters[facet].filter((entry) => entry !== value),
+    };
+  }
+  return { ...filters, [facet]: createLibraryFilters()[facet] };
+}
+
+/** One filter narrowing the list, and the value it holds for list filters. */
+type ActiveFilter = { facet: FilterFacet; value?: string };
+
+/** Filters that narrow a library beyond its search text. */
+export type FilterFacet = Exclude<keyof LibraryFilters, "query" | "sort">;
+
+/** Filters a browsing surface leaves out. */
+type HiddenFacets = readonly FilterFacet[];
 
 /**
- * Counts the facets currently narrowing a library view.
+ * Lists the filters currently narrowing a library, one entry per chosen value.
  *
- * Ordering is deliberately excluded because sorting hides nothing, and facets
- * a surface does not expose are ignored so its badge can never report a filter
- * the user cannot see or clear.
+ * Search and ordering are left out because both are always visible on their
+ * own. Facets a surface does not offer are skipped, so it can never report a
+ * filter the user cannot see or clear.
  *
- * @param filters - Current search, facet, and ordering choices.
- * @param scope - Facets the calling surface actually renders.
- * @returns The number of facets excluding at least one game.
+ * @param filters - Current filter state.
+ * @param hidden - Facets the surface does not offer.
+ * @returns The active filters in the order the panel shows them.
  */
-export function countActiveFilters(
+export function listActiveFilters(
   filters: LibraryFilters,
-  scope: ActiveFilterScope,
-): number {
-  return [
-    scope.query && filters.query.trim().length > 0,
-    !isFullRange(filters.players, playerRangeBounds),
-    !isFullRange(filters.playtime, playtimeRangeBounds),
-    filters.weight !== "all",
-    filters.gameType !== "all",
-    filters.categories.length > 0,
-    filters.mechanics.length > 0,
-    scope.favorites && filters.favoriteFilter !== "all",
-    scope.played && filters.playedFilter !== "all",
-  ].filter(Boolean).length;
+  hidden: HiddenFacets = [],
+): ActiveFilter[] {
+  const active: ActiveFilter[] = [];
+  if (!isFullRange(filters.players, playerRangeBounds)) {
+    active.push({ facet: "players" });
+  }
+  if (!isFullRange(filters.playtime, playtimeRangeBounds)) {
+    active.push({ facet: "playtime" });
+  }
+  if (filters.weight !== "all") active.push({ facet: "weight" });
+  if (filters.playedFilter !== "all") active.push({ facet: "playedFilter" });
+  if (filters.favoriteFilter !== "all") {
+    active.push({ facet: "favoriteFilter" });
+  }
+  if (filters.gameType !== "all") active.push({ facet: "gameType" });
+  active.push(
+    ...filters.categories.map((value): ActiveFilter => ({
+      facet: "categories",
+      value,
+    })),
+    ...filters.mechanics.map((value): ActiveFilter => ({
+      facet: "mechanics",
+      value,
+    })),
+  );
+  return active.filter(({ facet }) => !hidden.includes(facet));
 }

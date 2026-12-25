@@ -1,70 +1,54 @@
 import messages from "@messages/en.json";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
 import { ShelfPulse } from "@/components/organisms/ShelfPulse/ShelfPulse";
 import type { HomeSummary } from "@/core";
-import { createLibraryGame } from "@/test/collectionGame";
 
 const summary: HomeSummary = {
   baseGames: 30,
   expansions: 4,
-  favorites: 1,
-  heaviestGame: null,
+  favoriteGames: [],
   playedBaseGames: 12,
   recentlyAdded: [],
-  showcase: [],
   totalSpent: 412.5,
   unplayed: [],
   wishlist: [],
   wishlistGames: 0,
 };
 
+/** Longest wait for the figures to finish counting up, in milliseconds. */
+const countLimit = { timeout: 3000 };
+
 /**
  * Renders the summary in English with a euro currency.
- *
- * @param overrides - Snapshot fields that differ from the sample shelf.
- * @returns The rendering result.
  */
-function renderPulse(overrides: Partial<HomeSummary> = {}) {
-  return render(
+function renderPulse() {
+  render(
     <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-      <ShelfPulse currency="EUR" summary={{ ...summary, ...overrides }} />
+      <ShelfPulse currency="EUR" summary={summary} />
     </NextIntlClientProvider>,
   );
 }
 
 describe("ShelfPulse", () => {
-  it("states played base games against every base game", () => {
-    renderPulse();
-
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("of 30")).toBeInTheDocument();
-    expect(screen.getByText("base games played")).toBeInTheDocument();
-    expect(screen.getByText("1 favorite")).toBeInTheDocument();
-  });
-
-  it("explains the empty tile until a game has a complexity rating", () => {
+  it("states played base games against every base game", async () => {
     renderPulse();
 
     expect(
-      screen.getByText(
-        "Complexity ratings show up here once your games have them.",
-      ),
+      await screen.findByRole("heading", { name: /12.*30/ }, countLimit),
     ).toBeInTheDocument();
   });
 
-  it("names the heaviest game with its weight", () => {
-    renderPulse({
-      heaviestGame: createLibraryGame({
-        bggId: 2,
-        name: "Brass",
-        weight: 3.9,
-      }),
-    });
+  it("counts base games and expansions apart, and what they cost", async () => {
+    renderPulse();
 
-    expect(screen.getByText("Brass")).toBeInTheDocument();
-    expect(screen.getByText("3.90 / 5")).toBeInTheDocument();
+    const figure = (name: string) => screen.getByText(name).parentElement;
+    await waitFor(() => {
+      expect(figure(messages.dashboard.games)).toHaveTextContent("30");
+      expect(figure(messages.dashboard.expansions)).toHaveTextContent("4");
+      expect(figure(messages.dashboard.spent)).toHaveTextContent("€412.50");
+    }, countLimit);
   });
 });

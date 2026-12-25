@@ -1,51 +1,33 @@
 import type { ReactNode } from "react";
 
 import { GameCardSkeleton } from "@/components/atoms/GameCardSkeleton/GameCardSkeleton";
+import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
+import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { SkeletonRegion } from "@/components/atoms/SkeletonRegion/SkeletonRegion";
 
-/** Accessible label announced while a library route streams its content. */
+/** Title of the library that is loading. */
 type LibraryPageSkeletonProps = {
-  label: string;
+  title: string;
 };
 
 /**
- * Reserves the page header, filter panel, and first card rows during navigation.
- *
- * @param root0 - Props.
- * @param root0.label - Localized loading text announced to assistive technology.
- * @returns A non-interactive skeleton matching the eventual library layout.
+ * Outline of a library page: its title, search, filters, and first cards.
  */
 export function LibraryPageSkeleton({
-  label,
+  title,
 }: LibraryPageSkeletonProps): ReactNode {
   return (
-    <div aria-busy="true" aria-label={label} role="status">
-      <span className="sr-only">{label}</span>
-      <div aria-hidden="true" className="animate-pulse">
-        <header className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-          <div className="w-full max-w-xl min-w-0 space-y-3">
-            <div className="bg-muted h-3 w-24 rounded" />
-            <div className="bg-muted h-10 w-64 max-w-full rounded-lg" />
-            <div className="bg-muted h-4 w-80 max-w-full rounded" />
-          </div>
-          <div className="bg-muted h-11 w-32 shrink-0 rounded-full" />
-        </header>
-        <section className="bg-card mb-8 rounded-xl border p-4 shadow-sm">
-          <div className="bg-muted mb-5 h-5 w-28 rounded" />
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div className="space-y-2" key={index}>
-                <div className="bg-muted h-3 w-20 rounded" />
-                <div className="bg-muted h-11 rounded-lg" />
-              </div>
-            ))}
-          </div>
-        </section>
-        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <GameCardSkeleton key={index} />
-          ))}
-        </div>
-      </div>
-    </div>
+    <SkeletonRegion>
+      <PageHeader title={title}>
+        <div className="bg-card h-11 flex-1 rounded-lg md:w-65 md:flex-none" />
+        <div className="bg-card h-11 w-26 rounded-lg" />
+        <div className="bg-muted-strong h-11 w-34 rounded-lg" />
+      </PageHeader>
+      <LibraryGrid>
+        {Array.from({ length: 12 }, (_, index) => (
+          <GameCardSkeleton key={index} />
+        ))}
+      </LibraryGrid>
+    </SkeletonRegion>
   );
 }

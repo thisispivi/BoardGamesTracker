@@ -8,8 +8,11 @@ import type { ReactNode } from "react";
 
 import { Providers } from "@/components/templates/Providers/Providers";
 import { env } from "@/env";
+import { cn } from "@/utils/cn";
 import { isAppTheme } from "@/utils/theme";
 import { appViewport } from "@/utils/viewport";
+
+import { appFont } from "./font";
 
 /**
  * Global metadata for search engines and browser integrations.
@@ -49,7 +52,7 @@ export default async function RootLayout({
 
   return (
     <html
-      className={theme === "dark" ? "dark" : undefined}
+      className={cn(appFont.variable, theme === "dark" && "dark")}
       data-scroll-behavior="smooth"
       lang={locale}
       style={theme ? { colorScheme: theme } : undefined}
@@ -57,9 +60,7 @@ export default async function RootLayout({
     >
       <body>
         <NextIntlClientProvider>
-          <Providers initialTheme={theme} nonce={nonce}>
-            {children}
-          </Providers>
+          <Providers nonce={nonce}>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

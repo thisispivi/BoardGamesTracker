@@ -199,6 +199,7 @@ export async function discoverBoardGameImages(
  *
  * @param query - The trimmed, non-empty text supplied by the user.
  * @returns The ranked candidates, without artwork.
+ * @throws {Error} When neither engine could be asked, so an outage never reads as "no games found".
  */
 export async function searchViaSearxng(
   query: string,
@@ -230,21 +231,22 @@ export async function searchViaSearxng(
   }
 
   const discovered = new Map<number, DiscoveredGame>();
-  collect(
-    await requestResults(
-      `site:boardgamegeek.com/boardgame ${query}`,
-      undefined,
-      primaryEngine,
-    ).catch(() => []),
-    discovered,
-  );
+  const primary = await requestResults(
+    `site:boardgamegeek.com/boardgame ${query}`,
+    undefined,
+    primaryEngine,
+  ).catch(() => null);
+  collect(primary ?? [], discovered);
   if (discovered.size === 0) {
     collect(
       await requestResults(
         `BoardGameGeek ${query}`,
         undefined,
         fallbackEngine,
-      ).catch(() => []),
+      ).catch((error: unknown) => {
+        if (primary === null) throw error;
+        return [];
+      }),
       discovered,
     );
   }

@@ -1,11 +1,11 @@
 "use client";
 
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
-import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
+import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 
 /** Properties that configure a destructive-action confirmation dialog. */
 type ConfirmDialogProps = {
@@ -87,24 +87,20 @@ export function ConfirmDialog({
         </TriggerWithTooltip>
       ) : null}
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="dialog-overlay fixed inset-0 z-90 bg-black/55 backdrop-blur-sm" />
-        <AlertDialog.Content className="dialog-content bg-card fixed top-1/2 left-1/2 z-91 w-[calc(100%-2rem)] max-w-md rounded-xl border p-6 shadow-2xl sm:p-8">
-          <span className="bg-danger/10 text-danger grid size-12 place-items-center rounded-lg">
-            <TriangleAlert className="size-5" />
-          </span>
-          <AlertDialog.Title className="font-display mt-5 text-2xl font-bold">
+        <AlertDialog.Overlay className="overlay fixed inset-0 z-90" />
+        <AlertDialog.Content className="modal-content bg-card fixed inset-x-0 bottom-0 z-91 max-h-[90dvh] overflow-y-auto rounded-t-3xl p-5.5 focus:outline-none md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-3xl">
+          <AlertDialog.Title className="text-primary text-[1.375rem] leading-tight font-bold tracking-tight wrap-anywhere">
             {title}
           </AlertDialog.Title>
-          <AlertDialog.Description className="text-muted-foreground mt-3 text-sm leading-6">
+          <AlertDialog.Description className="text-muted-foreground mt-1.5">
             {description}
           </AlertDialog.Description>
-          <form action={action} className="mt-7 space-y-5">
+          <form action={action} className="mt-5 space-y-5">
             {Object.entries(fields).map(([name, value]) => (
               <input key={name} name={name} type="hidden" value={value} />
             ))}
             {passwordLabel ? (
-              <label className="block text-sm font-bold">
-                <span className="mb-2 block">{passwordLabel}</span>
+              <LabeledField label={passwordLabel}>
                 <input
                   autoComplete="current-password"
                   className="field-input"
@@ -113,9 +109,9 @@ export function ConfirmDialog({
                   required
                   type="password"
                 />
-              </label>
+              </LabeledField>
             ) : null}
-            <div className="flex flex-wrap justify-end gap-2 border-t pt-5">
+            <div className="flex flex-wrap justify-end gap-2 *:grow md:*:grow-0">
               <AlertDialog.Cancel asChild>
                 <Button type="button" variant="secondary">
                   {cancelLabel}

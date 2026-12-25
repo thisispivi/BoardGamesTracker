@@ -4,12 +4,13 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { CollectionCost } from "@/components/atoms/CollectionCost/CollectionCost";
-import { FavoriteControl } from "@/components/molecules/FavoriteControl/FavoriteControl";
 import { GameArtworkLink } from "@/components/molecules/GameArtworkLink/GameArtworkLink";
 import { GameTitle } from "@/components/molecules/GameTitle/GameTitle";
-import { PlayedControl } from "@/components/molecules/PlayedControl/PlayedControl";
+import { GameToggle } from "@/components/molecules/GameToggle/GameToggle";
 import { GameActionsMenu } from "@/components/organisms/GameActionsMenu/GameActionsMenu";
 import type { LibraryGame } from "@/core";
+import { useRemoveGame } from "@/hooks/useRemoveGame";
+import { cn } from "@/utils/cn";
 
 /** Game, currency, and permissions used by one expansion row. */
 type ExpansionRowProps = {
@@ -20,34 +21,39 @@ type ExpansionRowProps = {
 
 /**
  * Compact expansion line showing artwork, year, price, and its own actions.
- *
- * @param root0 - Props.
- * @param root0.currency - ISO currency code used to format monetary values.
- * @param root0.game - Expansion record displayed or changed by the component.
- * @param root0.readOnly - Whether mutation controls must be omitted.
- * @returns The rendered expansion row.
  */
 export function ExpansionRow({
   currency,
   game,
   readOnly,
 }: ExpansionRowProps): ReactNode {
-  const t = useTranslations();
+  const t = useTranslations("common");
+  const { isRemoved, remove } = useRemoveGame(game);
   return (
-    <div className="hover:bg-card flex items-center gap-2.5 rounded-lg p-1 transition">
-      <GameArtworkLink className="w-10 sm:w-11" game={game} />
+    <div
+      className={cn(
+        "flex items-center gap-3 py-1.5 pl-1 transition duration-280",
+        isRemoved && "scale-94 opacity-0",
+      )}
+      inert={isRemoved}
+    >
+      <GameArtworkLink className="size-10.5" game={game} />
       <div className="min-w-0 flex-1">
-        <GameTitle as="p" className="text-xs font-semibold" name={game.name} />
-        <p className="text-muted-foreground mt-0.5 flex items-center gap-1 truncate text-[0.6875rem]">
-          <span>{game.yearPublished ?? t("common.yearUnknown")}</span>
+        <GameTitle
+          as="h3"
+          className="text-sm leading-tight font-bold"
+          name={game.name}
+        />
+        <p className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2.25 text-[0.8125rem]">
+          <span>{game.yearPublished ?? t("yearUnknown")}</span>
           <CollectionCost currency={currency} game={game} />
         </p>
       </div>
       {readOnly ? null : (
-        <div className="flex shrink-0 items-center">
-          <FavoriteControl game={game} />
-          <PlayedControl game={game} />
-          <GameActionsMenu currency={currency} game={game} />
+        <div className="flex shrink-0">
+          <GameToggle game={game} kind="favorite" />
+          <GameToggle game={game} kind="played" />
+          <GameActionsMenu currency={currency} game={game} onRemove={remove} />
         </div>
       )}
     </div>

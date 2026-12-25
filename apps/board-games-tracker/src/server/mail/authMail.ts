@@ -5,6 +5,7 @@ import { env } from "@/env";
 import { log } from "@/server/logger";
 import { sendTransactionalMail } from "@/server/mail/sender";
 import { buildTransactionalMail, getMailLocale } from "@/server/mail/templates";
+import { getDisplayPreferences } from "@/server/preferences/preferences";
 import { normalizeMailActionUrl } from "@/utils/mailActionUrl";
 
 /** Values supplied by Better Auth for an account-action message. */
@@ -15,10 +16,14 @@ type AuthActionMailInput = {
   recipient: string;
   request?: Request;
   url: string;
+  userId: string;
 };
 
 /**
- * Validates and delivers one localized Better Auth action message.
+ * Validates and delivers one Better Auth action message.
+ *
+ * The language and appearance saved on the account win; the request only decides
+ * the language of an account that never picked one.
  *
  * @param input - Better Auth recipient and signed action details.
  * @returns A promise that resolves after the delivery attempt finishes.
@@ -36,12 +41,14 @@ export async function sendAuthActionMail(
     return;
   }
 
+  const display = await getDisplayPreferences(input.userId);
   const mail = await buildTransactionalMail({
     actionUrl,
     appUrl: env.NEXT_PUBLIC_APP_URL,
     kind: input.kind,
-    locale: getMailLocale(input.request),
+    locale: display.locale ?? getMailLocale(input.request),
     name: input.name,
+    theme: display.theme ?? "system",
     ...(input.newEmail === undefined ? {} : { newEmail: input.newEmail }),
   });
   await sendTransactionalMail(input.recipient, mail);
