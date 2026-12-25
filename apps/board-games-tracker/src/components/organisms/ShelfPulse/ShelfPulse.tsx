@@ -75,24 +75,25 @@ export function ShelfPulse({ currency, summary }: ShelfPulseProps): ReactNode {
         </div>
       </section>
 
-      <dl
+      <div
         aria-label={t("glanceTitle")}
         className="grid gap-3 *:min-w-0 md:contents"
+        role="group"
       >
-        <div className="bg-card grid grid-cols-2 items-center gap-3 rounded-2xl p-4.5 md:p-5.5">
+        <dl className="bg-card grid grid-cols-2 items-center gap-3 rounded-2xl p-4.5 md:p-5.5">
           <Figure icon={Dices} label={t("games")}>
             <CountUp format={formatCount} value={baseGames} />
           </Figure>
           <Figure icon={Puzzle} label={t("expansions")}>
             <CountUp format={formatCount} value={expansions} />
           </Figure>
-        </div>
-        <div className="bg-card grid items-center rounded-2xl p-4.5 md:p-5.5">
+        </dl>
+        <dl className="bg-card grid items-center rounded-2xl p-4.5 md:p-5.5">
           <Figure icon={Wallet} isAccent label={t("spent")}>
             <CountUp format={formatCurrency} value={totalSpent} />
           </Figure>
-        </div>
-      </dl>
+        </dl>
+      </div>
     </div>
   );
 }

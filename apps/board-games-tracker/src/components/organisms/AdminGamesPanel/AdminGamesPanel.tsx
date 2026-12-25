@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useActionState,
   useEffect,
+  useEffectEvent,
   useState,
   useTransition,
 } from "react";
@@ -422,6 +423,7 @@ export function AdminGamesPanel({
   const [result, setResult] = useState(initialPage);
   const [appliedQuery, setAppliedQuery] = useState("");
   const [editing, setEditing] = useState<AdminGame | null>(null);
+  const [catalogRefreshes, setCatalogRefreshes] = useState(0);
   const [pending, startTransition] = useTransition();
   const loadErrorMessage = t("adminGames.loadError");
 
@@ -458,9 +460,18 @@ export function AdminGamesPanel({
     return () => window.clearTimeout(timeout);
   }, [appliedQuery, loadErrorMessage, query]);
 
+  const reloadCurrentPage = useEffectEvent(() =>
+    loadPage(result.page, appliedQuery),
+  );
+  useEffect(() => {
+    if (catalogRefreshes > 0) reloadCurrentPage();
+  }, [catalogRefreshes]);
+
   return (
     <>
-      <CatalogHeader onFinished={() => loadPage(result.page, query)} />
+      <CatalogHeader
+        onFinished={() => setCatalogRefreshes((count) => count + 1)}
+      />
       <SearchField
         className="mb-3"
         label={t("adminGames.searchLabel")}

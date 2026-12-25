@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { Logo } from "@/components/atoms/Logo/Logo";
+import { SkipLink } from "@/components/atoms/SkipLink/SkipLink";
 import { AppNavigation } from "@/components/organisms/AppNavigation/AppNavigation";
 import { MobileMenu } from "@/components/organisms/MobileMenu/MobileMenu";
 import type { LibraryCounts, ShellAccount } from "@/core";
@@ -27,6 +28,7 @@ export function AppShell({
 }: AppShellProps): ReactNode {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[4.75rem_minmax(0,1fr)] lg:grid-cols-[13.75rem_minmax(0,1fr)]">
+      <SkipLink targetId="content" />
       <aside className="bg-side text-side-foreground sticky top-0 z-30 hidden h-dvh flex-col px-3.5 pt-5.5 pb-4 [--nav-gap:0.25rem] md:flex">
         <Logo className="mb-6 px-1 lg:hidden" compact />
         <Logo className="mb-6 px-2 max-lg:hidden" />
@@ -47,7 +49,11 @@ export function AppShell({
         </Link>
         <MobileMenu account={account} counts={counts} />
       </header>
-      <main className="isolate w-full max-w-370 min-w-0 px-3 pt-4.5 pb-11 md:px-5 md:pt-5.5 md:pb-14 lg:px-7 lg:pt-6.5 lg:pb-16">
+      <main
+        className="isolate w-full max-w-370 min-w-0 px-3 pt-4.5 pb-11 outline-none md:px-5 md:pt-5.5 md:pb-14 lg:px-7 lg:pt-6.5 lg:pb-16"
+        id="content"
+        tabIndex={-1}
+      >
         {children}
       </main>
     </div>

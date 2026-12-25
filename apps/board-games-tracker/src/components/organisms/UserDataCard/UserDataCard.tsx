@@ -15,6 +15,9 @@ import { userDataImportResponseSchema } from "@/core";
 
 const formats = ["json", "csv", "xlsx", "sql"] as const;
 
+/** Longest wait for an import, which reads BoardGameGeek for about a minute, in milliseconds. */
+const importTimeoutMs = 180_000;
+
 /**
  * Export and restore controls for the current user's portable app data.
  */
@@ -38,6 +41,7 @@ export function UserDataCard(): ReactNode {
       const response = await fetch("/api/user-data", {
         method: "POST",
         body,
+        signal: AbortSignal.timeout(importTimeoutMs),
       });
       const payload = userDataImportResponseSchema.safeParse(
         await response.json(),
@@ -65,7 +69,7 @@ export function UserDataCard(): ReactNode {
       }
       router.refresh();
     } catch {
-      toast.error(t("invalid"));
+      toast.error(t("serverError"));
     } finally {
       setImporting(false);
     }

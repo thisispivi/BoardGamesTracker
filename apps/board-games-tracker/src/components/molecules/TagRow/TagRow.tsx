@@ -106,7 +106,7 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
           tag={{ label: `+${tags.length}`, tone: "category" }}
         />
       </div>
-      <div className="flex min-w-0 flex-nowrap gap-1.25 overflow-hidden">
+      <div className="-my-1 flex min-w-0 flex-nowrap gap-1.25 overflow-hidden py-1">
         {visible.map((tag) => (
           <TagPill className="shrink-0" key={tag.label} tag={tag} />
         ))}
@@ -128,7 +128,7 @@ export function TagRow({ className, tags }: TagRowProps): ReactNode {
           >
             <button
               aria-label={t("moreTags", { count: hidden })}
-              className="text-muted-foreground hover:text-primary shrink-0 rounded-sm px-1 text-xs leading-5 font-semibold transition-colors"
+              className="text-muted-foreground hover:text-primary relative shrink-0 rounded-sm px-1 text-xs leading-5 font-semibold transition-colors after:absolute after:-inset-1"
               type="button"
             >
               +{hidden}
