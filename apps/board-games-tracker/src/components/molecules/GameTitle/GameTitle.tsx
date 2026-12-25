@@ -7,16 +7,15 @@ import { cn } from "@/utils/cn";
 
 /** Game name, its typography, and the element that carries it. */
 type GameTitleProps = {
-  as?: "h2" | "p";
+  as?: "h2" | "h3";
   className?: string;
   name: string;
 };
 
 /**
- * Shows a game name on one line, revealing the whole of it when it is clipped.
+ * Shows a game name on up to two lines, revealing the whole of it when it is clipped.
  *
- * Every card then reserves the same height for its title, whatever the length
- * of the name. Clipping is a layout decision only: the element always holds the
+ * Clipping is a layout decision only: the element always holds the
  * complete name, so assistive technology reads it whether or not it fits.
  *
  * @param root0 - Props.
@@ -35,14 +34,17 @@ export function GameTitle({
   const measureName = useCallback((element: HTMLElement | null) => {
     if (!element) return;
     const observer = new ResizeObserver(() =>
-      setClipped(element.scrollWidth > element.clientWidth),
+      setClipped(element.scrollHeight > element.clientHeight + 1),
     );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   const title = (
-    <Element className={cn("min-w-0 truncate", className)} ref={measureName}>
+    <Element
+      className={cn("line-clamp-2 min-w-0 wrap-anywhere", className)}
+      ref={measureName}
+    >
       {name}
     </Element>
   );

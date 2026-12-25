@@ -1,10 +1,10 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
-import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
+import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
+import { NoMatches } from "@/components/molecules/NoMatches/NoMatches";
 import { GameCardShell } from "@/components/organisms/GameCardShell/GameCardShell";
 import { LibraryControls } from "@/components/organisms/LibraryControls/LibraryControls";
 import type { LibraryGame } from "@/core";
@@ -38,15 +38,22 @@ export function DemoWishlistBrowser({
 
   return (
     <>
-      <LibraryControls filters={filters} games={games} onChange={setFilters} />
+      <LibraryControls
+        filters={filters}
+        games={games}
+        onChange={setFilters}
+        resultCount={filtered.length}
+        title={t("wishlist.title")}
+        total={games.length}
+      />
       {filtered.length > 0 ? (
-        <div className="grid items-start gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <LibraryGrid>
           {filtered.map((game, index) => (
-            <GameCardShell eager={index < 3} game={game} key={game.id} />
+            <GameCardShell game={game} index={index} key={game.id} />
           ))}
-        </div>
+        </LibraryGrid>
       ) : (
-        <EmptyState description={t("wishlist.noMatches")} icon={Search} />
+        <NoMatches onReset={() => setFilters(createLibraryFilters())} />
       )}
     </>
   );

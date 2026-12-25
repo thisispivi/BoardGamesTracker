@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { LibraryFilters, LibraryGame } from "@/core";
 import {
-  clampRange,
-  countActiveFilters,
+  clearFilter,
   createLibraryFilters,
   filterAndSortLibraryGames,
   isFullRange,
+  listActiveFilters,
+  pickTableSize,
   playerRangeBounds,
-  playtimeRangeBounds,
 } from "@/utils/libraryFilters";
 
 /**
@@ -204,69 +204,71 @@ describe("range helpers", () => {
     expect(isFullRange(playerRangeBounds, playerRangeBounds)).toBe(true);
     expect(isFullRange({ max: 4, min: 1 }, playerRangeBounds)).toBe(false);
   });
+});
 
-  it("clamps out-of-bounds endpoints back inside the offered range", () => {
-    expect(clampRange({ max: 900, min: -30 }, playtimeRangeBounds)).toEqual(
-      playtimeRangeBounds,
-    );
+describe("pickTableSize", () => {
+  it("asks for one table size, stretches to a range, then starts over", () => {
+    const single = pickTableSize(playerRangeBounds, 4);
+    expect(single).toEqual({ max: 4, min: 4 });
+    const range = pickTableSize(single, 2);
+    expect(range).toEqual({ max: 4, min: 2 });
+    expect(pickTableSize(range, 3)).toEqual({ max: 3, min: 3 });
   });
 
-  it("reorders endpoints when the lower one overtakes the upper one", () => {
-    expect(clampRange({ max: 2, min: 9 }, playerRangeBounds)).toEqual({
-      max: 9,
-      min: 2,
+  it("clears the only chosen size when it is pressed again", () => {
+    expect(pickTableSize({ max: 4, min: 4 }, 4)).toEqual(playerRangeBounds);
+  });
+
+  it("reads the largest size as that many players or more", () => {
+    const largest = pickTableSize(playerRangeBounds, 8);
+    expect(largest).toEqual({ max: playerRangeBounds.max, min: 8 });
+    expect(pickTableSize(largest, 8)).toEqual(playerRangeBounds);
+    expect(pickTableSize(largest, 5)).toEqual({
+      max: playerRangeBounds.max,
+      min: 5,
     });
   });
 });
 
-describe("countActiveFilters", () => {
-  it("counts nothing for a freshly created filter state", () => {
-    expect(
-      countActiveFilters(createLibraryFilters(), {
-        favorites: true,
-        played: true,
-        query: true,
-      }),
-    ).toBe(0);
+describe("active filters", () => {
+  const filters: LibraryFilters = {
+    ...createLibraryFilters(),
+    categories: ["Economic", "Fantasy"],
+    favoriteFilter: "yes",
+    players: { max: 4, min: 3 },
+    query: "root",
+    sort: "weightDescending",
+    weight: "heavy",
+  };
+
+  it("lists nothing for a freshly created filter state", () => {
+    expect(listActiveFilters(createLibraryFilters())).toEqual([]);
   });
 
-  it("ignores ordering and facets the surface does not expose", () => {
-    const filters: LibraryFilters = {
-      ...createLibraryFilters(),
-      favoriteFilter: "yes",
-      playedFilter: "no",
-      query: "  root  ",
-      sort: "weightDescending",
-    };
-    expect(
-      countActiveFilters(filters, {
-        favorites: false,
-        played: false,
-        query: false,
-      }),
-    ).toBe(0);
-    expect(
-      countActiveFilters(filters, {
-        favorites: true,
-        played: true,
-        query: true,
-      }),
-    ).toBe(3);
+  it("lists every chosen value but neither search nor ordering", () => {
+    expect(listActiveFilters(filters)).toEqual([
+      { facet: "players" },
+      { facet: "weight" },
+      { facet: "favoriteFilter" },
+      { facet: "categories", value: "Economic" },
+      { facet: "categories", value: "Fantasy" },
+    ]);
   });
 
-  it("counts a narrowed range but not a blank search", () => {
-    const filters: LibraryFilters = {
-      ...createLibraryFilters(),
-      players: { max: 4, min: 3 },
-      query: "   ",
-      weight: "heavy",
-    };
+  it("skips the filters a surface does not offer", () => {
     expect(
-      countActiveFilters(filters, {
-        favorites: true,
-        played: true,
-        query: true,
-      }),
-    ).toBe(2);
+      listActiveFilters(filters, ["favoriteFilter", "categories"]),
+    ).toEqual([{ facet: "players" }, { facet: "weight" }]);
+  });
+
+  it("clears one filter, or one value of a list filter", () => {
+    expect(clearFilter(filters, "players").players).toEqual(playerRangeBounds);
+    expect(clearFilter(filters, "categories", "Fantasy").categories).toEqual([
+      "Economic",
+    ]);
+    expect(clearFilter(filters, "categories").categories).toEqual([]);
+    expect(clearFilter(filters, "weight").categories).toEqual(
+      filters.categories,
+    );
   });
 });

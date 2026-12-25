@@ -14,15 +14,15 @@ import { cn } from "@/utils/cn";
 export default async function NotFound(): Promise<ReactNode> {
   const t = await getTranslations("notFound");
   return (
-    <AuthShell className="max-w-lg text-center">
-      <p className="text-primary text-sm font-bold tracking-[0.2em] uppercase">
-        {t("eyebrow")}
-      </p>
-      <h1 className="font-display mt-4 text-5xl font-bold tracking-tight">
+    <AuthShell>
+      <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
         {t("title")}
       </h1>
-      <p className="text-muted-foreground mt-5">{t("body")}</p>
-      <Link className={cn(buttonVariants({ size: "lg" }), "mt-8")} href="/">
+      <p className="text-muted-foreground mt-2">{t("body")}</p>
+      <Link
+        className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full")}
+        href="/"
+      >
         {t("home")}
       </Link>
     </AuthShell>

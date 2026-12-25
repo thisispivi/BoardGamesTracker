@@ -3,7 +3,7 @@
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import type { ReactNode } from "react";
 
-/** Properties that configure an accessible explanatory tooltip. */
+/** Element that triggers a tooltip and the content it reveals. */
 type TooltipProps = {
   children: React.ReactElement;
   content: React.ReactNode;
@@ -11,11 +11,6 @@ type TooltipProps = {
 
 /**
  * Accessible themed tooltip with consistent timing, spacing, and animation.
- *
- * @param root0 - Props.
- * @param root0.children - Content rendered inside the component.
- * @param root0.content - Content displayed inside the tooltip.
- * @returns The rendered tooltip.
  */
 export function Tooltip({ children, content }: TooltipProps): ReactNode {
   return (
@@ -24,13 +19,12 @@ export function Tooltip({ children, content }: TooltipProps): ReactNode {
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
-            className="popover-content bg-card text-card-foreground z-100 max-w-72 rounded-lg border px-3.5 py-2.5 text-xs leading-5 shadow-2xl"
-            collisionPadding={12}
+            className="float-content bg-foreground text-background z-120 max-w-72 rounded-md px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold"
+            collisionPadding={8}
             side="top"
             sideOffset={8}
           >
             {content}
-            <TooltipPrimitive.Arrow className="fill-card" />
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
       </TooltipPrimitive.Root>

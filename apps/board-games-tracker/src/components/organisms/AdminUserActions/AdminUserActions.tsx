@@ -3,7 +3,6 @@
 import {
   Check,
   KeyRound,
-  LoaderCircle,
   Shield,
   Trash2,
   UserRoundCheck,
@@ -13,7 +12,8 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
+import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
+import { IconButton } from "@/components/atoms/IconButton/IconButton";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
 import {
   createPasswordResetLinkAction,
@@ -21,7 +21,6 @@ import {
   toggleUserBanAction,
   updateUserRoleAction,
 } from "@/server/actions/admin";
-import { cn } from "@/utils/cn";
 
 /** Administrative user record accepted by account-management controls. */
 type ManagedUser = { id: string; name: string; role: string; banned: boolean };
@@ -46,6 +45,7 @@ export function AdminUserActions({
 }: AdminUserActionsProps): ReactNode {
   const t = useTranslations();
   const [copied, setCopied] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [issuing, startIssuing] = useTransition();
 
   /**
@@ -71,11 +71,7 @@ export function AdminUserActions({
   }
 
   if (isSelf) {
-    return (
-      <span className="text-muted-foreground block text-right text-xs">
-        {t("admin.current")}
-      </span>
-    );
+    return <span className="text-muted-foreground">{t("admin.current")}</span>;
   }
 
   const roleLabel =
@@ -83,29 +79,21 @@ export function AdminUserActions({
   const banLabel = user.banned ? t("admin.restore") : t("admin.ban");
 
   return (
-    <div className="flex justify-end gap-1">
-      <Tooltip content={t("admin.resetPasswordHint")}>
-        <button
-          aria-label={t("admin.resetPassword")}
-          className={cn(
-            "rounded-md p-2 transition disabled:opacity-50",
-            copied
-              ? "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-muted hover:text-primary",
-          )}
-          disabled={issuing}
-          onClick={copyResetLink}
-          type="button"
-        >
-          {issuing ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : copied ? (
-            <Check className="size-4" />
-          ) : (
-            <KeyRound className="size-4" />
-          )}
-        </button>
-      </Tooltip>
+    <div className="-ml-2.5 flex lg:ml-0">
+      <IconButton
+        disabled={issuing}
+        hint={t("admin.resetPasswordHint")}
+        label={t("admin.resetPassword")}
+        onClick={copyResetLink}
+      >
+        {issuing ? (
+          <AppSpinner className="size-4.5" label={t("common.loading")} />
+        ) : copied ? (
+          <Check aria-hidden="true" />
+        ) : (
+          <KeyRound aria-hidden="true" />
+        )}
+      </IconButton>
       <form action={updateUserRoleAction}>
         <input name="userId" type="hidden" value={user.id} />
         <input
@@ -113,50 +101,38 @@ export function AdminUserActions({
           type="hidden"
           value={user.role === "admin" ? "user" : "admin"}
         />
-        <Tooltip content={roleLabel}>
-          <button
-            aria-label={roleLabel}
-            className="text-muted-foreground hover:bg-muted hover:text-primary rounded-md p-2"
-            type="submit"
-          >
-            <Shield className="size-4" />
-          </button>
-        </Tooltip>
+        <IconButton label={roleLabel} type="submit">
+          <Shield aria-hidden="true" />
+        </IconButton>
       </form>
       <form action={toggleUserBanAction}>
         <input name="userId" type="hidden" value={user.id} />
         <input name="banned" type="hidden" value={String(!user.banned)} />
-        <Tooltip content={banLabel}>
-          <button
-            aria-label={banLabel}
-            className="text-muted-foreground hover:bg-muted hover:text-danger rounded-md p-2"
-            type="submit"
-          >
-            {user.banned ? (
-              <UserRoundCheck className="size-4" />
-            ) : (
-              <UserRoundX className="size-4" />
-            )}
-          </button>
-        </Tooltip>
+        <IconButton label={banLabel} type="submit">
+          {user.banned ? (
+            <UserRoundCheck aria-hidden="true" />
+          ) : (
+            <UserRoundX aria-hidden="true" />
+          )}
+        </IconButton>
       </form>
+      <IconButton
+        hint={t("admin.deleteHint")}
+        label={t("admin.delete")}
+        onClick={() => setIsDeleting(true)}
+        tone="danger"
+      >
+        <Trash2 aria-hidden="true" />
+      </IconButton>
       <ConfirmDialog
         action={deleteUserAction}
         cancelLabel={t("common.cancel")}
         confirmLabel={t("admin.delete")}
         description={t("admin.deleteBody")}
         fields={{ userId: user.id }}
+        onOpenChange={setIsDeleting}
+        open={isDeleting}
         title={t("admin.deleteTitle", { name: user.name })}
-        tooltip={t("admin.deleteHint")}
-        trigger={
-          <button
-            aria-label={t("admin.delete")}
-            className="text-muted-foreground hover:bg-danger/10 hover:text-danger rounded-md p-2"
-            type="button"
-          >
-            <Trash2 className="size-4" />
-          </button>
-        }
       />
     </div>
   );

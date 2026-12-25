@@ -2,20 +2,20 @@
 
 import english from "@messages/en.json";
 import italian from "@messages/it.json";
-import { NextIntlClientProvider, useTranslations } from "next-intl";
+import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useSyncExternalStore } from "react";
 
-import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { Tile } from "@/components/atoms/Tile/Tile";
+import { AboutProject } from "@/components/molecules/AboutProject/AboutProject";
 import { LocalePicker } from "@/components/molecules/LocalePicker/LocalePicker";
+import { SettingRow } from "@/components/molecules/SettingRow/SettingRow";
+import { ThemePicker } from "@/components/molecules/ThemePicker/ThemePicker";
 import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/CollectionBrowser";
 import { CollectionStatistics } from "@/components/organisms/CollectionStatistics/CollectionStatistics";
 import { DemoWishlistBrowser } from "@/components/organisms/DemoWishlistBrowser/DemoWishlistBrowser";
 import { GamePicker } from "@/components/organisms/GamePicker/GamePicker";
-import { HomeHero } from "@/components/organisms/HomeHero/HomeHero";
-import { RecentlyAdded } from "@/components/organisms/RecentlyAdded/RecentlyAdded";
-import { ShelfPulse } from "@/components/organisms/ShelfPulse/ShelfPulse";
-import { UnplayedRail } from "@/components/organisms/UnplayedRail/UnplayedRail";
-import { WishlistSpotlight } from "@/components/organisms/WishlistSpotlight/WishlistSpotlight";
+import { HomeOverview } from "@/components/organisms/HomeOverview/HomeOverview";
+import { SettingsTabs } from "@/components/organisms/SettingsTabs/SettingsTabs";
 import { AppShell } from "@/components/templates/AppShell/AppShell";
 import { Providers } from "@/components/templates/Providers/Providers";
 import type { AppLocale, DemoLibrary, DemoView } from "@/core";
@@ -33,9 +33,6 @@ const demoLocaleStorageKey = "demoLocale";
 
 /** Components in this tab that re-render when the demo language changes. */
 const demoLocaleListeners = new Set<() => void>();
-
-/** Fictional account shown in the shell instead of a signed-in user. */
-const demoUser = { email: "alex@example.invalid", name: "Alex Morgan" };
 
 /**
  * Subscribes to demo language changes from this tab and from other tabs.
@@ -118,115 +115,130 @@ export function DemoShowcase({
       now={demoNow}
       timeZone="Europe/Berlin"
     >
-      <Providers initialTheme={undefined} nonce={undefined}>
-        <AppShell
-          accountAction={<DemoNotice />}
-          assetBasePath={basePath}
-          hasSettings={false}
-          localeSelect={
-            <div className="min-w-0 flex-1">
-              <LocalePicker locale={locale} onValueChange={storeDemoLocale} />
-            </div>
-          }
-          user={demoUser}
-        >
-          <DemoPage library={library} view={view} />
-        </AppShell>
+      <Providers nonce={undefined}>
+        <DemoShell basePath={basePath} library={library} view={view} />
       </Providers>
     </NextIntlClientProvider>
   );
 }
 
 /**
- * Explains that the account is fictional and links to the source code.
+ * Renders the product shell around the selected page.
  *
- * @returns The notice shown where the product shows the sign-out button.
+ * @param root0 - Component properties.
+ * @param root0.basePath - Static deployment prefix for logo assets.
+ * @param root0.library - Fictional collection and wishlist.
+ * @param root0.view - Product page selected by the static route.
+ * @returns The navigation with the page beside it.
  */
-function DemoNotice(): ReactNode {
-  const t = useTranslations();
+function DemoShell({ basePath, library, view }: DemoShowcaseProps): ReactNode {
+  const t = useTranslations("demo");
   return (
-    <div className="mt-3 space-y-2 px-3">
-      <p className="text-primary text-sm font-bold">{t("demo.title")}</p>
-      <p className="text-muted-foreground text-xs leading-5">
-        {t("demo.description")}
-      </p>
-      <a
-        className="text-primary inline-block text-sm font-semibold underline underline-offset-4"
-        href="https://github.com/thisispivi/BoardGamesTracker"
-        rel="noreferrer"
-        target="_blank"
-      >
-        {t("demo.source")}
-      </a>
-    </div>
+    <AppShell
+      account={{
+        caption: t("title"),
+        href: "/settings",
+        isAdmin: false,
+        name: "Alex Morgan",
+      }}
+      assetBasePath={basePath}
+      counts={{
+        collection: library.collection.filter((game) => !game.isExpansion)
+          .length,
+        wishlist: library.wishlist.length,
+      }}
+    >
+      <div className="animate-enter">
+        <DemoPage basePath={basePath} library={library} view={view} />
+      </div>
+    </AppShell>
   );
 }
 
-/** Fictional library and the page selected by the static route. */
-type DemoPageProps = {
-  library: DemoLibrary;
-  view: DemoView;
-};
+/**
+ * Settings that work without an account, with a note on what the demo is.
+ *
+ * @param root0 - Component properties.
+ * @param root0.basePath - Static deployment prefix for picture assets.
+ * @returns The settings page of the demo.
+ */
+function DemoSettings({
+  basePath,
+}: Pick<DemoShowcaseProps, "basePath">): ReactNode {
+  const locale = useLocale();
+  const t = useTranslations();
+  return (
+    <SettingsTabs
+      notice={
+        <p className="bg-card mb-3 max-w-265 rounded-2xl px-5.5 py-4">
+          {t("demo.description")}{" "}
+          <a
+            className="text-primary font-semibold underline underline-offset-4"
+            href="https://github.com/thisispivi/BoardGamesTracker"
+            rel="noreferrer"
+            target="_blank"
+          >
+            {t("demo.source")}
+          </a>
+        </p>
+      }
+      panels={{
+        about: <AboutProject assetBasePath={basePath} />,
+        general: (
+          <>
+            <Tile title={t("theme.label")}>
+              <ThemePicker />
+            </Tile>
+            <Tile>
+              <SettingRow title={t("locale.language")}>
+                <LocalePicker locale={locale} onValueChange={storeDemoLocale} />
+              </SettingRow>
+            </Tile>
+          </>
+        ),
+      }}
+    />
+  );
+}
 
 /**
  * Renders one product page from the fictional library without mutation controls.
  *
- * @param root0 - Public showcase content.
- * @param root0.library - Fictional account data without credentials.
- * @param root0.view - Page selected by the static route.
- * @returns The selected product page.
+ * @param root0 - Component properties.
+ * @param root0.basePath - Static deployment prefix for picture assets.
+ * @param root0.library - Validated fictional library.
+ * @param root0.view - Page chosen by the static route.
+ * @returns The rendered page.
  */
-function DemoPage({ library, view }: DemoPageProps): ReactNode {
+function DemoPage({ basePath, library, view }: DemoShowcaseProps): ReactNode {
   const t = useTranslations();
-  if (view === "dashboard") {
-    const summary = summarizeDemoLibrary(library);
-    return (
-      <>
-        <HomeHero firstName="Alex" summary={summary} />
-        <ShelfPulse currency="EUR" summary={summary} />
-        <UnplayedRail games={summary.unplayed} />
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <RecentlyAdded items={summary.recentlyAdded} />
-          <WishlistSpotlight
-            count={summary.wishlistGames}
-            games={summary.wishlist}
-          />
-        </div>
-      </>
-    );
-  }
-  if (view === "collection" || view === "wishlist") {
-    return (
-      <>
-        <PageHeader
-          description={t(`${view}.count`, { count: library[view].length })}
-          eyebrow={t(`${view}.eyebrow`)}
-          title={t(`${view}.title`)}
+  switch (view) {
+    case "dashboard":
+      return (
+        <HomeOverview
+          currency="EUR"
+          firstName="Alex"
+          readOnly
+          summary={summarizeDemoLibrary(library)}
         />
-        {view === "collection" ? (
-          <CollectionBrowser
-            currency="EUR"
-            source={{ games: library.collection, kind: "shared" }}
-          />
-        ) : (
-          <DemoWishlistBrowser games={library.wishlist} />
-        )}
-      </>
-    );
-  }
-  if (view === "play") {
-    return (
-      <>
-        <PageHeader
-          description={t("play.description")}
-          eyebrow={t("play.eyebrow")}
-          title={t("play.title")}
+      );
+    case "collection":
+      return (
+        <CollectionBrowser
+          currency="EUR"
+          source={{ games: library.collection, kind: "shared" }}
+          title={t("collection.title")}
         />
-        <GamePicker games={library.collection} />
-      </>
-    );
+      );
+    case "wishlist":
+      return <DemoWishlistBrowser games={library.wishlist} />;
+    case "play":
+      return <GamePicker games={library.collection} />;
+    case "settings":
+      return <DemoSettings basePath={basePath} />;
+    case "stats":
+      return (
+        <CollectionStatistics collection={library.collection} currency="EUR" />
+      );
   }
-  return (
-    <CollectionStatistics collection={library.collection} currency="EUR" />
-  );
 }

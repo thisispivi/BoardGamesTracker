@@ -1,16 +1,12 @@
-import { Banknote, BookOpen, Puzzle, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/atoms/Logo/Logo";
-import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
-import { StatGrid } from "@/components/molecules/StatGrid/StatGrid";
 import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/CollectionBrowser";
 import type { LibraryGame } from "@/core";
 import { getSharedLibrary } from "@/server/sharing/sharing";
-import { cn } from "@/utils/cn";
 import { moneyNumberFormat } from "@/utils/currency";
 
 /** Properties supplied to the tokenized public-library route. */
@@ -31,101 +27,74 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Properties used to render one section of a shared library. */
+/** One shared list of games, and how to show what they cost. */
 type SharedSectionProps = {
   currency: string;
   games: LibraryGame[];
-  icon: typeof BookOpen;
   sharePrices: boolean;
   title: string;
 };
 
-/** Collection totals displayed on a public sharing page. */
-type SharedStatsProps = {
-  currency: string;
-  games: LibraryGame[];
-  sharePrices: boolean;
-};
-
 /**
- * Summarizes the deliberately shared games without exposing extra personal data.
+ * One read-only list with its search and filters.
  *
- * @param root0 - Props.
- * @param root0.currency - The owner's display currency.
- * @param root0.games - The games the owner chose to publish.
- * @param root0.sharePrices - Whether the owner chose to reveal prices.
- * @returns The rendered library summary.
- */
-async function SharedStats({ currency, games, sharePrices }: SharedStatsProps) {
-  const [format, t] = await Promise.all([getFormatter(), getTranslations()]);
-  const cards = [
-    {
-      icon: BookOpen,
-      label: t("sharing.games"),
-      value: games.filter((game) => !game.isExpansion).length,
-    },
-    {
-      icon: Puzzle,
-      label: t("sharing.expansions"),
-      value: games.filter((game) => game.isExpansion).length,
-    },
-  ];
-  const spent = games.reduce((total, game) => total + game.moneySpent, 0);
-
-  return (
-    <StatGrid
-      className={cn(
-        "mb-8",
-        sharePrices ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2",
-      )}
-      stats={[
-        ...cards.map((card) => ({ ...card, value: format.number(card.value) })),
-        ...(sharePrices
-          ? [
-              {
-                icon: Banknote,
-                label: t("sharing.moneySpent"),
-                value: format.number(spent, moneyNumberFormat(currency)),
-              },
-            ]
-          : []),
-      ]}
-    />
-  );
-}
-
-/**
- * One read-only library section with its own search and filters.
+ * Expansions and spending are only named when the owner shared any; the number
+ * of games already stands beside the title.
  *
- * @param root0 - Props.
- * @param root0.currency - ISO currency code used to format monetary values.
- * @param root0.games - Game records available to the component.
- * @param root0.icon - Decorative icon rendered beside the label.
- * @param root0.sharePrices - Whether prices are visible for this section.
- * @param root0.title - Localized heading displayed by the component.
- * @returns The rendered shared section.
+ * @param root0 - Component properties.
+ * @param root0.currency - Three-letter code used for prices.
+ * @param root0.games - Shared library entries.
+ * @param root0.sharePrices - Whether the owner chose to show prices.
+ * @param root0.title - Heading of the list.
+ * @returns The rendered section.
  */
-function SharedSection({
+async function SharedSection({
   currency,
   games,
-  icon: Icon,
   sharePrices,
   title,
-}: SharedSectionProps) {
+}: SharedSectionProps): Promise<ReactNode> {
+  const [format, t] = await Promise.all([
+    getFormatter(),
+    getTranslations("sharing"),
+  ]);
+  const expansions = games.filter((game) => game.isExpansion).length;
+  const totals = [
+    ...(expansions > 0
+      ? [{ label: t("expansions"), value: format.number(expansions) }]
+      : []),
+    ...(sharePrices
+      ? [
+          {
+            label: t("moneySpent"),
+            value: format.number(
+              games.reduce((total, game) => total + game.moneySpent, 0),
+              moneyNumberFormat(currency),
+            ),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <section className="mt-12 first:mt-0">
-      <h2 className="font-display mb-5 flex items-center gap-2 text-2xl font-bold">
-        <Icon className="text-primary size-5" />
-        {title}
-      </h2>
-      <SharedStats
-        currency={currency}
-        games={games}
-        sharePrices={sharePrices}
-      />
+    <section className="mt-10 first-of-type:mt-0">
+      {totals.length > 0 ? (
+        <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3 px-1">
+          {totals.map((total) => (
+            <div className="flex flex-col-reverse" key={total.label}>
+              <dt className="text-muted-foreground">{total.label}</dt>
+              <dd className="text-primary text-2xl font-bold tracking-tight">
+                {total.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <CollectionBrowser
         currency={currency}
+        headingLevel="h2"
         source={{ games, kind: "shared" }}
+        title={title}
       />
     </section>
   );
@@ -148,20 +117,17 @@ export default async function SharedLibraryPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
-      <div className="mb-8 flex justify-center">
-        <Logo />
-      </div>
-      <PageHeader
-        description={t("sharing.publicBody")}
-        eyebrow={t("sharing.eyebrow")}
-        title={t("sharing.ownerTitle", { name: shared.name })}
-      />
+    <main className="mx-auto w-full max-w-370 px-3 pb-14 md:px-5">
+      <header className="bg-side text-side-foreground my-3 grid gap-5 rounded-3xl p-5.5 md:my-5">
+        <Logo className="justify-self-start" />
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight wrap-anywhere md:text-[2.375rem]">
+          {t("sharing.ownerTitle", { name: shared.name })}
+        </h1>
+      </header>
       {shared.collection ? (
         <SharedSection
           currency={shared.currency}
           games={shared.collection}
-          icon={BookOpen}
           sharePrices={shared.sharePrices}
           title={t("navigation.collection")}
         />
@@ -170,11 +136,10 @@ export default async function SharedLibraryPage({
         <SharedSection
           currency={shared.currency}
           games={shared.wishlist}
-          icon={ShoppingBag}
           sharePrices={shared.sharePrices}
           title={t("navigation.wishlist")}
         />
       ) : null}
-    </div>
+    </main>
   );
 }

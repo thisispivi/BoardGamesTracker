@@ -17,6 +17,8 @@ import {
   libraryDestinationSchema,
   newEntryPurchaseSchema,
   purchaseCollectionItemSchema,
+  type RemovedLibraryItem,
+  removedLibraryItemSchema,
 } from "@/core";
 import { clearCollectionConfirmation } from "@/core";
 import { writeAuditEvent } from "@/server/audit";
@@ -495,7 +497,9 @@ export async function updateCollectionItemAction(
  * @param formData - The submitted form data.
  * @returns A promise that resolves when the operation completes.
  */
-export async function removeGameAction(formData: FormData): Promise<void> {
+export async function removeGameAction(
+  formData: FormData,
+): Promise<RemovedLibraryItem | null> {
   const session = await requireUser();
   const itemId = itemIdSchema.parse(formData.get("itemId"));
   const [deleted] = await db
@@ -506,7 +510,7 @@ export async function removeGameAction(formData: FormData): Promise<void> {
         eq(collectionItems.userId, session.user.id),
       ),
     )
-    .returning({ id: collectionItems.id });
+    .returning();
 
   if (deleted) {
     await writeAuditEvent({
@@ -517,6 +521,38 @@ export async function removeGameAction(formData: FormData): Promise<void> {
     });
   }
 
+  revalidateLibraryRoutes();
+  return deleted ? removedLibraryItemSchema.parse(deleted) : null;
+}
+
+/**
+ * Puts back an entry the account has just removed, exactly as it was.
+ *
+ * The entry comes back from the browser, so it is validated again and always
+ * saved under the signed-in account. An entry added again in the meantime is
+ * left alone.
+ *
+ * @param item - Entry returned by `removeGameAction`.
+ * @returns A promise that resolves once the library routes are invalidated.
+ */
+export async function restoreGameAction(
+  item: RemovedLibraryItem,
+): Promise<void> {
+  const session = await requireUser();
+  const restored = removedLibraryItemSchema.parse(item);
+  if (
+    !consumeRateLimit(`restoreGame:${session.user.id}`, rateLimits.restoreGame)
+  ) {
+    throw new Error("Too many games were restored.");
+  }
+  await db
+    .insert(collectionItems)
+    .values({
+      ...restored,
+      userId: session.user.id,
+      wishlist: !restored.owned,
+    })
+    .onConflictDoNothing();
   revalidateLibraryRoutes();
 }
 

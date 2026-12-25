@@ -1,33 +1,7 @@
 import type { LibraryGame } from "@/core";
 
-/** Covers fanned out in the home hero. */
-export const homeShowcaseSize = 5;
-
-/** Unplayed base games offered in the home rail. */
-export const homeUnplayedSize = 12;
-
-/** Latest collection additions listed on the home page. */
-export const homeRecentSize = 5;
-
-/** Wishlist covers previewed on the home page. */
-export const homeWishlistPreviewSize = 4;
-
-/**
- * Orders hero candidates the way the home page query does: favourites first,
- * then games with artwork, keeping the given newest-first order otherwise.
- *
- * @param games - Owned base games, newest first.
- * @returns The covers to show in the home hero.
- */
-export function pickShowcase(games: LibraryGame[]): LibraryGame[] {
-  return games
-    .toSorted(
-      (left, right) =>
-        Number(right.favorite) - Number(left.favorite) ||
-        Number(right.imageUrl !== null) - Number(left.imageUrl !== null),
-    )
-    .slice(0, homeShowcaseSize);
-}
+/** Games standing on each shelf of the home page. */
+export const homeShelfSize = 7;
 
 /**
  * Finds the most complex rated game, breaking ties by name as the home page

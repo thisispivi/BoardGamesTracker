@@ -21,6 +21,7 @@ export {
   rejectMutation as importBggCsvAction,
   rejectMutation as moveWishlistToCollectionAction,
   rejectMutation as removeGameAction,
+  rejectMutation as restoreGameAction,
   rejectMutation as toggleFavoriteAction,
   rejectMutation as togglePlayedAction,
   rejectMutation as updateCollectionItemAction,

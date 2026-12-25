@@ -1,39 +1,49 @@
 import { UserRound } from "lucide-react";
+import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { profileImageSchema } from "@/core";
 import { cn } from "@/utils/cn";
 import { getInitials } from "@/utils/initials";
 
-/** Identity and sizing of the account avatar. */
+/** Name and optional picture of the account, with sizing classes. */
 type AvatarProps = {
   className?: string;
+  image?: string | null | undefined;
   name: string;
 };
 
 /**
- * Circular account badge showing the given name and surname initials.
+ * Round account badge showing the chosen picture, or the name's initials.
  *
- * The badge is decorative because the name it abbreviates is always rendered
- * beside it, so it is hidden from assistive technology instead of repeating
- * the same identity twice. A name with no letters falls back to a person icon.
- *
- * @param root0 - Props.
- * @param root0.className - Optional classes merged with the component styles, typically the size.
- * @param root0.name - Full account name abbreviated by the badge.
- * @returns The rendered avatar.
+ * The badge is decorative because the name is always rendered beside it or in
+ * the control around it. An image address the application did not write itself
+ * is ignored, and a name with no letters falls back to a person icon.
  */
-export function Avatar({ className, name }: AvatarProps): ReactNode {
+export function Avatar({ className, image, name }: AvatarProps): ReactNode {
+  const picture = profileImageSchema.safeParse(image);
   const initials = getInitials(name);
 
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "bg-primary text-primary-foreground font-display grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold",
+        "bg-accent text-accent-foreground relative grid size-9.5 shrink-0 place-items-center overflow-hidden rounded-full text-sm font-bold",
         className,
       )}
     >
-      {initials || <UserRound className="size-1/2" />}
+      {picture.success ? (
+        <Image
+          alt=""
+          className="object-cover"
+          fill
+          sizes="132px"
+          src={picture.data}
+          unoptimized
+        />
+      ) : (
+        initials || <UserRound className="size-1/2" />
+      )}
     </span>
   );
 }

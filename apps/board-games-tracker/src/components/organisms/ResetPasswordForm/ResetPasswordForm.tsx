@@ -6,10 +6,12 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useActionState } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
-import { Button } from "@/components/atoms/Button/Button";
+import { Button, buttonVariants } from "@/components/atoms/Button/Button";
+import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import type { CollectionActionState } from "@/core";
 import { passwordLengthRange } from "@/core";
 import { resetPasswordAction } from "@/server/actions/passwordReset";
+import { cn } from "@/utils/cn";
 
 const initialState: CollectionActionState = { success: false, message: "" };
 
@@ -37,11 +39,10 @@ export function ResetPasswordForm({
   if (state.success) {
     return (
       <div className="mt-6">
-        <p className="text-primary text-sm font-bold">{state.message}</p>
-        <Link
-          className="text-primary mt-4 inline-block text-sm font-bold hover:underline"
-          href="/login"
-        >
+        <p className="font-semibold" role="status">
+          {state.message}
+        </p>
+        <Link className={cn(buttonVariants(), "mt-5 w-full")} href="/login">
           {t("reset.backToLogin")}
         </Link>
       </div>
@@ -49,10 +50,9 @@ export function ResetPasswordForm({
   }
 
   return (
-    <form action={action} className="mt-6 space-y-5">
+    <form action={action} className="mt-6 grid gap-4">
       <input name="token" type="hidden" value={token} />
-      <label className="block text-sm font-bold">
-        <span className="mb-2 block">{t("reset.newPassword")}</span>
+      <LabeledField label={t("reset.newPassword")}>
         <input
           autoComplete="new-password"
           className="field-input"
@@ -62,20 +62,18 @@ export function ResetPasswordForm({
           required
           type="password"
         />
-      </label>
-      <p className="text-muted-foreground text-xs leading-5">
-        {t("auth.passwordHelp")}
-      </p>
+      </LabeledField>
+      <p className="text-muted-foreground">{t("auth.passwordHelp")}</p>
       {state.message ? (
-        <p className="text-danger text-sm" role="alert">
+        <p className="text-danger font-semibold" role="alert">
           {state.message}
         </p>
       ) : null}
       <Button className="w-full" disabled={saving} type="submit">
         {saving ? (
-          <AppSpinner className="size-4" label={t("common.loading")} />
+          <AppSpinner className="size-4.5" label={t("common.loading")} />
         ) : (
-          <KeyRound className="size-4" />
+          <KeyRound aria-hidden="true" />
         )}
         {saving ? null : t("reset.submit")}
       </Button>

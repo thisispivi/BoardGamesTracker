@@ -1,101 +1,68 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { Logo } from "@/components/atoms/Logo/Logo";
-import { ThemeToggle } from "@/components/molecules/ThemeToggle/ThemeToggle";
 import { AppNavigation } from "@/components/organisms/AppNavigation/AppNavigation";
+import { MobileMenu } from "@/components/organisms/MobileMenu/MobileMenu";
+import type { LibraryCounts, ShellAccount } from "@/core";
 
-/** Signed-in user, account controls, and route content rendered by the application shell. */
+/** Account, library sizes, and page rendered by the application shell. */
 type AppShellProps = {
-  accountAction: ReactNode;
+  account: ShellAccount;
   assetBasePath?: string;
-  children: React.ReactNode;
-  hasSettings?: boolean;
-  localeSelect: ReactNode;
-  user: {
-    name: string;
-    email: string;
-    image?: string | null | undefined;
-    role?: string | null | undefined;
-  };
+  children: ReactNode;
+  counts: LibraryCounts;
 };
 
 /**
  * Responsive navigation shell shared by signed-in screens and the static demo.
  *
- * It imports no server-only module, so the static demo renders the same
- * sidebar, sticky mobile header, and navigation drawer as the product.
- *
- * @param root0 - Props.
- * @param root0.accountAction - Control shown under the user card, such as sign-out.
- * @param root0.assetBasePath - Static deployment prefix for the logo asset.
- * @param root0.children - Content rendered inside the component.
- * @param root0.hasSettings - Whether the settings page exists, which the static demo omits.
- * @param root0.localeSelect - Language control, persisted by the server or locally in the demo.
- * @param root0.user - User displayed by the application shell.
- * @returns The rendered app shell.
+ * It imports no server-only module, so the static demo renders the same sidebar,
+ * phone top bar, and menu as the product.
  */
 export function AppShell({
-  accountAction,
+  account,
   assetBasePath = "",
   children,
-  hasSettings = true,
-  localeSelect,
-  user,
+  counts,
 }: AppShellProps): ReactNode {
   return (
-    <div className="bg-background min-h-screen w-full max-w-full overflow-x-clip lg:grid lg:grid-cols-[270px_minmax(0,1fr)]">
-      <aside className="bg-card sticky top-0 hidden h-screen flex-col border-r px-5 py-6 lg:flex">
-        <Logo assetBasePath={assetBasePath} className="px-2" />
-        <AppNavigation
-          hasSettings={hasSettings}
-          isAdmin={user.role === "admin"}
-        />
-        <div className="mt-auto space-y-4">
-          <div className="flex items-center gap-2">
-            {localeSelect}
-            <ThemeToggle />
-          </div>
-          <div className="flex items-center gap-3 border-t pt-5">
-            <Avatar name={user.name} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{user.name}</p>
-              <p className="text-muted-foreground truncate text-xs">
-                {user.email}
-              </p>
-            </div>
-          </div>
-          {accountAction}
-        </div>
-      </aside>
-      <header className="bg-background/90 sticky top-0 z-20 flex h-18 items-center justify-between border-b px-4 backdrop-blur lg:hidden">
+    <div className="min-h-dvh md:grid md:grid-cols-[4.75rem_minmax(0,1fr)] lg:grid-cols-[13.75rem_minmax(0,1fr)]">
+      <aside className="bg-side text-side-foreground sticky top-0 z-30 hidden h-dvh flex-col px-3.5 pt-5.5 pb-4 [--nav-gap:0.25rem] md:flex">
         <Logo
           assetBasePath={assetBasePath}
-          className="min-[360px]:hidden"
+          className="mb-6 px-1 lg:hidden"
           compact
         />
         <Logo
           assetBasePath={assetBasePath}
-          className="hidden min-[360px]:inline-flex"
+          className="mb-6 px-2 max-lg:hidden"
         />
-        <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <AppNavigation
-            accountAction={accountAction}
-            assetBasePath={assetBasePath}
-            hasSettings={hasSettings}
-            isAdmin={user.role === "admin"}
-            localeSelect={localeSelect}
-            mobile
-            user={user}
+        <AppNavigation account={account} collapsible counts={counts} />
+      </aside>
+      <header className="bg-side text-side-foreground sticky top-0 z-30 flex h-15.5 items-center gap-1 pr-2.5 pl-3.5 md:hidden">
+        <Logo assetBasePath={assetBasePath} className="mr-auto" />
+        <Link
+          aria-label={account.name}
+          className="grid size-11 place-items-center rounded-lg"
+          href={account.href}
+        >
+          <Avatar
+            className="size-8.5"
+            image={account.image}
+            name={account.name}
           />
-        </div>
+        </Link>
+        <MobileMenu
+          account={account}
+          assetBasePath={assetBasePath}
+          counts={counts}
+        />
       </header>
-      <div className="isolate max-w-full min-w-0 overflow-x-clip">
-        <main className="w-full min-w-0 px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
-          {children}
-        </main>
-      </div>
+      <main className="isolate w-full max-w-370 min-w-0 px-3 pt-4.5 pb-11 md:px-5 md:pt-5.5 md:pb-14 lg:px-7 lg:pt-6.5 lg:pb-16">
+        {children}
+      </main>
     </div>
   );
 }

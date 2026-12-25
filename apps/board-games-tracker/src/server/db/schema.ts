@@ -169,6 +169,37 @@ export const gameImages = pgTable(
   ],
 );
 
+/** Picture each account uploaded for itself, removed with the account. */
+export const profilePictures = pgTable(
+  "profile_pictures",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    checksum: text("checksum").notNull(),
+    data: bytea("data").notNull(),
+    mimeType: text("mime_type").notNull(),
+    size: integer("size").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "profile_pictures_checksum_check",
+      sql`${table.checksum} ~ '^[a-f0-9]{64}$'`,
+    ),
+    check(
+      "profile_pictures_mime_type_check",
+      sql`${table.mimeType} in ('image/jpeg', 'image/png', 'image/webp')`,
+    ),
+    check(
+      "profile_pictures_size_check",
+      sql`${table.size} > 0 and ${table.size} <= 1048576 and octet_length(${table.data}) = ${table.size}`,
+    ),
+  ],
+);
+
 /** Canonical board-game metadata shared between collections. */
 export const games = pgTable(
   "games",

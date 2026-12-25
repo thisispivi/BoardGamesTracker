@@ -5,40 +5,23 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 
-import { persistThemeCookie } from "@/client/theme";
-import { Button } from "@/components/atoms/Button/Button";
-import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
+import { IconButton } from "@/components/atoms/IconButton/IconButton";
 
 /**
- * Toggles the persisted light and dark color schemes.
- *
- * @returns The rendered theme toggle.
+ * Switches between the light and dark look where there is no settings page.
  */
 export function ThemeToggle(): ReactNode {
   const { resolvedTheme, setTheme } = useTheme();
-  const t = useTranslations();
-
-  /**
-   * Switches between light and dark themes and persists the selection.
-   */
-  function toggleTheme(): void {
-    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
-    persistThemeCookie(nextTheme);
-    setTheme(nextTheme);
-  }
+  const t = useTranslations("theme");
 
   return (
-    <Tooltip content={t("theme.toggle")}>
-      <Button
-        aria-label={t("theme.toggle")}
-        onClick={toggleTheme}
-        size="icon"
-        type="button"
-        variant="ghost"
-      >
-        <Sun className="hidden size-4 dark:block" />
-        <Moon className="size-4 dark:hidden" />
-      </Button>
-    </Tooltip>
+    <IconButton
+      className="text-side-foreground hover:text-side-foreground size-11 hover:bg-white/12 md:size-11"
+      label={t("toggle")}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      <Sun aria-hidden="true" className="hidden dark:block" />
+      <Moon aria-hidden="true" className="dark:hidden" />
+    </IconButton>
   );
 }

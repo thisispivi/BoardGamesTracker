@@ -2,13 +2,7 @@ import type { DemoLibrary, HomeSummary } from "@/core";
 import { demoLibrarySchema } from "@/core";
 import exampleLibrary from "@/core/demo/library.json";
 import { calculateCollectionStats } from "@/utils/collectionStats";
-import {
-  homeRecentSize,
-  homeUnplayedSize,
-  homeWishlistPreviewSize,
-  pickHeaviestGame,
-  pickShowcase,
-} from "@/utils/homeSummary";
+import { homeShelfSize, pickHeaviestGame } from "@/utils/homeSummary";
 
 /** Fixed clock that keeps the fictional account's relative dates reproducible. */
 export const demoNow = new Date("2026-10-06T12:00:00Z");
@@ -44,29 +38,25 @@ export function createDemoLibrary(basePath = ""): DemoLibrary {
  * Computes the dashboard from the same fictional library used by the other pages.
  *
  * @param library - Validated example collection and wishlist.
- * @returns Counts, covers, and sample addition times consistent with the library.
+ * @returns Counts and shelves consistent with the library.
  */
 export function summarizeDemoLibrary(library: DemoLibrary): HomeSummary {
   const stats = calculateCollectionStats(library.collection);
   const baseGames = library.collection.filter((game) => !game.isExpansion);
+  const favoriteGames = library.collection.filter((game) => game.favorite);
   return {
     baseGames: stats.baseGames,
     expansions: stats.expansions,
-    favorites: library.collection.filter((game) => game.favorite).length,
+    favoriteGames: favoriteGames.slice(0, homeShelfSize),
+    favorites: favoriteGames.length,
     heaviestGame: pickHeaviestGame(baseGames),
     playedBaseGames: stats.playedBaseGames,
-    recentlyAdded: library.collection
-      .slice(0, homeRecentSize)
-      .map((game, index) => ({
-        addedAt: demoAddedAt(index),
-        game,
-      })),
-    showcase: pickShowcase(baseGames),
+    recentlyAdded: library.collection.slice(0, homeShelfSize),
     totalSpent: stats.totalSpent,
     unplayed: baseGames
       .filter((game) => !game.hasPlayed)
-      .slice(0, homeUnplayedSize),
-    wishlist: library.wishlist.slice(0, homeWishlistPreviewSize),
+      .slice(0, homeShelfSize),
+    wishlist: library.wishlist.slice(0, homeShelfSize),
     wishlistGames: library.wishlist.length,
   };
 }

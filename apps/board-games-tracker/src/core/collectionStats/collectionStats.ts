@@ -5,9 +5,9 @@ import type { PriceBand } from "@/core/collectionStats/collectionStats.contract"
 export type StatGame = {
   bggId: number;
   categories: string[];
-  favorite: boolean;
   gifted: boolean;
   hasPlayed: boolean;
+  imageUrl: string | null;
   isExpansion: boolean;
   maxPlayers: number;
   maxPlaytime: number;
@@ -22,6 +22,14 @@ export type StatGame = {
 
 /** One labeled count used by category and mechanic charts. */
 export type CountDatum = { name: string; value: number };
+
+/** One of the dearest purchases, with the cover shown on its bar. */
+export type PurchaseDatum = {
+  bggId: number;
+  imageUrl: string | null;
+  name: string;
+  value: number;
+};
 
 /** One complexity band and how many rated games fall inside it. */
 export type ComplexityDatum = { key: GameWeightBand; value: number };
@@ -50,13 +58,10 @@ export type CollectionStats = {
   categories: CountDatum[];
   complexity: ComplexityDatum[];
   decades: DecadeDatum[];
-  easiestGames: CountDatum[];
   expansions: number;
-  favorites: number;
-  hardestGames: CountDatum[];
   mechanics: CountDatum[];
   medianSpent: number;
-  mostExpensive: CountDatum[];
+  mostExpensive: PurchaseDatum[];
   playedBaseGames: number;
   playerCounts: PlayerCountDatum[];
   playtime: PlaytimeDatum[];

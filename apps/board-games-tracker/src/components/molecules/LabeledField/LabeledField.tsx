@@ -19,8 +19,8 @@ export function LabeledField({
   label,
 }: LabeledFieldProps): ReactNode {
   return (
-    <label className="block text-sm font-bold">
-      <span className="mb-2 block">{label}</span>
+    <label className="block min-w-0 font-semibold">
+      <span className="mb-1.5 block">{label}</span>
       {children}
     </label>
   );

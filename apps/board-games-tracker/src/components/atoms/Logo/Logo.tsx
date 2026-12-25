@@ -29,7 +29,7 @@ export function Logo({
     <Link
       aria-label={compact ? "Board Games Tracker" : undefined}
       className={cn(
-        "font-display inline-flex items-center gap-3 font-bold tracking-tight",
+        "inline-flex items-center gap-2.5 text-[0.9375rem] leading-tight font-bold",
         className,
       )}
       href="/"
@@ -37,14 +37,12 @@ export function Logo({
       <Image
         alt=""
         aria-hidden="true"
-        className="size-10 shrink-0 drop-shadow-sm"
+        className="size-10 shrink-0 rounded-[0.625rem]"
         height={64}
         src={`${assetBasePath}/logo.svg`}
         width={64}
       />
-      {!compact ? (
-        <span className="text-base whitespace-nowrap">Board Games Tracker</span>
-      ) : null}
+      {!compact ? <span>Board Games Tracker</span> : null}
     </Link>
   );
 }

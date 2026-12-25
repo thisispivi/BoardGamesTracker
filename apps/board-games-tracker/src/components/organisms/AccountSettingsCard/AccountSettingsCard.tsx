@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -13,28 +13,22 @@ import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
 import { Button } from "@/components/atoms/Button/Button";
+import { Tile } from "@/components/atoms/Tile/Tile";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
+import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
+import { SettingRow } from "@/components/molecules/SettingRow/SettingRow";
 import { passwordLengthRange } from "@/core";
-import { cn } from "@/utils/cn";
 
-/** Account preferences displayed and edited by the settings card. */
+/** Sign-in address and whether the server can send email. */
 type AccountSettingsCardProps = {
-  className?: string;
   email: string;
   mailEnabled: boolean;
 };
 
 /**
  * Lets an account owner update credentials or permanently delete the account.
- *
- * @param root0 - Props.
- * @param root0.className - Classes merged with the card, typically its grid placement.
- * @param root0.email - The account's current email address.
- * @param root0.mailEnabled - Whether sensitive account actions require email confirmation.
- * @returns The rendered account settings controls.
  */
 export function AccountSettingsCard({
-  className,
   email,
   mailEnabled,
 }: AccountSettingsCardProps): ReactNode {
@@ -54,7 +48,7 @@ export function AccountSettingsCard({
     startTransition(async () => {
       const { error } = await authClient.changeEmail({
         newEmail: emailValue,
-        callbackURL: "/settings",
+        callbackURL: "/profile",
       });
       if (error) {
         toast.error(t("settings.emailFailed"));
@@ -122,53 +116,30 @@ export function AccountSettingsCard({
   }
 
   return (
-    <section
-      aria-busy={isPending}
-      className={cn(
-        "bg-card shadow-soft rounded-xl border p-5 sm:p-8",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-4">
-        <span className="bg-primary/10 text-primary grid size-12 shrink-0 place-items-center rounded-lg">
-          <ShieldCheck className="size-5" />
-        </span>
-        <div>
-          <h2 className="font-display text-xl font-bold">
-            {t("settings.credentials")}
-          </h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-5">
-            {t("settings.credentialsBody")}
-          </p>
-        </div>
-      </div>
-      <div className="mt-7 grid gap-4">
-        <form className="rounded-lg border p-4 sm:p-5" onSubmit={changeEmail}>
-          <h3 className="flex items-center gap-2 font-bold">
-            {t("settings.email")}
-          </h3>
-          <p className="text-muted-foreground mt-1 text-sm leading-6">
-            {mailEnabled
-              ? t("settings.emailBody")
-              : t("settings.emailNeedsMail")}
-          </p>
-          <label className="mt-4 block text-sm font-bold">
-            <span className="mb-2 block">{t("settings.email")}</span>
-            <input
-              autoComplete="email"
-              className="field-input"
-              onChange={(event) => setEmailValue(event.target.value)}
-              readOnly={!mailEnabled}
-              required
-              type="email"
-              value={emailValue}
-            />
-          </label>
+    <div aria-busy={isPending} className="grid min-w-0 gap-3">
+      <Tile
+        description={t(
+          mailEnabled ? "settings.emailBody" : "settings.emailNeedsMail",
+        )}
+        title={t("settings.email")}
+      >
+        <form
+          className="flex flex-col gap-2.5 md:flex-row"
+          onSubmit={changeEmail}
+        >
+          <input
+            aria-label={t("settings.email")}
+            autoComplete="email"
+            className="field-input min-w-0 md:flex-1"
+            onChange={(event) => setEmailValue(event.target.value)}
+            readOnly={!mailEnabled}
+            required
+            type="email"
+            value={emailValue}
+          />
           {mailEnabled ? (
             <Button
-              className="mt-4 w-full sm:w-fit"
               disabled={isPending || emailValue === email}
-              size="sm"
               type="submit"
               variant="secondary"
             >
@@ -176,22 +147,15 @@ export function AccountSettingsCard({
             </Button>
           ) : null}
         </form>
-        <form
-          className="rounded-lg border p-4 sm:p-5"
-          onSubmit={changePassword}
-        >
-          <h3 className="flex items-center gap-2 font-bold">
-            <KeyRound className="size-4" />
-            {t("settings.password")}
-          </h3>
-          <p className="text-muted-foreground mt-1 text-sm leading-6">
-            {t("settings.passwordBody")}
-          </p>
-          <div className="mt-4 grid gap-4">
-            <label className="block text-sm font-bold">
-              <span className="mb-2 block">
-                {t("settings.currentPassword")}
-              </span>
+      </Tile>
+
+      <Tile
+        description={t("settings.passwordBody")}
+        title={t("settings.password")}
+      >
+        <form onSubmit={changePassword}>
+          <div className="mb-3.5 grid gap-3 md:grid-cols-2">
+            <LabeledField label={t("settings.currentPassword")}>
               <input
                 autoComplete="current-password"
                 className="field-input"
@@ -199,9 +163,8 @@ export function AccountSettingsCard({
                 required
                 type="password"
               />
-            </label>
-            <label className="block text-sm font-bold">
-              <span className="mb-2 block">{t("settings.newPassword")}</span>
+            </LabeledField>
+            <LabeledField label={t("settings.newPassword")}>
               <input
                 autoComplete="new-password"
                 className="field-input"
@@ -211,53 +174,42 @@ export function AccountSettingsCard({
                 required
                 type="password"
               />
-            </label>
+            </LabeledField>
           </div>
           <Button
-            className="mt-4 w-full sm:w-fit"
+            className="max-md:w-full"
             disabled={isPending}
-            size="sm"
             type="submit"
             variant="secondary"
           >
             {t("settings.savePassword")}
           </Button>
         </form>
-      </div>
-      <div className="border-danger/30 mt-6 flex flex-col justify-between gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="bg-danger/10 text-danger grid size-10 shrink-0 place-items-center rounded-lg">
-            <TriangleAlert className="size-4" />
-          </span>
-          <div>
-            <h3 className="font-bold">{t("settings.deleteAccount")}</h3>
-            <p className="text-muted-foreground mt-1 text-sm leading-6">
-              {t("settings.deleteAccountSummary")}
-            </p>
-          </div>
-        </div>
-        <ConfirmDialog
-          action={deleteAccount}
-          cancelLabel={t("common.cancel")}
-          confirmLabel={t("settings.deleteAccount")}
-          description={t("settings.deleteAccountBody")}
-          fields={{}}
-          passwordLabel={t("settings.currentPassword")}
-          passwordPlaceholder={t("settings.currentPassword")}
-          title={t("settings.deleteAccountTitle")}
-          trigger={
-            <Button
-              className="w-full shrink-0 sm:w-fit"
-              size="sm"
-              type="button"
-              variant="danger"
-            >
-              <Trash2 className="size-4" />
-              {t("settings.deleteAccount")}
-            </Button>
-          }
-        />
-      </div>
-    </section>
+      </Tile>
+
+      <Tile>
+        <SettingRow
+          description={t("settings.deleteAccountSummary")}
+          title={t("settings.deleteAccount")}
+        >
+          <ConfirmDialog
+            action={deleteAccount}
+            cancelLabel={t("common.cancel")}
+            confirmLabel={t("settings.deleteAccount")}
+            description={t("settings.deleteAccountBody")}
+            fields={{}}
+            passwordLabel={t("settings.currentPassword")}
+            passwordPlaceholder={t("settings.currentPassword")}
+            title={t("settings.deleteAccountTitle")}
+            trigger={
+              <Button type="button" variant="danger">
+                <Trash2 aria-hidden="true" />
+                {t("settings.deleteAccount")}
+              </Button>
+            }
+          />
+        </SettingRow>
+      </Tile>
+    </div>
   );
 }

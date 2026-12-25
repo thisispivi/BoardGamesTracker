@@ -24,6 +24,7 @@ const demoTitles: Record<DemoView, string> = {
   collection: english.collection.metaTitle,
   dashboard: english.navigation.dashboard,
   play: english.play.metaTitle,
+  settings: english.settings.title,
   stats: english.stats.metaTitle,
   wishlist: english.wishlist.metaTitle,
 };

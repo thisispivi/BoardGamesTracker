@@ -1,5 +1,5 @@
 import messages from "@messages/en.json";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
@@ -10,11 +10,11 @@ import { createLibraryGame } from "@/test/collectionGame";
 const summary: HomeSummary = {
   baseGames: 30,
   expansions: 4,
+  favoriteGames: [],
   favorites: 1,
   heaviestGame: null,
   playedBaseGames: 12,
   recentlyAdded: [],
-  showcase: [],
   totalSpent: 412.5,
   unplayed: [],
   wishlist: [],
@@ -39,20 +39,18 @@ describe("ShelfPulse", () => {
   it("states played base games against every base game", () => {
     renderPulse();
 
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("of 30")).toBeInTheDocument();
-    expect(screen.getByText("base games played")).toBeInTheDocument();
-    expect(screen.getByText("1 favorite")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /12.*30/ })).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("region", { name: messages.dashboard.glanceTitle }),
+      ).getByText("€412.50"),
+    ).toBeInTheDocument();
   });
 
-  it("explains the empty tile until a game has a complexity rating", () => {
+  it("leaves the heaviest game out until one has a complexity rating", () => {
     renderPulse();
 
-    expect(
-      screen.getByText(
-        "Complexity ratings show up here once your games have them.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(messages.dashboard.heaviest)).toBeNull();
   });
 
   it("names the heaviest game with its weight", () => {
@@ -64,7 +62,7 @@ describe("ShelfPulse", () => {
       }),
     });
 
-    expect(screen.getByText("Brass")).toBeInTheDocument();
-    expect(screen.getByText("3.90 / 5")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Brass" })).toBeInTheDocument();
+    expect(screen.getByText("3.90")).toBeInTheDocument();
   });
 });

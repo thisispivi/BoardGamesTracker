@@ -4,9 +4,9 @@ export type SelectOption<Label = string> = {
   value: string;
 };
 
-/** One searchable facet and its optional occurrence count. */
+/** One searchable facet and how many games it holds. */
 export type MultiSelectOption = {
-  count?: number;
+  count: number;
   label: string;
   value: string;
 };

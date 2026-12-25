@@ -1,13 +1,15 @@
 "use client";
 
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useMemo } from "react";
 
 import { fetchLibraryPage } from "@/client/libraryPages";
-import { SectionHeading } from "@/components/atoms/SectionHeading/SectionHeading";
+import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
+import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
 import { LibraryInfiniteLoader } from "@/components/molecules/LibraryInfiniteLoader/LibraryInfiniteLoader";
+import { NoMatches } from "@/components/molecules/NoMatches/NoMatches";
 import { GameCard } from "@/components/organisms/GameCard/GameCard";
 import { LibraryControls } from "@/components/organisms/LibraryControls/LibraryControls";
 import type {
@@ -18,6 +20,7 @@ import type {
 } from "@/core";
 import { useLibraryPages } from "@/hooks/useLibraryPages";
 import { groupCollection } from "@/utils/collectionGrouping";
+import { createLibraryFilters } from "@/utils/libraryFilters";
 import {
   createFirstPageQuery,
   paginateLibraryGames,
@@ -38,11 +41,13 @@ type CollectionSource =
     }
   | { games: LibraryGame[]; kind: "shared" };
 
-/** Collection source and optional add-game control used by the browser. */
+/** Collection source, title, and optional add-game control used by the browser. */
 type CollectionBrowserProps = {
   currency: string;
+  headingLevel?: "h1" | "h2";
   quickAction?: ReactNode;
   source: CollectionSource;
+  title: string;
 };
 
 /**
@@ -50,14 +55,18 @@ type CollectionBrowserProps = {
  *
  * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
- * @param root0.quickAction - Optional add-game trigger for the compact toolbar.
+ * @param root0.headingLevel - Level of the title, lower when the page has its own.
+ * @param root0.quickAction - Optional add-game trigger beside the title.
  * @param root0.source - Private first page and facets, or the games of a public share, which is read-only.
+ * @param root0.title - Heading shown with the number of games.
  * @returns The rendered collection browser.
  */
 export function CollectionBrowser({
   currency,
+  headingLevel = "h1",
   quickAction,
   source,
+  title,
 }: CollectionBrowserProps): ReactNode {
   const locale = useLocale();
   const t = useTranslations();
@@ -91,13 +100,28 @@ export function CollectionBrowser({
   } = useLibraryPages(initialPage, loadPage);
   const grouped = useMemo(() => groupCollection(page.games), [page.games]);
 
+  const { expansions, baseGames } = useMemo(() => {
+    const expansionCount = facetGames.filter((game) => game.isExpansion).length;
+    return {
+      baseGames: facetGames.length - expansionCount,
+      expansions: expansionCount,
+    };
+  }, [facetGames]);
+  const isExpansionList =
+    filters.gameType === "expansions" ||
+    (filters.gameType === "all" && baseGames === 0);
+
   if (facetGames.length === 0) {
     return (
-      <EmptyState
-        description={t("collection.emptyBody")}
-        icon={BookOpen}
-        title={t("collection.emptyTitle")}
-      />
+      <>
+        <PageHeader as={headingLevel} count="0" title={title} />
+        <EmptyState
+          action={quickAction}
+          {...(isReadOnly ? {} : { description: t("collection.emptyBody") })}
+          icon={BookOpen}
+          title={t("collection.emptyTitle")}
+        />
+      </>
     );
   }
 
@@ -107,64 +131,58 @@ export function CollectionBrowser({
         action={quickAction}
         filters={filters}
         games={facetGames}
+        headingLevel={headingLevel}
         onChange={setFilters}
+        resultCount={
+          isExpansionList
+            ? page.expansionCount
+            : page.baseGameCount || page.total
+        }
         showFavorites
+        showGameType
         showPlayed={!isReadOnly}
+        title={title}
+        total={isExpansionList ? expansions : baseGames}
       />
 
       {grouped.groups.length > 0 ? (
-        <section>
-          <SectionHeading
-            eyebrow={t("collection.mainShelf")}
-            meta={
-              <p className="text-muted-foreground text-sm">
-                {t("collection.gameCount", { count: page.baseGameCount })}
-                {" · "}
-                {t("collection.expansionCount", {
-                  count: page.expansionCount,
-                })}
-              </p>
-            }
-            title={t("collection.games")}
-          />
-          <div className="grid items-start gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3">
-            {grouped.groups.map((group, index) => (
-              <GameCard
-                currency={currency}
-                eager={index < 3}
-                expansions={group.expansions}
-                game={group.base}
-                key={group.base.id}
-                readOnly={isReadOnly}
-              />
-            ))}
-          </div>
-        </section>
+        <LibraryGrid>
+          {grouped.groups.map((group, index) => (
+            <GameCard
+              currency={currency}
+              expansions={group.expansions}
+              game={group.base}
+              index={index}
+              key={group.base.id}
+              readOnly={isReadOnly}
+            />
+          ))}
+        </LibraryGrid>
       ) : null}
 
       {grouped.ungrouped.length > 0 ? (
-        <section className="mt-12">
-          <SectionHeading
-            description={t("collection.otherExpansionsBody")}
-            eyebrow={t("collection.addons")}
-            title={t("collection.otherExpansions")}
-          />
-          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-            {grouped.ungrouped.map((expansion) => (
+        <section>
+          {isExpansionList ? null : (
+            <h2 className="text-primary mt-8 mb-3.5 text-lg font-bold tracking-tight">
+              {t("collection.otherExpansions")}
+            </h2>
+          )}
+          <LibraryGrid>
+            {grouped.ungrouped.map((expansion, index) => (
               <GameCard
-                compact
                 currency={currency}
                 game={expansion}
+                index={index}
                 key={expansion.id}
                 readOnly={isReadOnly}
               />
             ))}
-          </div>
+          </LibraryGrid>
         </section>
       ) : null}
 
       {page.games.length === 0 && !isLoading ? (
-        <EmptyState description={t("collection.noMatches")} icon={Search} />
+        <NoMatches onReset={() => setFilters(createLibraryFilters())} />
       ) : null}
 
       <LibraryInfiniteLoader

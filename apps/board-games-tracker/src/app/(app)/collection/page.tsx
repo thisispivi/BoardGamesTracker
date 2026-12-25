@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
 import { AddGameDialog } from "@/components/organisms/AddGameDialog/AddGameDialog";
 import { CollectionBrowser } from "@/components/organisms/CollectionBrowser/CollectionBrowser";
 import {
@@ -41,22 +40,11 @@ export default async function CollectionPage(): Promise<ReactNode> {
   ]);
 
   return (
-    <>
-      <PageHeader
-        action={
-          facetGames.length === 0 ? (
-            <AddGameDialog currency={preferences.currency} />
-          ) : null
-        }
-        description={t("collection.count", { count: facetGames.length })}
-        eyebrow={t("collection.eyebrow")}
-        title={t("collection.title")}
-      />
-      <CollectionBrowser
-        currency={preferences.currency}
-        quickAction={<AddGameDialog currency={preferences.currency} />}
-        source={{ facetGames, initialPage, kind: "private" }}
-      />
-    </>
+    <CollectionBrowser
+      currency={preferences.currency}
+      quickAction={<AddGameDialog currency={preferences.currency} />}
+      source={{ facetGames, initialPage, kind: "private" }}
+      title={t("collection.title")}
+    />
   );
 }

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { LibraryGame } from "@/core";
 import { moneyNumberFormat } from "@/utils/currency";
 
-/** Game and currency used to display the recorded purchase cost. */
+/** Recorded cost of one game and the currency it was recorded in. */
 type CollectionCostProps = {
   currency: string;
   game: LibraryGame;
@@ -14,11 +14,6 @@ type CollectionCostProps = {
 
 /**
  * Renders a recorded price or the gifted label without implying a zero price.
- *
- * @param root0 - Props.
- * @param root0.currency - ISO currency code used to format monetary values.
- * @param root0.game - Game record displayed or changed by the component.
- * @returns The formatted purchase cost, or null when no price was recorded.
  */
 export function CollectionCost({
   currency,
@@ -29,13 +24,10 @@ export function CollectionCost({
   if (!game.gifted && game.moneySpent <= 0) return null;
 
   return (
-    <>
-      <span aria-hidden="true">·</span>
-      <span className="text-foreground font-semibold">
-        {game.gifted
-          ? t("game.gifted")
-          : format.number(game.moneySpent, moneyNumberFormat(currency))}
-      </span>
-    </>
+    <span className="text-foreground font-semibold">
+      {game.gifted
+        ? t("game.gifted")
+        : format.number(game.moneySpent, moneyNumberFormat(currency))}
+    </span>
   );
 }

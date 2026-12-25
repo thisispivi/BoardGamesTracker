@@ -42,11 +42,7 @@ describe("GameFacts", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(
-      screen.getByRole("listitem", { name: "Complexity: 3.29" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("listitem", { name: "Playtime: 1 h 30 min" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Complexity: 3.29")).toBeInTheDocument();
+    expect(screen.getByText("Playtime: 1h 30m")).toBeInTheDocument();
   });
 });

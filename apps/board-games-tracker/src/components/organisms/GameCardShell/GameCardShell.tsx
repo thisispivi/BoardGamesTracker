@@ -8,14 +8,19 @@ import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
 import { GameTitle } from "@/components/molecules/GameTitle/GameTitle";
 import { TagRow } from "@/components/molecules/TagRow/TagRow";
 import type { LibraryGame } from "@/core";
+import { cn } from "@/utils/cn";
 import { buildGameTags } from "@/utils/gameTags";
 
-/** Game, its library-specific controls, and an optional footer section. */
+/** Cards whose covers load at once because they start above the fold. */
+const eagerCards = 4;
+
+/** Game, its controls, an optional footer, and its place in the grid. */
 type GameCardShellProps = {
   actions?: ReactNode;
   children?: ReactNode;
-  eager: boolean;
   game: LibraryGame;
+  index?: number;
+  isRemoved?: boolean;
   meta?: ReactNode;
 };
 
@@ -24,55 +29,54 @@ type GameCardShellProps = {
  *
  * The artwork is deliberately thumbnail sized: the card is a scannable index
  * entry, and the facts, taxonomy, and actions are what a library is browsed by.
- *
- * @param root0 - Card content.
- * @param root0.actions - Icon controls aligned beside the title, if any.
- * @param root0.children - Section rendered below the card body, such as expansions.
- * @param root0.eager - Whether the artwork should load with high priority.
- * @param root0.game - Game whose artwork, title, tags, and facts are shown.
- * @param root0.meta - Extra details appended after the publication year.
- * @returns The rendered card.
  */
 export function GameCardShell({
   actions,
   children,
-  eager,
   game,
+  index = 0,
+  isRemoved = false,
   meta,
 }: GameCardShellProps): ReactNode {
   const locale = useLocale();
-  const t = useTranslations();
+  const t = useTranslations("common");
   const tags = useMemo(() => buildGameTags(game, locale), [game, locale]);
 
   return (
-    <article className="bg-card shadow-soft hover:border-accent/50 flex flex-col overflow-hidden rounded-xl border transition-colors duration-200">
-      <div className="flex gap-3 p-3 sm:gap-4 sm:p-4">
+    <article
+      className={cn(
+        "group/card bg-card animate-rise hover:shadow-lift min-w-0 rounded-xl p-2.5 transition duration-280",
+        isRemoved && "scale-94 opacity-0",
+      )}
+      inert={isRemoved}
+      style={{ animationDelay: `${Math.min(index, 12) * 28}ms` }}
+    >
+      <div className="flex gap-3 min-[24rem]:gap-3.5">
         <GameArtworkLink
-          artworkClassName="h-full w-full"
-          className="aspect-square min-h-20 self-stretch sm:min-h-24"
-          eager={eager}
+          className="h-28 w-22 min-[24rem]:h-31 min-[24rem]:w-26"
+          eager={index < eagerCards}
           game={game}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-w-0 items-start gap-1">
-            <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-1">
+            <div className="min-w-0 flex-1 pt-0.75">
               <GameTitle
-                className="font-display text-sm leading-snug font-bold sm:text-base"
+                className="text-base leading-tight font-bold"
                 name={game.name}
               />
-              <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-1 text-xs">
-                <span>{game.yearPublished ?? t("common.yearUnknown")}</span>
+              <p className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2.25">
+                <span>{game.yearPublished ?? t("yearUnknown")}</span>
                 {meta}
               </p>
             </div>
             {actions ? (
-              <div className="-mt-1 -mr-1 flex shrink-0 items-center">
+              <div className="-mt-1.25 -mr-1.25 flex shrink-0 md:-mt-0.5 md:-mr-0.5">
                 {actions}
               </div>
             ) : null}
           </div>
-          <TagRow className="mt-2.5" tags={tags} />
-          <GameFacts className="mt-2.5 border-t pt-2.5" game={game} />
+          <TagRow className="mt-1.75" tags={tags} />
+          <GameFacts className="mt-auto pt-3 pr-1 pb-1" game={game} />
         </div>
       </div>
       {children}

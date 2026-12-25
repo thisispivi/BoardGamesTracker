@@ -33,6 +33,10 @@ export const rateLimits = {
   gameMetadata: { limit: 30, windowMs: minuteMs },
   /** Games added from the add dialog. */
   addGame: { limit: 10, windowMs: minuteMs },
+  /** Removed games put back with the undo button. */
+  restoreGame: { limit: 60, windowMs: minuteMs },
+  /** Profile pictures uploaded or replaced by one account. */
+  profilePicture: { limit: 10, windowMs: minuteMs },
   /**
    * Imports, from a BoardGameGeek CSV or an application export. Each may fetch
    * metadata for up to 2,000 unknown games, so a looser limit would let one

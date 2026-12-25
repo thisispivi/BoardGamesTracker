@@ -1,17 +1,20 @@
 "use client";
 
-import { Check, Copy, RefreshCw, Share2 } from "lucide-react";
+import { Check, Copy, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/atoms/Button/Button";
+import { Fold } from "@/components/atoms/Fold/Fold";
+import { Switch } from "@/components/atoms/Switch/Switch";
+import { Tile } from "@/components/atoms/Tile/Tile";
 import {
   getShareTokenAction,
   regenerateShareTokenAction,
   setSharingAction,
 } from "@/server/actions/preferences";
-import { cn } from "@/utils/cn";
 
 /** Public-library settings currently persisted for the account. */
 type SharingState = {
@@ -22,7 +25,6 @@ type SharingState = {
 
 /** Public URL and sharing settings displayed by the account card. */
 type SharingCardProps = {
-  className?: string;
   appUrl: string;
   shareCollection: boolean;
   sharePrices: boolean;
@@ -30,72 +32,11 @@ type SharingCardProps = {
   shareWishlist: boolean;
 };
 
-/** Accessible label, description, and state for one sharing option. */
-type ShareToggleProps = {
-  checked: boolean;
-  description: string;
-  disabled?: boolean;
-  label: string;
-  onChange: (checked: boolean) => void;
-};
-
-/**
- * One labelled sharing switch with its explanatory help text.
- *
- * @param root0 - Props.
- * @param root0.checked - Whether the sharing option is enabled.
- * @param root0.description - Localized explanatory text shown to the user.
- * @param root0.disabled - Whether the control must reject interaction.
- * @param root0.label - Localized label displayed by the control.
- * @param root0.onChange - Callback invoked with the next checked state.
- * @returns The rendered share toggle.
- */
-function ShareToggle({
-  checked,
-  description,
-  disabled = false,
-  label,
-  onChange,
-}: ShareToggleProps): ReactNode {
-  return (
-    <label
-      className={cn(
-        "flex items-start gap-3 rounded-lg border p-3 transition sm:p-4",
-        disabled ? "opacity-55" : "hover:bg-muted/50 cursor-pointer",
-      )}
-    >
-      <input
-        checked={checked}
-        className="accent-primary mt-0.5 size-4 shrink-0"
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        type="checkbox"
-      />
-      <span className="min-w-0">
-        <span className="block text-sm font-bold">{label}</span>
-        <span className="text-muted-foreground block text-xs leading-5">
-          {description}
-        </span>
-      </span>
-    </label>
-  );
-}
-
 /**
  * Opt-in controls for publishing a collection, a wishlist, and their prices.
- *
- * @param root0 - Props.
- * @param root0.className - Classes merged with the card, typically its grid placement.
- * @param root0.appUrl - Public base URL used to build the sharing link.
- * @param root0.shareCollection - Whether owned games are visible on the public page.
- * @param root0.sharePrices - Whether monetary values are visible on the public page.
- * @param root0.shareToken - Opaque token identifying the public sharing page.
- * @param root0.shareWishlist - Whether wishlist games are visible on the public page.
- * @returns The rendered sharing card.
  */
 export function SharingCard({
   appUrl,
-  className,
   shareCollection,
   sharePrices,
   shareToken,
@@ -182,89 +123,68 @@ export function SharingCard({
   }
 
   return (
-    <section
-      aria-busy={pending}
-      className={cn(
-        "bg-card shadow-soft overflow-hidden rounded-xl border p-5 sm:p-8",
-        className,
-      )}
-    >
-      <div className="flex flex-col gap-6">
-        <div className="flex items-start gap-4">
-          <span className="bg-primary/10 text-primary grid size-12 shrink-0 place-items-center rounded-lg">
-            <Share2 className="size-5" />
-          </span>
-          <div>
-            <h2 className="font-display text-xl font-bold">
-              {t("sharing.title")}
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm leading-5">
-              {t("sharing.body")}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-3">
-          <ShareToggle
-            checked={sharing.collection}
-            description={t("sharing.shareCollectionHelp")}
-            disabled={pending}
-            label={t("sharing.shareCollection")}
-            onChange={(checked) => save({ ...sharing, collection: checked })}
-          />
-          <ShareToggle
-            checked={sharing.wishlist}
-            description={t("sharing.shareWishlistHelp")}
-            disabled={pending}
-            label={t("sharing.shareWishlist")}
-            onChange={(checked) => save({ ...sharing, wishlist: checked })}
-          />
-          <ShareToggle
-            checked={sharing.prices}
-            description={t("sharing.sharePricesHelp")}
-            disabled={pending || !sharesAnything}
-            label={t("sharing.sharePrices")}
-            onChange={(checked) => save({ ...sharing, prices: checked })}
-          />
-        </div>
-
-        {sharesAnything ? (
-          <div className="flex flex-col gap-3 border-t pt-5">
-            <p className="text-muted-foreground text-xs leading-5">
-              {t("sharing.linkWarning")}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {shareUrl ? (
-                <code className="bg-muted w-full min-w-52 flex-1 truncate rounded-lg px-3 py-2 text-xs sm:w-auto">
-                  {shareUrl}
-                </code>
-              ) : null}
-              <button
-                className="hover:bg-muted flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition"
+    <Tile description={t("sharing.body")} title={t("sharing.title")}>
+      <div aria-busy={pending}>
+        <Switch
+          checked={sharing.collection}
+          description={t("sharing.shareCollectionHelp")}
+          disabled={pending}
+          label={t("sharing.shareCollection")}
+          onCheckedChange={(checked) =>
+            save({ ...sharing, collection: checked })
+          }
+        />
+        <Switch
+          checked={sharing.wishlist}
+          description={t("sharing.shareWishlistHelp")}
+          disabled={pending}
+          label={t("sharing.shareWishlist")}
+          onCheckedChange={(checked) => save({ ...sharing, wishlist: checked })}
+        />
+        <Switch
+          checked={sharing.prices}
+          description={t("sharing.sharePricesHelp")}
+          disabled={pending || !sharesAnything}
+          label={t("sharing.sharePrices")}
+          onCheckedChange={(checked) => save({ ...sharing, prices: checked })}
+        />
+        <Fold open={sharesAnything}>
+          <div className="bg-muted mt-3 grid gap-3 rounded-xl px-4 py-3.5">
+            {shareUrl ? (
+              <code className="truncate font-sans font-semibold">
+                {shareUrl}
+              </code>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <Button
                 disabled={pending}
                 onClick={copyLink}
                 type="button"
+                variant="surface"
               >
                 {copied ? (
-                  <Check className="size-3.5" />
+                  <Check aria-hidden="true" />
                 ) : (
-                  <Copy className="size-3.5" />
+                  <Copy aria-hidden="true" />
                 )}
                 {copied ? t("sharing.copied") : t("sharing.copy")}
-              </button>
-              <button
-                className="hover:bg-muted flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition"
+              </Button>
+              <Button
                 disabled={pending}
                 onClick={regenerate}
                 type="button"
+                variant="surface"
               >
-                <RefreshCw className="size-3.5" />
+                <RefreshCw aria-hidden="true" />
                 {t("sharing.regenerate")}
-              </button>
+              </Button>
             </div>
+            <p className="text-muted-foreground text-[0.8125rem]">
+              {t("sharing.linkWarning")}
+            </p>
           </div>
-        ) : null}
+        </Fold>
       </div>
-    </section>
+    </Tile>
   );
 }

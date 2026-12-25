@@ -1,27 +1,22 @@
 "use client";
 
-import {
-  Banknote,
-  BookOpen,
-  Brain,
-  ChartNoAxesCombined,
-  CircleCheck,
-  Clock3,
-  Dices,
-  Puzzle,
-  ReceiptText,
-  Scale,
-} from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { ChartNoAxesColumn, Dices, Users, Wallet } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useMemo } from "react";
 
+import { buttonVariants } from "@/components/atoms/Button/Button";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
-import { StatGrid } from "@/components/molecules/StatGrid/StatGrid";
-import { StatsCharts } from "@/components/organisms/StatsCharts/StatsCharts";
+import { Segmented } from "@/components/atoms/Segmented/Segmented";
+import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
+import { GamesStats } from "@/components/organisms/GamesStats/GamesStats";
+import { MoneyStats } from "@/components/organisms/MoneyStats/MoneyStats";
+import { PlayersStats } from "@/components/organisms/PlayersStats/PlayersStats";
 import type { LibraryGame } from "@/core";
-import { useCurrencyFormatter } from "@/hooks/useCurrencyFormatter";
+import { useHashValue } from "@/hooks/useHashValue";
 import { calculateCollectionStats } from "@/utils/collectionStats";
-import { weightNumberFormat } from "@/utils/weightFormat";
+
+const statsViews = ["games", "money", "players"] as const;
 
 /** Owned games and display currency used by the statistics page. */
 type CollectionStatisticsProps = {
@@ -30,131 +25,73 @@ type CollectionStatisticsProps = {
 };
 
 /**
- * Renders the collection totals and charts from the supplied library.
- *
- * @param root0 - Collection and display preferences.
- * @param root0.collection - Owned games, including expansions.
- * @param root0.currency - ISO currency code used for monetary statistics.
- * @returns The statistics header, totals, and interactive charts.
+ * Collection statistics in three views: games, money, and players.
  */
 export function CollectionStatistics({
   collection,
   currency,
 }: CollectionStatisticsProps): ReactNode {
-  const format = useFormatter();
   const t = useTranslations();
-  const stats = calculateCollectionStats(collection);
+  const stats = useMemo(
+    () => calculateCollectionStats(collection),
+    [collection],
+  );
+  const [view, setView] = useHashValue(statsViews, "games");
 
-  const formatCurrency = useCurrencyFormatter(currency);
-
-  /**
-   * Describes a subset of a total for a fraction tile.
-   *
-   * @param part - Items in the subset.
-   * @param total - Items the subset is drawn from; zero yields an empty bar.
-   * @returns The formatted part and total, their spoken form, and the share.
-   */
-  function formatFraction(part: number, total: number) {
-    const formattedPart = format.number(part);
-    const formattedTotal = format.number(total);
-    return {
-      label: t("common.fraction", {
-        part: formattedPart,
-        total: formattedTotal,
-      }),
-      part: formattedPart,
-      ratio: total > 0 ? part / total : 0,
-      total: formattedTotal,
-    };
+  if (collection.length === 0) {
+    return (
+      <>
+        <PageHeader title={t("stats.title")} />
+        <EmptyState
+          action={
+            <Link className={buttonVariants()} href="/collection">
+              {t("dashboard.openCollection")}
+            </Link>
+          }
+          description={t("collection.emptyBody")}
+          icon={ChartNoAxesColumn}
+          title={t("collection.emptyTitle")}
+        />
+      </>
+    );
   }
-
-  const cards = [
-    {
-      icon: BookOpen,
-      label: t("stats.totalItems"),
-      value: format.number(stats.totalItems),
-    },
-    {
-      icon: Dices,
-      label: t("stats.baseGames"),
-      value: format.number(stats.baseGames),
-    },
-    {
-      icon: Puzzle,
-      label: t("stats.expansions"),
-      value: format.number(stats.expansions),
-    },
-    {
-      icon: CircleCheck,
-      label: t("stats.playedGames"),
-      value: formatFraction(stats.playedBaseGames, stats.baseGames),
-    },
-    {
-      icon: ChartNoAxesCombined,
-      label: t("stats.pricedCoverage"),
-      value: formatFraction(stats.pricedItems, stats.totalItems),
-    },
-    {
-      icon: Banknote,
-      label: t("stats.totalValue"),
-      tone: "accent" as const,
-      value: formatCurrency(stats.totalSpent),
-    },
-    {
-      icon: Scale,
-      label: t("stats.averagePrice"),
-      tone: "accent" as const,
-      value: formatCurrency(stats.averageSpent),
-    },
-    {
-      icon: ReceiptText,
-      label: t("stats.medianPrice"),
-      tone: "accent" as const,
-      value: formatCurrency(stats.medianSpent),
-    },
-    {
-      icon: Brain,
-      label: t("stats.averageWeight"),
-      value:
-        stats.averageWeight === null
-          ? t("stats.noValue")
-          : t("stats.weightValue", {
-              value: format.number(stats.averageWeight, weightNumberFormat),
-            }),
-    },
-    {
-      icon: Clock3,
-      label: t("stats.averagePlaytime"),
-      value:
-        stats.averagePlaytime === null
-          ? t("stats.noValue")
-          : t("stats.minutes", {
-              minutes: format.number(Math.round(stats.averagePlaytime)),
-            }),
-    },
-  ];
 
   return (
     <>
-      <PageHeader
-        description={t("stats.description")}
-        eyebrow={t("stats.eyebrow")}
-        title={t("stats.title")}
-      />
-      <StatGrid className="mb-5 sm:grid-cols-3 lg:grid-cols-5" stats={cards} />
-      <StatsCharts
-        categories={stats.categories}
-        complexity={stats.complexity}
-        currency={currency}
-        decades={stats.decades}
-        easiestGames={stats.easiestGames}
-        hardestGames={stats.hardestGames}
-        mechanics={stats.mechanics}
-        mostExpensive={stats.mostExpensive}
-        playerCounts={stats.playerCounts}
-        playtime={stats.playtime}
-        prices={stats.prices}
-      />
+      <PageHeader title={t("stats.title")}>
+        <Segmented
+          className="w-full md:w-105"
+          label={t("stats.title")}
+          onValueChange={setView}
+          options={[
+            {
+              icon: <Dices aria-hidden="true" />,
+              label: t("stats.views.games"),
+              value: "games",
+            },
+            {
+              icon: <Wallet aria-hidden="true" />,
+              label: t("stats.views.money"),
+              value: "money",
+            },
+            {
+              icon: <Users aria-hidden="true" />,
+              label: t("stats.views.players"),
+              value: "players",
+            },
+          ]}
+          value={view}
+        />
+      </PageHeader>
+      <div className="animate-enter" key={view}>
+        {view === "games" ? (
+          <GamesStats collection={collection} stats={stats} />
+        ) : view === "money" ? (
+          <MoneyStats currency={currency} stats={stats} />
+        ) : (
+          <PlayersStats collection={collection} stats={stats} />
+        )}
+      </div>
     </>
   );
 }

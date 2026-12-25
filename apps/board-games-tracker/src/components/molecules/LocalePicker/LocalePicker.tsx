@@ -5,42 +5,38 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Flag } from "@/components/atoms/Flag/Flag";
-import { Select } from "@/components/atoms/Select/Select";
+import { Segmented } from "@/components/atoms/Segmented/Segmented";
 import { localeSchema } from "@/core";
 import { localeLabels } from "@/i18n/config";
 
 /** Current language and the caller's preference update handler. */
 type LocalePickerProps = {
   locale: Locale;
-  onValueChange: (value: string) => void;
+  onValueChange: (value: Locale) => void;
+  tone?: "card" | "side";
 };
 
 /**
- * Renders the same flagged language dropdown for account and demo preferences.
- *
- * @param root0 - Current language and preference callback.
- * @param root0.locale - Selected supported language.
- * @param root0.onValueChange - Handler that persists or locally applies the selection.
- * @returns The shared accessible language dropdown.
+ * Picks the language, with the same control for accounts and the demo.
  */
 export function LocalePicker({
   locale,
   onValueChange,
+  tone = "card",
 }: LocalePickerProps): ReactNode {
-  const t = useTranslations();
+  const t = useTranslations("locale");
   return (
-    <Select
-      ariaLabel={t("locale.language")}
+    <Segmented
+      label={t("language")}
       onValueChange={onValueChange}
       options={localeSchema.options.map((option) => ({
-        value: option,
-        label: (
-          <span className="flex items-center gap-2.5">
-            <Flag className="size-5" country={localeLabels[option].country} />
-            <span>{localeLabels[option].label}</span>
-          </span>
+        icon: (
+          <Flag className="size-5" country={localeLabels[option].country} />
         ),
+        label: localeLabels[option].label,
+        value: option,
       }))}
+      tone={tone}
       value={locale}
     />
   );

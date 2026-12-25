@@ -81,36 +81,49 @@ describe("static demo shell", () => {
     fireEvent.click(screen.getByRole("button", { name: messages.nav.open }));
     const drawer = screen.getByRole("dialog", { name: messages.nav.primary });
     expect(within(drawer).getByText("Alex Morgan")).toBeInTheDocument();
-    expect(
-      within(drawer).getByRole("link", { name: messages.demo.source }),
-    ).toBeInTheDocument();
   });
 
-  it("shows the product's navigation without account-only pages", () => {
+  it("shows the product's navigation", () => {
     renderDemo();
     const demoLinks = getSidebarLinkNames();
     cleanup();
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <AppShell
-          accountAction={null}
-          localeSelect={null}
-          user={{ email: "alex@example.invalid", name: "Alex Morgan" }}
+          account={{
+            caption: "",
+            href: "/profile",
+            isAdmin: false,
+            name: "Alex Morgan",
+          }}
+          counts={{ collection: 18, wishlist: 6 }}
         >
           {null}
         </AppShell>
       </NextIntlClientProvider>,
     );
-    expect(getSidebarLinkNames()).toEqual([
-      ...demoLinks,
-      messages.navigation.settings,
-    ]);
+    expect(getSidebarLinkNames()).toEqual(demoLinks);
+  });
+
+  it("says on the settings page that nothing can be changed", () => {
+    renderDemo("settings");
+    expect(
+      screen.getByRole("link", { name: messages.demo.source }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: messages.settings.tabs.general }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: messages.settings.tabs.clear }),
+    ).toBeNull();
   });
 
   it("renders the product's collection shelf without owner controls", () => {
     renderDemo();
     expect(
-      screen.getByRole("heading", { name: messages.collection.games }),
+      screen.getByRole("heading", {
+        name: new RegExp(messages.collection.title),
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: messages.navigation.logout }),

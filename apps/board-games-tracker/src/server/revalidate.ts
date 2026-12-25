@@ -9,6 +9,7 @@ const libraryRoutes = [
   "/dashboard",
   "/stats",
   "/play",
+  "/profile",
 ] as const;
 
 /**

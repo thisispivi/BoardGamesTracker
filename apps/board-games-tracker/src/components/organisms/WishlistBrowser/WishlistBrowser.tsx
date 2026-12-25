@@ -1,16 +1,17 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { fetchLibraryPage } from "@/client/libraryPages";
-import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
+import { LibraryGrid } from "@/components/atoms/LibraryGrid/LibraryGrid";
 import { LibraryInfiniteLoader } from "@/components/molecules/LibraryInfiniteLoader/LibraryInfiniteLoader";
+import { NoMatches } from "@/components/molecules/NoMatches/NoMatches";
 import { LibraryControls } from "@/components/organisms/LibraryControls/LibraryControls";
 import { WishlistCard } from "@/components/organisms/WishlistCard/WishlistCard";
 import type { LibraryFacetGame, LibraryPage, LibraryPageQuery } from "@/core";
 import { useLibraryPages } from "@/hooks/useLibraryPages";
+import { createLibraryFilters } from "@/utils/libraryFilters";
 
 /** Wishlist facets, first page, and add-game control rendered by the browser. */
 type WishlistBrowserProps = {
@@ -69,21 +70,24 @@ export function WishlistBrowser({
         filters={filters}
         games={facetGames}
         onChange={setFilters}
+        resultCount={page.total}
+        title={t("wishlist.title")}
+        total={facetGames.length}
       />
 
       {page.games.length > 0 ? (
-        <div className="grid items-start gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <LibraryGrid>
           {page.games.map((game, index) => (
             <WishlistCard
               currency={currency}
-              eager={index < 3}
               game={game}
+              index={index}
               key={game.id}
             />
           ))}
-        </div>
+        </LibraryGrid>
       ) : isLoading ? null : (
-        <EmptyState description={t("wishlist.noMatches")} icon={Search} />
+        <NoMatches onReset={() => setFilters(createLibraryFilters())} />
       )}
 
       <LibraryInfiniteLoader

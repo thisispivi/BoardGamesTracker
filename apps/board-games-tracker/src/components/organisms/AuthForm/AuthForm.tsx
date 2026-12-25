@@ -1,12 +1,14 @@
 "use client";
 
-import { Eye, EyeOff, LoaderCircle, MailCheck } from "lucide-react";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
+import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
+import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import {
   accountNameLengthRange,
   maxEmailLength,
@@ -68,6 +70,7 @@ export function AuthForm({
   mailEnabled,
 }: AuthFormProps): ReactNode {
   const t = useTranslations("auth");
+  const common = useTranslations("common");
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [noticeEmail, setNoticeEmail] = useState("");
@@ -171,105 +174,94 @@ export function AuthForm({
 
   if (notice) {
     return (
-      <div className="py-2 text-center">
-        <span className="bg-primary/10 text-primary mx-auto grid size-14 place-items-center rounded-full">
-          <MailCheck aria-hidden="true" className="size-6" />
-        </span>
-        <h1 className="font-display mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
+      <div className="grid justify-items-center gap-3 text-center">
+        <MailCheck aria-hidden="true" className="text-primary size-12" />
+        <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
           {notice === "verification"
             ? t("verificationTitle")
             : t("resetSentTitle")}
         </h1>
-        <p className="text-muted-foreground mt-3 text-sm leading-6">
+        <p className="text-muted-foreground">
           {notice === "verification"
             ? t("verificationBody")
             : t("resetSentBody")}
         </p>
-        {notice === "verification" ? (
-          <Button
-            className="mt-6 w-full"
-            disabled={pending}
-            onClick={() => void resendVerification()}
-            type="button"
-            variant="secondary"
-          >
-            {pending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-            {t("resendVerification")}
+        <div className="mt-3 grid w-full gap-2">
+          {notice === "verification" ? (
+            <Button
+              disabled={pending}
+              onClick={() => void resendVerification()}
+              type="button"
+            >
+              {pending ? (
+                <AppSpinner className="size-4.5" label={common("loading")} />
+              ) : null}
+              {t("resendVerification")}
+            </Button>
+          ) : null}
+          <Button onClick={showSignIn} type="button" variant="secondary">
+            {t("backToSignIn")}
           </Button>
-        ) : null}
-        <button
-          className="text-primary mt-5 text-sm font-bold hover:underline"
-          onClick={showSignIn}
-          type="button"
-        >
-          {t("backToSignIn")}
-        </button>
+        </div>
       </div>
     );
   }
 
   return (
     <>
-      <div className="mb-6 sm:mb-8">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-          {bootstrapRequired
-            ? t("bootstrapTitle")
-            : mode === "login"
-              ? t("signIn")
-              : mode === "forgot"
-                ? t("forgotTitle")
-                : t("createAccount")}
-        </h1>
-        <p className="text-muted-foreground mt-3">
-          {bootstrapRequired
-            ? t("bootstrapDescription")
-            : mode === "login"
-              ? t("signInDescription")
-              : mode === "forgot"
-                ? t("forgotDescription")
-                : t("signUpDescription")}
+      <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+        {bootstrapRequired
+          ? t("bootstrapTitle")
+          : mode === "login"
+            ? t("signIn")
+            : mode === "forgot"
+              ? t("forgotTitle")
+              : t("createAccount")}
+      </h1>
+      {bootstrapRequired || mode === "forgot" ? (
+        <p className="text-muted-foreground mt-2">
+          {mode === "forgot"
+            ? t("forgotDescription")
+            : t("bootstrapDescription")}
         </p>
-      </div>
+      ) : null}
       <form
-        className="space-y-5"
+        className="mt-6 grid gap-4"
         method="post"
         onSubmit={(event) => void handleSubmit(event)}
       >
         {mode === "signup" ? (
-          <label className="block text-sm font-semibold">
-            {t("name")}
+          <LabeledField label={t("name")}>
             <input
               autoComplete="name"
-              className="bg-card mt-2 h-12 w-full rounded-lg border px-4 font-normal"
+              className="field-input"
               maxLength={accountNameLengthRange.max}
               minLength={accountNameLengthRange.min}
               name="name"
               placeholder={t("namePlaceholder")}
               required
             />
-          </label>
+          </LabeledField>
         ) : null}
-        <label className="block text-sm font-semibold">
-          {t("email")}
+        <LabeledField label={t("email")}>
           <input
             autoComplete="email"
-            className="bg-card mt-2 h-12 w-full rounded-lg border px-4 font-normal"
+            className="field-input"
             maxLength={maxEmailLength}
             name="email"
             placeholder={t("emailPlaceholder")}
             required
             type="email"
           />
-        </label>
+        </LabeledField>
         {mode !== "forgot" ? (
-          <label className="block text-sm font-semibold">
-            {t("password")}
-            <span className="relative mt-2 block">
+          <div className="relative">
+            <LabeledField label={t("password")}>
               <input
                 autoComplete={
                   mode === "signup" ? "new-password" : "current-password"
                 }
-                className="bg-card h-12 w-full rounded-lg border px-4 pr-12 font-normal"
+                className="field-input pr-12"
                 maxLength={passwordLengthRange.max}
                 minLength={passwordLengthRange.min}
                 name="password"
@@ -277,39 +269,42 @@ export function AuthForm({
                 required
                 type={showPassword ? "text" : "password"}
               />
-              <button
-                aria-label={
-                  showPassword ? t("hidePassword") : t("showPassword")
-                }
-                className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-2"
-                onClick={() => setShowPassword((value) => !value)}
-                type="button"
-              >
-                {showPassword ? (
-                  <EyeOff className="size-4" />
-                ) : (
-                  <Eye className="size-4" />
-                )}
-              </button>
-            </span>
-          </label>
+            </LabeledField>
+            <button
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+              className="text-muted-foreground hover:text-primary absolute right-0 bottom-0 grid size-11 place-items-center rounded-lg transition-colors [&_svg]:size-4.75"
+              onClick={() => setShowPassword((value) => !value)}
+              type="button"
+            >
+              {showPassword ? (
+                <EyeOff aria-hidden="true" />
+              ) : (
+                <Eye aria-hidden="true" />
+              )}
+            </button>
+          </div>
         ) : null}
         {mode === "signup" ? (
-          <p className="text-muted-foreground text-xs leading-5">
-            {t("passwordHelp")}
-          </p>
+          <p className="text-muted-foreground">{t("passwordHelp")}</p>
         ) : null}
         {mode === "login" && mailEnabled ? (
           <button
-            className="text-primary -mt-2 block text-sm font-bold hover:underline"
+            className="text-primary justify-self-start font-semibold underline-offset-4 hover:underline"
             onClick={() => setMode("forgot")}
             type="button"
           >
             {t("forgotPassword")}
           </button>
         ) : null}
-        <Button className="w-full" disabled={pending} size="lg" type="submit">
-          {pending ? <LoaderCircle className="size-4 animate-spin" /> : null}
+        <Button
+          className="mt-1 w-full"
+          disabled={pending}
+          size="lg"
+          type="submit"
+        >
+          {pending ? (
+            <AppSpinner className="size-4.5" label={common("loading")} />
+          ) : null}
           {mode === "login"
             ? t("signIn")
             : mode === "forgot"
@@ -318,20 +313,19 @@ export function AuthForm({
         </Button>
       </form>
       {mode === "forgot" ? (
-        <p className="text-muted-foreground mt-7 text-center text-sm">
-          <button
-            className="text-primary font-bold hover:underline"
-            onClick={showSignIn}
-            type="button"
-          >
-            {t("backToSignIn")}
-          </button>
-        </p>
+        <Button
+          className="mt-2 w-full"
+          onClick={showSignIn}
+          type="button"
+          variant="secondary"
+        >
+          {t("backToSignIn")}
+        </Button>
       ) : allowSignUp && !bootstrapRequired ? (
-        <p className="text-muted-foreground mt-7 text-center text-sm">
+        <p className="text-muted-foreground mt-5 text-center">
           {mode === "login" ? t("needAccount") : t("haveAccount")}{" "}
           <button
-            className="text-primary font-bold hover:underline"
+            className="text-primary font-semibold underline-offset-4 hover:underline"
             onClick={() =>
               setMode((value) => (value === "login" ? "signup" : "login"))
             }

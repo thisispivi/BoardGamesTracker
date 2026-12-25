@@ -1,178 +1,178 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
   ChartNoAxesCombined,
   Dices,
   House,
-  Menu,
+  type LucideIcon,
   Settings,
   Shield,
   ShoppingBag,
-  X,
 } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
-import { Logo } from "@/components/atoms/Logo/Logo";
+import type { LibraryCounts, ShellAccount } from "@/core";
 import { cn } from "@/utils/cn";
 
-/** Account, available sections, and viewport mode shown by application navigation. */
+/** One destination of the menu and the count shown beside it. */
+type NavigationLink = {
+  count?: number;
+  href: string;
+  icon: LucideIcon;
+  label: string;
+};
+
+/** Account, library sizes, and layout of the menu. */
 type AppNavigationProps = {
-  accountAction?: ReactNode;
-  assetBasePath?: string;
-  hasSettings?: boolean;
-  isAdmin: boolean;
-  localeSelect?: ReactNode;
-  mobile?: boolean;
-  user?: { name: string; email: string };
+  account: ShellAccount;
+  collapsible?: boolean;
+  counts: LibraryCounts;
+  onNavigate?: () => void;
 };
 
 /**
- * Active navigation, mobile drawer, and session sign-out.
+ * Menu shared by the sidebar and the full-screen phone menu.
  *
- * @param root0 - Props.
- * @param root0.accountAction - Control shown under the user in the drawer, such as sign-out.
- * @param root0.assetBasePath - Static deployment prefix for the drawer logo asset.
- * @param root0.hasSettings - Whether the settings page exists, which the static demo omits.
- * @param root0.isAdmin - Whether the managed user currently has administrator privileges.
- * @param root0.localeSelect - Server-rendered language control shown in the drawer, where the sidebar is unavailable.
- * @param root0.mobile - Whether to render the navigation for a narrow viewport.
- * @param root0.user - Authenticated user displayed by the application shell.
- * @returns The rendered app navigation.
+ * A collapsible menu shows only its icons on medium screens, where each label
+ * appears beside the icon on hover and focus. The highlight is one element that
+ * slides to the current page.
  */
 export function AppNavigation({
-  accountAction,
-  assetBasePath = "",
-  hasSettings = true,
-  isAdmin,
-  localeSelect,
-  mobile = false,
-  user,
+  account,
+  collapsible = false,
+  counts,
+  onNavigate,
 }: AppNavigationProps): ReactNode {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const t = useTranslations();
-  const links = [
-    { href: "/dashboard", label: t("navigation.dashboard"), icon: House },
-    { href: "/collection", label: t("navigation.collection"), icon: BookOpen },
-    { href: "/wishlist", label: t("navigation.wishlist"), icon: ShoppingBag },
-    { href: "/play", label: t("navigation.play"), icon: Dices },
-    { href: "/stats", label: t("navigation.stats"), icon: ChartNoAxesCombined },
-    ...(hasSettings
-      ? [{ href: "/settings", label: t("navigation.settings"), icon: Settings }]
-      : []),
-    ...(isAdmin
-      ? [{ href: "/admin", label: t("navigation.admin"), icon: Shield }]
+  const links: NavigationLink[] = [
+    { href: "/dashboard", icon: House, label: t("navigation.dashboard") },
+    {
+      count: counts.collection,
+      href: "/collection",
+      icon: BookOpen,
+      label: t("navigation.collection"),
+    },
+    {
+      count: counts.wishlist,
+      href: "/wishlist",
+      icon: ShoppingBag,
+      label: t("navigation.wishlist"),
+    },
+    { href: "/play", icon: Dices, label: t("navigation.play") },
+    {
+      href: "/stats",
+      icon: ChartNoAxesCombined,
+      label: t("navigation.stats"),
+    },
+    { href: "/settings", icon: Settings, label: t("navigation.settings") },
+    ...(account.isAdmin
+      ? [{ href: "/admin", icon: Shield, label: t("navigation.admin") }]
       : []),
   ];
-
-  const content = (
-    <nav
-      aria-label={t("nav.primary")}
-      className={cn(
-        "space-y-1",
-        mobile ? "mt-4 min-h-0 flex-1 overflow-y-auto py-2 pr-1" : "mt-12",
-      )}
-    >
-      {links.map((link) => {
-        const active =
-          pathname === link.href || pathname.startsWith(`${link.href}/`);
-        return (
-          <Link
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition",
-              active
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-            href={link.href}
-            key={link.href}
-            onClick={() => setOpen(false)}
-          >
-            <link.icon className="size-4.5" />
-            <span className="min-w-0 flex-1 truncate">{link.label}</span>
-            <NavigationPendingIndicator />
-          </Link>
-        );
-      })}
-    </nav>
+  const activeIndex = links.findIndex(
+    (link) => pathname === link.href || pathname.startsWith(`${link.href}/`),
   );
-
-  if (!mobile) {
-    return content;
-  }
+  const labelClass = collapsible
+    ? "md:max-lg:bg-foreground md:max-lg:text-background md:max-lg:pointer-events-none md:max-lg:absolute md:max-lg:left-[calc(100%+0.5rem)] md:max-lg:rounded-md md:max-lg:px-3 md:max-lg:py-1.5 md:max-lg:text-[0.8125rem] md:max-lg:whitespace-nowrap md:max-lg:opacity-0 md:max-lg:transition-opacity md:max-lg:group-hover:opacity-100 md:max-lg:group-focus-visible:opacity-100"
+    : undefined;
 
   return (
-    <Dialog.Root onOpenChange={setOpen} open={open}>
-      <Dialog.Trigger asChild>
-        <button
-          aria-label={t("nav.open")}
-          className="bg-card hover:bg-muted grid size-11 place-items-center rounded-lg border shadow-sm transition"
-          type="button"
-        >
-          <Menu className="size-5" />
-        </button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="drawer-overlay fixed inset-0 z-100 bg-black/45 backdrop-blur-sm" />
-        <Dialog.Content className="drawer-content bg-card fixed inset-y-3 right-3 z-101 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-hidden rounded-xl border p-5 shadow-2xl focus:outline-none">
-          <Dialog.Title className="sr-only">{t("nav.primary")}</Dialog.Title>
-          <div className="flex shrink-0 items-center justify-between border-b pb-4">
-            <Logo assetBasePath={assetBasePath} />
-            <Dialog.Close asChild>
-              <button
-                aria-label={t("nav.close")}
-                className="hover:bg-muted grid size-10 place-items-center rounded-lg transition"
-                type="button"
-              >
-                <X className="size-5" />
-              </button>
-            </Dialog.Close>
-          </div>
-          {content}
-          {localeSelect ? (
-            <div className="mt-4 shrink-0">{localeSelect}</div>
-          ) : null}
-          {user ? (
-            <div className="mt-4 shrink-0 border-t pt-5">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-11" name={user.name} />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{user.name}</p>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {user.email}
-                  </p>
-                </div>
-              </div>
-              {accountAction}
-            </div>
-          ) : null}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <>
+      <nav aria-label={t("nav.primary")}>
+        <ul className="relative isolate grid gap-1.5 md:gap-1">
+          <li
+            aria-hidden="true"
+            className={cn(
+              "bg-side-active absolute inset-x-0 top-0 -z-10 h-13.5 rounded-lg transition duration-280 md:h-10.5",
+              activeIndex === -1 && "opacity-0",
+            )}
+            role="presentation"
+            style={{
+              transform: `translateY(calc(${Math.max(activeIndex, 0)} * (100% + var(--nav-gap))))`,
+            }}
+          />
+          {links.map((link, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <li key={link.href}>
+                <Link
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "group relative flex h-13.5 items-center gap-3 rounded-lg px-3.5 text-lg font-semibold transition-colors duration-280 md:h-10.5 md:px-3 md:text-[0.9375rem]",
+                    collapsible && "md:max-lg:justify-center md:max-lg:px-0",
+                    isActive
+                      ? "text-side-active-foreground [&>svg]:animate-hop"
+                      : "hover:bg-white/8",
+                  )}
+                  href={link.href}
+                  {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
+                >
+                  <link.icon
+                    aria-hidden="true"
+                    className="size-5 shrink-0 md:size-4.75"
+                  />
+                  <span className={labelClass}>{link.label}</span>
+                  <span
+                    className={cn(
+                      "ml-auto grid items-center justify-items-end text-[0.8125rem] *:col-start-1 *:row-start-1",
+                      collapsible && "md:max-lg:absolute md:max-lg:right-1",
+                    )}
+                  >
+                    {link.count === undefined ? null : (
+                      <span
+                        className={cn(
+                          "opacity-80",
+                          collapsible && "md:max-lg:hidden",
+                        )}
+                      >
+                        {link.count}
+                      </span>
+                    )}
+                    <NavigationPendingIndicator />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <Link
+        className={cn(
+          "group relative mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-[1.0625rem] font-semibold transition-colors md:px-2.5 md:py-2 md:text-[0.9375rem]",
+          pathname === "/profile" ? "bg-white/14" : "hover:bg-white/8",
+          collapsible && "md:max-lg:justify-center md:max-lg:px-0",
+        )}
+        href={account.href}
+        {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
+      >
+        <Avatar image={account.image} name={account.name} />
+        <span className={cn("min-w-0 leading-snug", labelClass)}>
+          <span className="block truncate">{account.name}</span>
+          <span className="block truncate text-[0.8125rem] font-medium opacity-80">
+            {account.caption}
+          </span>
+        </span>
+      </Link>
+    </>
   );
 }
 
 /**
- * Reserves a stable slot and appears only when a slow link is pending.
- *
- * @returns A stable navigation slot containing the pending indicator when needed.
+ * Shows a small spinner over the count while a slow page is loading.
  */
 function NavigationPendingIndicator(): ReactNode {
   const { pending } = useLinkStatus();
   const t = useTranslations();
   return (
     <AppSpinner
-      className={cn(
-        "nav-pending-spinner size-4 shrink-0",
-        pending && "is-pending",
-      )}
+      className={cn("nav-pending-spinner size-4", pending && "is-pending")}
       label={t("common.loading")}
     />
   );

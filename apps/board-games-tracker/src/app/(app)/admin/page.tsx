@@ -1,10 +1,12 @@
 import { count, desc } from "drizzle-orm";
-import { Activity, BookOpen, Shield, Users } from "lucide-react";
+import { Activity, BookOpen, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { PageHeader } from "@/components/atoms/PageHeader/PageHeader";
+import { Tile } from "@/components/atoms/Tile/Tile";
 import { AdminGamesPanel } from "@/components/organisms/AdminGamesPanel/AdminGamesPanel";
 import { AdminUserActions } from "@/components/organisms/AdminUserActions/AdminUserActions";
 import { AuditLogPanel } from "@/components/organisms/AuditLogPanel/AuditLogPanel";
@@ -56,162 +58,99 @@ export default async function AdminPage(): Promise<ReactNode> {
       getAdminGamesPage(1, ""),
     ]);
 
+  const totals = [
+    {
+      icon: Users,
+      label: t("admin.users"),
+      value: format.number(userCount[0]?.value ?? 0),
+    },
+    {
+      icon: BookOpen,
+      label: t("admin.items"),
+      value: format.number(gameCount[0]?.value ?? 0),
+    },
+    {
+      icon: Activity,
+      label: t("admin.service"),
+      value: t("admin.healthy"),
+    },
+  ];
+
   return (
     <>
-      <PageHeader
-        description={t("admin.description")}
-        eyebrow={t("admin.eyebrow")}
-        title={t("admin.title")}
-      />
-      <section className="mb-7 grid gap-3 sm:grid-cols-3">
-        {[
-          {
-            label: t("admin.users"),
-            value: userCount[0]?.value ?? 0,
-            icon: Users,
-          },
-          {
-            label: t("admin.items"),
-            value: gameCount[0]?.value ?? 0,
-            icon: BookOpen,
-          },
-          {
-            label: t("admin.service"),
-            value: t("admin.healthy"),
-            icon: Activity,
-          },
-        ].map((stat) => (
-          <article
-            className="bg-card shadow-soft rounded-lg border p-5"
-            key={stat.label}
-          >
-            <stat.icon className="text-primary mb-5 size-5" />
-            <p className="font-display text-2xl font-bold">{stat.value}</p>
-            <p className="text-muted-foreground mt-1 text-xs">{stat.label}</p>
-          </article>
-        ))}
-      </section>
+      <PageHeader title={t("admin.title")} />
+      <div className="grid gap-3">
+        <dl className="grid gap-3 md:grid-cols-3">
+          {totals.map(({ icon: Icon, label, value }) => (
+            <div className="bg-card rounded-2xl px-5.5 py-4.5" key={label}>
+              <dt className="flex items-center gap-2 font-semibold">
+                <Icon aria-hidden="true" className="text-primary size-4.75" />
+                {label}
+              </dt>
+              <dd className="text-primary mt-1 text-[1.75rem] leading-tight font-bold tracking-tight">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-      <section className="bg-card shadow-soft mb-7 overflow-hidden rounded-xl border">
-        <div className="flex items-center gap-3 border-b p-6">
-          <Shield className="text-primary size-5" />
-          <div>
-            <h2 className="font-display text-xl font-bold">
-              {t("admin.access")}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              {t("admin.accessBody")}
-            </p>
-          </div>
-        </div>
-        <div className="divide-y md:hidden">
-          {usersList.map((record) => (
-            <div className="p-4" key={record.id}>
-              <div className="flex items-start justify-between gap-3">
+        <Tile description={t("admin.accessBody")} title={t("admin.access")}>
+          <ul>
+            {usersList.map((record) => (
+              <li
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 py-2.5 lg:grid-cols-[auto_minmax(0,1fr)_7rem_7rem_8rem_10rem]"
+                key={record.id}
+              >
+                <Avatar name={record.name} />
                 <div className="min-w-0">
                   <p className="truncate font-bold">{record.name}</p>
-                  <p className="text-muted-foreground mt-1 truncate text-xs">
+                  <p className="text-muted-foreground truncate">
                     {record.email}
                   </p>
                 </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2.5 py-1 text-xs font-bold",
-                    record.banned
-                      ? "bg-danger/10 text-danger"
-                      : "bg-primary/10 text-primary",
-                  )}
-                >
-                  {record.banned ? t("admin.banned") : t("admin.active")}
-                </span>
-              </div>
-              <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                <span className="capitalize">{record.role}</span>
-                <span>
-                  {format.dateTime(record.createdAt, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </span>
-              </div>
-              <div className="mt-3 flex justify-end">
-                <AdminUserActions
-                  isSelf={record.id === actor.user.id}
-                  user={record}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full min-w-190 text-left text-sm">
-            <thead className="bg-muted/60 text-muted-foreground text-xs tracking-wide uppercase">
-              <tr>
-                <th className="px-6 py-3">{t("admin.user")}</th>
-                <th className="px-6 py-3">{t("admin.role")}</th>
-                <th className="px-6 py-3">{t("admin.status")}</th>
-                <th className="px-6 py-3">{t("admin.joined")}</th>
-                <th className="px-6 py-3 text-right">{t("admin.actions")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {usersList.map((record) => (
-                <tr key={record.id}>
-                  <td className="px-6 py-4">
-                    <p className="font-bold">{record.name}</p>
-                    <p className="text-muted-foreground mt-1 text-xs">
-                      {record.email}
-                    </p>
-                  </td>
-                  <td className="px-6 py-4 capitalize">{record.role}</td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-1 text-xs font-bold",
-                        record.banned
-                          ? "bg-danger/10 text-danger"
-                          : "bg-primary/10 text-primary",
-                      )}
-                    >
-                      {record.banned ? t("admin.banned") : t("admin.active")}
-                    </span>
-                  </td>
-                  <td className="text-muted-foreground px-6 py-4">
+                <div className="col-start-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 lg:contents">
+                  <span>
+                    {t(
+                      record.role === "admin"
+                        ? "admin.roles.admin"
+                        : "admin.roles.user",
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      record.banned ? "text-danger" : "text-primary",
+                    )}
+                  >
+                    {record.banned ? t("admin.banned") : t("admin.active")}
+                  </span>
+                  <span className="text-muted-foreground">
                     {format.dateTime(record.createdAt, {
-                      year: "numeric",
-                      month: "short",
                       day: "numeric",
+                      month: "short",
+                      year: "numeric",
                     })}
-                  </td>
-                  <td className="px-6 py-4">
-                    <AdminUserActions
-                      isSelf={record.id === actor.user.id}
-                      user={record}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                  </span>
+                </div>
+                <div className="col-start-2 lg:col-start-auto lg:justify-self-end">
+                  <AdminUserActions
+                    isSelf={record.id === actor.user.id}
+                    user={record}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Tile>
 
-      <section className="bg-card shadow-soft mb-6 rounded-xl border p-6 sm:p-8">
-        <AdminGamesPanel initialPage={initialGamesPage} />
-      </section>
+        <Tile>
+          <AdminGamesPanel initialPage={initialGamesPage} />
+        </Tile>
 
-      <section className="bg-card shadow-soft rounded-xl border p-6 sm:p-8">
-        <div className="mb-6">
-          <p className="text-primary text-xs font-bold tracking-widest uppercase">
-            {t("admin.trail")}
-          </p>
-          <h2 className="font-display mt-1 text-xl font-bold">
-            {t("admin.recent")}
-          </h2>
-        </div>
-        <AuditLogPanel initialPage={initialAuditPage} />
-      </section>
+        <Tile title={t("admin.recent")}>
+          <AuditLogPanel initialPage={initialAuditPage} />
+        </Tile>
+      </div>
     </>
   );
 }

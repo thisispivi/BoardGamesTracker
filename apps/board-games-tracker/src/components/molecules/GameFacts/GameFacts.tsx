@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, Clock3, Star, Users } from "lucide-react";
+import { Brain, Clock3, type LucideIcon, Star, Users } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -9,94 +9,116 @@ import { useDurationFormatter } from "@/hooks/useDurationFormatter";
 import { cn } from "@/utils/cn";
 import { weightNumberFormat } from "@/utils/weightFormat";
 
-/** Game metadata and optional presentation classes rendered in a compact row. */
+/** One decimal, the precision BoardGameGeek scores are read at. */
+const ratingFormat = { maximumFractionDigits: 1, minimumFractionDigits: 1 };
+
+/** Game, the surface the facts sit on, and optional classes. */
 type GameFactsProps = {
   className?: string;
   game: LibraryGame;
+  tone?: "card" | "side";
+};
+
+/** One icon and value, and the sentence assistive technology reads for them. */
+type GameFactProps = {
+  children: ReactNode;
+  icon: LucideIcon;
+  iconClassName: string;
+  label: string;
 };
 
 /**
  * Shows player count, playtime, BGG complexity, and the BGG community score.
  *
+ * On a card the four sit in even columns, so they line up from card to card.
  * Complexity keeps every meaningful decimal BoardGameGeek publishes, because
  * the bands used elsewhere in the app are derived from that exact value.
- *
- * @param root0 - Props.
- * @param root0.className - Optional classes merged with the row styles.
- * @param root0.game - Game whose table requirements are summarized.
- * @returns A compact, accessible list of game facts.
  */
-export function GameFacts({ className, game }: GameFactsProps): ReactNode {
+export function GameFacts({
+  className,
+  game,
+  tone = "card",
+}: GameFactsProps): ReactNode {
   const format = useFormatter();
   const formatDuration = useDurationFormatter();
   const t = useTranslations("game");
-  const playerCount =
+  const players =
     game.minPlayers === game.maxPlayers
       ? String(game.minPlayers)
       : `${game.minPlayers}–${game.maxPlayers}`;
+  const duration = formatDuration(game.maxPlaytime);
+  const iconColor = tone === "card" ? "text-primary" : "";
 
   return (
-    <div
+    <ul
       aria-label={t("facts")}
       className={cn(
-        "text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium tabular-nums",
+        "font-semibold whitespace-nowrap",
+        tone === "card"
+          ? "grid grid-cols-[minmax(2.75rem,max-content)_minmax(3.5rem,max-content)_minmax(2.75rem,max-content)_max-content] justify-between gap-x-2 text-[0.8125rem] md:text-sm"
+          : "flex flex-wrap gap-x-4.5 gap-y-1.5",
         className,
       )}
-      role="list"
     >
-      <span
-        aria-label={t("playerCount", { count: playerCount })}
-        role="listitem"
+      <GameFact
+        icon={Users}
+        iconClassName={iconColor}
+        label={t("playerCount", { count: players })}
       >
-        <span aria-hidden="true" className="flex items-center gap-1.5">
-          <Users className="size-3.5 shrink-0" />
-          {playerCount}
-        </span>
-      </span>
-      <span
-        aria-label={t("playtime", {
-          duration: formatDuration(game.maxPlaytime),
-        })}
-        role="listitem"
+        {players}
+      </GameFact>
+      <GameFact
+        icon={Clock3}
+        iconClassName={iconColor}
+        label={t("playtime", { duration })}
       >
-        <span aria-hidden="true" className="flex items-center gap-1.5">
-          <Clock3 className="size-3.5 shrink-0" />
-          {formatDuration(game.maxPlaytime)}
-        </span>
-      </span>
-      {game.weight !== null ? (
-        <span
-          aria-label={t("weight", {
+        {duration}
+      </GameFact>
+      {game.weight === null ? null : (
+        <GameFact
+          icon={Brain}
+          iconClassName={iconColor}
+          label={t("weight", {
             weight: format.number(game.weight, weightNumberFormat),
           })}
-          role="listitem"
         >
-          <span aria-hidden="true" className="flex items-center gap-1.5">
-            <Brain className="size-3.5 shrink-0" />
-            {format.number(game.weight, weightNumberFormat)}
-          </span>
-        </span>
-      ) : null}
-      {game.bggRating !== null ? (
-        <span
-          aria-label={t("rating", {
-            rating: format.number(game.bggRating, {
-              maximumFractionDigits: 1,
-              minimumFractionDigits: 1,
-            }),
+          {format.number(game.weight, weightNumberFormat)}
+        </GameFact>
+      )}
+      {game.bggRating === null ? null : (
+        <GameFact
+          icon={Star}
+          iconClassName={cn("fill-current", tone === "card" && "text-accent")}
+          label={t("rating", {
+            rating: format.number(game.bggRating, ratingFormat),
           })}
-          className="text-foreground font-bold"
-          role="listitem"
         >
-          <span aria-hidden="true" className="flex items-center gap-1.5">
-            <Star className="fill-accent text-accent size-3.5 shrink-0" />
-            {format.number(game.bggRating, {
-              maximumFractionDigits: 1,
-              minimumFractionDigits: 1,
-            })}
-          </span>
-        </span>
-      ) : null}
-    </div>
+          {format.number(game.bggRating, ratingFormat)}
+        </GameFact>
+      )}
+    </ul>
+  );
+}
+
+/**
+ * Renders one fact as a plain icon followed by its value.
+ */
+function GameFact({
+  children,
+  icon: Icon,
+  iconClassName,
+  label,
+}: GameFactProps): ReactNode {
+  return (
+    <li>
+      <span className="sr-only">{label}</span>
+      <span
+        aria-hidden="true"
+        className="flex items-center gap-1 leading-4.5 md:gap-1.25"
+      >
+        <Icon className={cn("size-3.75 shrink-0 md:size-4", iconClassName)} />
+        {children}
+      </span>
+    </li>
   );
 }

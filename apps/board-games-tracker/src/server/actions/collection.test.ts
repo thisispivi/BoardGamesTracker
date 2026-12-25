@@ -51,6 +51,7 @@ import {
   importBggCsvAction,
   moveWishlistToCollectionAction,
   removeGameAction,
+  restoreGameAction,
   toggleFavoriteAction,
   togglePlayedAction,
   updateCollectionItemAction,
@@ -461,6 +462,67 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
         })
         .from(collectionItems),
     ).toEqual([{ hasPlayed: false, notes: "Private" }]);
+  });
+
+  it("undoes a removal with every personal field, on the signed-in account only", async () => {
+    await testDb.insert(collectionItems).values({
+      id: itemId,
+      userId: "owner",
+      gameId,
+      favorite: true,
+      moneySpent: 42.5,
+      notes: "Signed copy",
+      personalRating: 9,
+    });
+    const [before] = await testDb.select().from(collectionItems);
+    const form = new FormData();
+    form.set("itemId", itemId);
+    const removed = await removeGameAction(form);
+    if (!removed) throw new Error("The game was not removed.");
+    expect(await testDb.select().from(collectionItems)).toHaveLength(0);
+
+    await restoreGameAction(
+      Object.assign({ userId: "other", wishlist: true }, removed),
+    );
+    expect(await testDb.select().from(collectionItems)).toEqual([
+      { ...before, updatedAt: expect.any(Date) },
+    ]);
+  });
+
+  it("leaves an entry added again before the undo alone", async () => {
+    await testDb
+      .insert(collectionItems)
+      .values({ id: itemId, userId: "owner", gameId, notes: "Old" });
+    const form = new FormData();
+    form.set("itemId", itemId);
+    const removed = await removeGameAction(form);
+    if (!removed) throw new Error("The game was not removed.");
+    await testDb
+      .insert(collectionItems)
+      .values({ userId: "owner", gameId, notes: "New" });
+
+    await restoreGameAction(removed);
+    expect(await testDb.select().from(collectionItems)).toMatchObject([
+      { notes: "New" },
+    ]);
+  });
+
+  it("rejects an undo with values a form could not have saved", async () => {
+    await expect(
+      restoreGameAction({
+        createdAt: new Date(),
+        favorite: false,
+        gameId,
+        gifted: false,
+        hasPlayed: false,
+        id: itemId,
+        moneySpent: -5,
+        notes: "",
+        owned: true,
+        personalRating: 99,
+      }),
+    ).rejects.toThrow();
+    expect(await testDb.select().from(collectionItems)).toHaveLength(0);
   });
 
   it("restores account fields without replacing existing catalog relationships", async () => {

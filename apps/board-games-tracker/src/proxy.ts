@@ -17,6 +17,7 @@ const protectedPrefixes = [
   "/play",
   "/stats",
   "/settings",
+  "/profile",
   "/admin",
 ];
 

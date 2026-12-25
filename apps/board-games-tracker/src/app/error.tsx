@@ -49,14 +49,14 @@ export default function ErrorBoundary({
   }
 
   return (
-    <AuthShell className="max-w-lg text-center">
-      <p className="text-danger text-sm font-bold tracking-widest uppercase">
-        {t("eyebrow")}
-      </p>
-      <h1 className="font-display mt-4 text-4xl font-bold">{t("title")}</h1>
-      <p className="text-muted-foreground mt-4">{t("body")}</p>
-      <Button className="mt-7" onClick={recover} size="lg" type="button">
-        <RotateCcw className="size-4" /> {t("retry")}
+    <AuthShell>
+      <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+        {t("title")}
+      </h1>
+      <p className="text-muted-foreground mt-2">{t("body")}</p>
+      <Button className="mt-6 w-full" onClick={recover} size="lg" type="button">
+        <RotateCcw aria-hidden="true" />
+        {t("retry")}
       </Button>
     </AuthShell>
   );
