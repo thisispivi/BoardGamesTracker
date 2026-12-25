@@ -210,11 +210,32 @@ describe("proxy", () => {
   );
 
   it("skips static assets and the health check", () => {
-    expect(
-      unstable_doesMiddlewareMatch({ config, url: "/_next/static/chunk.js" }),
-    ).toBe(false);
-    expect(unstable_doesMiddlewareMatch({ config, url: "/api/health" })).toBe(
-      false,
+    for (const url of [
+      "/_next/static/chunk.js",
+      "/_next/image?url=%2Flogo.svg&w=64&q=75",
+      "/favicon.ico",
+      "/api/health",
+    ]) {
+      expect(unstable_doesMiddlewareMatch({ config, url }), url).toBe(false);
+    }
+  });
+
+  it.each([
+    "/reset-password/token.png",
+    "/share/token.svg",
+    "/collection.webp",
+    "/favicon.icon",
+    "/api/healthy",
+  ])("guards %s although it resembles an exempt path", (url) => {
+    expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+  });
+
+  it("lets the browser contact only the application itself", async () => {
+    const response = await proxy(
+      new NextRequest("https://games.example.com/login"),
     );
+    const policy = response.headers.get("Content-Security-Policy") ?? "";
+    expect(policy).toContain("connect-src 'self';");
+    expect(policy).not.toContain("geekdo");
   });
 });

@@ -189,9 +189,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://cf.geekdo-images.com",
+    "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    `connect-src 'self' https://api.geekdo.com${errorReportingOrigin ? ` ${errorReportingOrigin}` : ""}`,
+    `connect-src 'self'${errorReportingOrigin ? ` ${errorReportingOrigin}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -231,14 +231,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * Limits proxy execution to documents and application API routes.
+ * Runs the proxy on everything except framework assets, the favicon, and the
+ * health check.
+ *
+ * Each exemption names one exact path. A rule on the file extension would also
+ * exempt dynamic pages, whose last segment can be any text a client sends.
  *
  * Prefetch requests are deliberately not exempt: the exemption would be keyed
  * on headers any client can send, letting a caller skip the rate limits and the
  * Server Action origin check.
  */
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/health|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/((?!_next/static/|_next/image$|favicon\\.ico$|api/health$).*)"],
 };
