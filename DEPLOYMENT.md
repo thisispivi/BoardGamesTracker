@@ -174,7 +174,8 @@ likely to land in spam. The app never logs recipient addresses or action links.
 Monitoring is off by default. It works with Sentry and with compatible services
 such as a self-hosted Bugsink. Runs whose environment name is `development` or
 `test` never report, even with a DSN. Reports hold the error, its stack trace and
-the page path, without accounts, request contents, query values or link tokens.
+the page path, without accounts, request contents, query values, quoted input or
+link tokens.
 
 | Variable                         | Purpose                                                                                          |
 | -------------------------------- | ------------------------------------------------------------------------------------------------ |
