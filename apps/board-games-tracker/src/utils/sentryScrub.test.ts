@@ -73,4 +73,69 @@ describe("scrubSentryEvent", () => {
     expect(breadcrumb?.data?.from).toBe("/login");
     expect(breadcrumb?.data?.to).toBe("https://example.test/reset-password");
   });
+
+  it("removes bound query values, emails and tokens from text", () => {
+    const event: ErrorEvent = {
+      type: undefined,
+      server_name: "my-laptop",
+      transaction: "/share/share-token",
+      message: "Could not open https://example.test/x?token=secret#form",
+      exception: {
+        values: [
+          {
+            type: "DrizzleQueryError",
+            value:
+              'Failed query: select "id" from "user" where "id" = $1\nparams: user-42,\nsecond line',
+          },
+          { type: "Error", value: "550 rejected <person@example.test>" },
+        ],
+      },
+      contexts: {
+        culture: { timezone: "Europe/Rome" },
+        nextjs: { request_path: "/reset-password/reset-token?a=b" },
+      },
+      request: { url: "https://example.test/api/auth/reset-password/abc" },
+    };
+
+    const scrubbed = scrubSentryEvent(event);
+
+    expect(scrubbed.server_name).toBeUndefined();
+    expect(scrubbed.transaction).toBe("/share/[token]");
+    expect(scrubbed.message).toBe("Could not open https://example.test/x");
+    expect(scrubbed.exception?.values?.[0]?.value).toBe(
+      'Failed query: select "id" from "user" where "id" = $1\nparams: [removed]',
+    );
+    expect(scrubbed.exception?.values?.[1]?.value).toBe(
+      "550 rejected <[email]>",
+    );
+    expect(scrubbed.contexts?.culture).toBeUndefined();
+    expect(scrubbed.contexts?.nextjs?.request_path).toBe(
+      "/reset-password/[token]",
+    );
+    expect(scrubbed.request?.url).toBe(
+      "https://example.test/api/auth/reset-password/[token]",
+    );
+  });
+
+  it("drops console breadcrumbs and what click breadcrumbs quote", () => {
+    const event: ErrorEvent = {
+      type: undefined,
+      breadcrumbs: [
+        { category: "console", message: '{"actorId":"user-42"}' },
+        {
+          category: "ui.click",
+          message: 'div > button.card[aria-label="Private game"]',
+        },
+        {
+          category: "http",
+          data: { url: "https://example.test/s", "http.query": "?q=private" },
+        },
+      ],
+    };
+
+    expect(scrubSentryEvent(event).breadcrumbs).toEqual([
+      { category: "ui.click", message: "div > button.card" },
+      { category: "http", data: { url: "https://example.test/s" } },
+    ]);
+  });
 });

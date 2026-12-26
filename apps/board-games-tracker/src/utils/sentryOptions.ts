@@ -48,6 +48,7 @@ type SentryOptions = {
   beforeSend: typeof scrubSentryEvent;
   dataCollection: DataCollection;
   dsn: string;
+  enabled: boolean;
   ignoreErrors: string[];
   environment: string;
   initialScope: { tags: { application: string; runtime: SentryRuntime } };
@@ -62,7 +63,8 @@ type SentryOptions = {
  * Bugsink accepts Sentry error envelopes but does not process tracing, replay,
  * profiling, log, or client-outcome payloads. Keeping those signals disabled
  * avoids unnecessary network traffic while retaining stack traces and useful
- * deployment tags on every error.
+ * deployment tags on every error. Development and test runs never report, even
+ * when `.env.local` holds a DSN.
  *
  * @param dsn - The Sentry-compatible Bugsink project DSN.
  * @param environment - The deployment environment shown in Bugsink.
@@ -78,6 +80,7 @@ export function createSentryOptions(
 ): SentryOptions {
   return {
     dsn,
+    enabled: environment !== "development" && environment !== "test",
     environment,
     ...(release ? { release } : {}),
     attachStacktrace: true,
