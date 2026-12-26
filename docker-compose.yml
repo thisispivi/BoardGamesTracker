@@ -49,7 +49,7 @@ services:
       - private
 
   searxng:
-    image: searxng/searxng:2026.12.6-760026281
+    image: searxng/searxng:2026.12.23-d8ac114e2
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
