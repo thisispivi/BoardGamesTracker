@@ -1,3 +1,5 @@
+name: board-games-tracker
+
 services:
   database:
     image: postgres:17.12-alpine
@@ -41,7 +43,7 @@ services:
       BACKUP_INTERVAL_DAYS: ${BACKUP_INTERVAL_DAYS:-7}
       BACKUP_KEEP: ${BACKUP_KEEP:-8}
     volumes:
-      - ./scripts/backup-database.sh:/usr/local/bin/backup-database.sh:ro
+      - ./apps/board-games-tracker/scripts/backup-database.sh:/usr/local/bin/backup-database.sh:ro
       - ${BACKUP_DIRECTORY:-./backups}:/backups
     networks:
       - private
@@ -54,13 +56,13 @@ services:
     environment:
       SEARXNG_SECRET: ${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}
     volumes:
-      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ./apps/board-games-tracker/searxng/settings.yml:/etc/searxng/settings.yml:ro
     networks:
       - egress
 
   app:
     build:
-      context: ../..
+      context: .
       dockerfile: apps/board-games-tracker/Dockerfile
       args:
         APP_URL: ${APP_URL:?Set APP_URL in .env}

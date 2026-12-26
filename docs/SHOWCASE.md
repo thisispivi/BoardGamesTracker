@@ -41,7 +41,7 @@ GitHub Pages must use **GitHub Actions** as its publishing source, with
 
 To run the full, authenticated application with the same fictional library, use a new, empty local PostgreSQL database named `board_games_tracker_demo`.
 The seed command rejects remote hosts and other database names, applies the
-production migrations, and never reads `.env.local`.
+production migrations, and never reads `.env`.
 
 ```powershell
 $env:DEMO_DATABASE_URL = 'postgresql://showcase:local-only-password@127.0.0.1:15432/board_games_tracker_demo'

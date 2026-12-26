@@ -30,7 +30,7 @@ can hide behind another's output. Read every block.
 | Tests       | `pnpm test`                         | Fix the code, not the assertion, unless the behaviour change is intended. `messages/messages.test.ts` fails when `messages/en.json` and `messages/it.json` differ in keys or ICU arguments. |
 | Unused code | `pnpm knip`                         | Delete the unused file, export or dependency. Do not add a Knip ignore to keep dead code.                                                                                                   |
 | Coverage    | `pnpm test:coverage`                | Floors in `vitest.config.mts`: branches 65, functions 78, lines 82, statements 81. Add colocated tests for the new paths, failure cases included.                                           |
-| Build       | `pnpm build`                        | Needs a valid environment (see `src/env.ts`). CI uses placeholder values; locally `.env.local` is read. Never print `.env*` files.                                                          |
+| Build       | `pnpm build`                        | Needs a valid environment (see `src/env.ts`). CI uses placeholder values; locally the root `.env` is read. Never print `.env*` files.                                                       |
 | Audit       | `pnpm audit --audit-level=moderate` | Upgrade the dependency. An `audit.ignore` entry in `pnpm-workspace.yaml` needs a nearby comment: the advisory, why the tree is safe, and when to remove it.                                 |
 
 ## Hooks

@@ -64,7 +64,7 @@ type SentryOptions = {
  * profiling, log, or client-outcome payloads. Keeping those signals disabled
  * avoids unnecessary network traffic while retaining stack traces and useful
  * deployment tags on every error. Development and test runs never report, even
- * when `.env.local` holds a DSN.
+ * when `.env` holds a DSN.
  *
  * @param dsn - The Sentry-compatible Bugsink project DSN.
  * @param environment - The deployment environment shown in Bugsink.

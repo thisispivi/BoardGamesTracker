@@ -1,7 +1,7 @@
 # Deployment
 
 For a first install, follow the [quick start](./README.md#quick-start). This
-page covers what comes after. Run every command from `apps/board-games-tracker/`.
+page covers what comes after. Run every command from the repository root.
 
 ## Before you go live
 
@@ -20,8 +20,7 @@ page covers what comes after. Run every command from `apps/board-games-tracker/`
 
 ## Backups
 
-The `backup` service writes a database dump to `apps/board-games-tracker/backups`
-once a week. It keeps the eight newest dumps, about two months. An old dump is
+The `backup` service writes a database dump to `backups/` once a week. It keeps the eight newest dumps, about two months. An old dump is
 deleted only after a new one succeeds.
 
 Back up right now:
@@ -58,6 +57,18 @@ dumps elsewhere.
 
 The app applies database migrations when it starts.
 
+### From version 1
+
+Version 2 moved `docker-compose.yml` and `.env` to the repository root. After
+`git pull`, move your settings and dumps before you rebuild:
+
+```bash
+mv apps/board-games-tracker/.env .env
+mv apps/board-games-tracker/backups backups
+```
+
+The database lives in a named volume and needs no change.
+
 ## Restore a backup
 
 1. Stop the app:
@@ -82,7 +93,7 @@ The app applies database migrations when it starts.
 
 ## Settings
 
-[`.env.example`](./apps/board-games-tracker/.env.example) lists every setting with a
+[`.env.example`](./.env.example) lists every setting with a
 comment.
 
 With Docker Compose you set the four values from the quick start. Compose
@@ -201,7 +212,7 @@ Server stack traces need no upload: the image starts Node with
 code. If you start the server without Docker, pass the same flag.
 
 Each error carries the release, such as `v0.3.1`. Check the connection with the
-DSN in `.env.local` or exported in your shell:
+DSN in `.env` or exported in your shell:
 
 ```bash
 pnpm bugsink:test

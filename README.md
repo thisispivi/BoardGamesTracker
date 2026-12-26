@@ -115,7 +115,6 @@ You need Docker with Compose.
 1. Copy the settings template:
 
    ```bash
-   cd apps/board-games-tracker
    cp .env.example .env
    ```
 
@@ -141,7 +140,8 @@ You need Docker with Compose.
 Registration closes after that first account. Set `ALLOW_SIGN_UP=true` in
 `.env` to let other people register.
 
-`apps/board-games-tracker/.env.example` lists every setting.
+`.env.example` lists every setting. The `.env` in the repository root is the only
+settings file, for Docker and for development.
 
 ### Development
 
@@ -152,10 +152,10 @@ and a SearXNG instance you can reach.
 
    ```bash
    pnpm install
-   cp apps/board-games-tracker/.env.example apps/board-games-tracker/.env.local
+   cp .env.example .env
    ```
 
-2. In `apps/board-games-tracker/.env.local`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
+2. In `.env`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
    `NEXT_PUBLIC_APP_URL`, and `SEARXNG_URL` at your local services.
 
 3. Create the tables and start the app:

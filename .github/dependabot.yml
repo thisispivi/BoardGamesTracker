@@ -50,7 +50,7 @@ updates:
         update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
-    directory: /apps/board-games-tracker
+    directory: /
     schedule:
       interval: weekly
     cooldown:

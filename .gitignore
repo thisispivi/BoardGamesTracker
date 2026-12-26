@@ -14,12 +14,12 @@ next-env.d.ts
 # secrets and local settings
 .env*
 !.env.example
-apps/board-games-tracker/.sentry-auth-token
+.sentry-auth-token
 *.pem
 *.key
 
 # data
-apps/board-games-tracker/backups/
+backups/
 *.sqlite*
 *.db
 *.sql

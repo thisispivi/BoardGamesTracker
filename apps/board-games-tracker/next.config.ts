@@ -1,8 +1,15 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { version } from "./package.json";
+
+/** Settings of the whole repository; variables that are already set win. */
+const envFile = fileURLToPath(new URL("../../.env", import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const sentryRelease =
   process.env.NEXT_PUBLIC_SENTRY_RELEASE ||
