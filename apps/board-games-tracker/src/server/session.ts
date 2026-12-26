@@ -1,5 +1,6 @@
 import "server-only";
 
+import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -30,6 +31,7 @@ const getCachedSession = cache(async () => {
       query: { disableCookieCache: true },
     })
     .catch((error: unknown) => {
+      Sentry.captureException(error);
       log("error", "session_validation_failed", {
         error: error instanceof Error ? error.message : "Unknown error",
       });

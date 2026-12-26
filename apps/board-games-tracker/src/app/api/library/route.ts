@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     const page = await getLibraryPage(session.user.id, parsed.data);
     return Response.json({ page }, { headers: privateHeaders });
   } catch (error) {
+    Sentry.captureException(error);
     log("error", "library_page_failed", {
       actorId: session.user.id,
       error: error instanceof Error ? error.message : "Unknown error",

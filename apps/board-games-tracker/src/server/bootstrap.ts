@@ -1,5 +1,7 @@
 import "server-only";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { db } from "@/server/db";
 import { user } from "@/server/db/schema";
 import { log } from "@/server/logger";
@@ -15,6 +17,7 @@ export async function isBootstrapRequired(): Promise<boolean> {
 
     return existingUser.length === 0;
   } catch (error) {
+    Sentry.captureException(error);
     log("error", "bootstrap_check_failed", {
       error: error instanceof Error ? error.message : "Unknown error",
     });

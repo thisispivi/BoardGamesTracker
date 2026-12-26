@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
@@ -156,7 +157,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
     revalidateAccountRoutes();
     return NextResponse.json({ success: true, ...counts });
-  } catch {
+  } catch (error) {
+    Sentry.captureException(error);
     log("error", "user_data_import_failed", { actorId: session.user.id });
     return NextResponse.json({ error: "import_failed" }, { status: 500 });
   }

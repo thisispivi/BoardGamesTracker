@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     if (error instanceof BodyTooLargeError) {
       return failure(t("pictureTooLarge"), 413);
     }
+    Sentry.captureException(error);
     log("error", "profile_picture_failed", { actorId: session.user.id });
     return failure(t("pictureFailed"), 500);
   }

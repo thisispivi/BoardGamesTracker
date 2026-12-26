@@ -172,7 +172,9 @@ likely to land in spam. The app never logs recipient addresses or action links.
 ### Error monitoring
 
 Monitoring is off by default. It works with Sentry and with compatible services
-such as a self-hosted Bugsink.
+such as a self-hosted Bugsink. Runs whose environment name is `development` or
+`test` never report, even with a DSN. Reports hold the error, its stack trace and
+the page path, without accounts, request contents, query values or link tokens.
 
 | Variable                         | Purpose                                                                                          |
 | -------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -188,10 +190,14 @@ set.
 | Variable                 | Purpose                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------- |
 | `SENTRY_URL`             | Sentry or Bugsink address for uploads                                         |
-| `SENTRY_PROJECT`         | Project slug                                                                  |
+| `SENTRY_PROJECT`         | Slug of the browser project, the one `NEXT_PUBLIC_SENTRY_DSN` points to       |
 | `SENTRY_ORG`             | Organization slug, `bugsinkhasnoorgs` by default. Builds without Compose only |
 | `SENTRY_AUTH_TOKEN_FILE` | Compose only: a file with the upload token                                    |
 | `SENTRY_AUTH_TOKEN`      | Without Compose: the upload token itself                                      |
+
+Server stack traces need no upload: the image starts Node with
+`--enable-source-maps` and reads the maps the build leaves next to the server
+code. If you start the server without Docker, pass the same flag.
 
 Each error carries the release, such as `v0.3.1`. Check the connection with the
 DSN in `.env.local` or exported in your shell:

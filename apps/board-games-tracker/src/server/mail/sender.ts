@@ -1,5 +1,6 @@
 import "server-only";
 
+import * as Sentry from "@sentry/nextjs";
 import nodemailer, { type Transporter } from "nodemailer";
 
 import type { MailConfiguration, TransactionalMail } from "@/core";
@@ -95,7 +96,8 @@ export async function sendTransactionalMail(
     }
 
     log("info", "smtp_mail_sent", { acceptedCount });
-  } catch {
+  } catch (error) {
+    Sentry.captureException(error);
     log("error", "smtp_mail_failed", { reason: "transport_error" });
   }
 }

@@ -37,5 +37,17 @@ describe("createSentryOptions", () => {
       },
     });
     expect(options.beforeSend).toBeTypeOf("function");
+    expect(options.enabled).toBe(true);
+  });
+
+  it.each(["development", "test"])("never reports from %s", (environment) => {
+    const options = createSentryOptions(
+      "https://public@example.test/1",
+      environment,
+      undefined,
+      "browser",
+    );
+
+    expect(options.enabled).toBe(false);
   });
 });
