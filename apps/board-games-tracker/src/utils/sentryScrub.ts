@@ -20,6 +20,9 @@ function stripUrlSecrets(value: string): string {
 /** Route segments followed by a secret token, in pages and auth API paths. */
 const tokenPath = /\/(reset-password|share)\/[^/\s?#"')]+/g;
 
+/** Input a database or parser quotes when it rejects it, such as `: "value"`. */
+const quotedValue = /([:=,(] ?)(?:\.\.\.)?(["'])[\s\S]*\2/g;
+
 /**
  * Removes values that identify a person or grant access from free text.
  *
@@ -62,7 +65,11 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   }
   for (const exception of event.exception?.values ?? []) {
     if (exception.value) {
-      exception.value = scrubText(exception.value);
+      const text = scrubText(exception.value);
+      // A failed query quotes its columns, and its values are already removed.
+      exception.value = text.startsWith("Failed query:")
+        ? text
+        : text.replace(quotedValue, "$1[value]");
     }
   }
   const nextContext = event.contexts?.nextjs;

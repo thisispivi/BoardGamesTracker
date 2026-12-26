@@ -117,6 +117,30 @@ describe("scrubSentryEvent", () => {
     );
   });
 
+  it.each([
+    [
+      'invalid input syntax for type uuid: "Ann, "private" note"',
+      "invalid input syntax for type uuid: [value]",
+    ],
+    [
+      `Unexpected token 'A', ..."Ann's note"... is not valid JSON`,
+      "Unexpected token 'A', [value]... is not valid JSON",
+    ],
+    [
+      'violates unique constraint "user_email_unique"',
+      'violates unique constraint "user_email_unique"',
+    ],
+  ])("removes the input an error quotes: %s", (value, reported) => {
+    const event: ErrorEvent = {
+      type: undefined,
+      exception: { values: [{ type: "Error", value }] },
+    };
+
+    expect(scrubSentryEvent(event).exception?.values?.[0]?.value).toBe(
+      reported,
+    );
+  });
+
   it("drops console breadcrumbs and what click breadcrumbs quote", () => {
     const event: ErrorEvent = {
       type: undefined,
