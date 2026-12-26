@@ -59,7 +59,7 @@ export function PhotoCropper({
           image={photoUrl}
           maxZoom={maxZoom}
           mediaProps={{ onError }}
-          objectFit="cover"
+          objectFit="contain"
           onCropChange={setCrop}
           onCropComplete={(_, pixels) => setArea(pixels)}
           onZoomChange={setZoom}

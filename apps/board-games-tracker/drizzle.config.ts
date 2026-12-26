@@ -3,7 +3,8 @@ import { loadEnvFile } from "node:process";
 
 import { defineConfig } from "drizzle-kit";
 
-if (existsSync(".env.local")) loadEnvFile(".env.local");
+const envFile = "../../.env";
+if (existsSync(envFile)) loadEnvFile(envFile);
 
 /** Drizzle Kit configuration for PostgreSQL migrations. */
 export default defineConfig({

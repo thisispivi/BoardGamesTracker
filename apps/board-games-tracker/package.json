@@ -1,6 +1,6 @@
 {
   "name": "board-games-tracker",
-  "version": "1.0.6",
+  "version": "2.0.0",
   "private": true,
   "description": "A secure, self-hosted board-game collection and game-night picker.",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "demo:seed": "node --import tsx scripts/seed-demo.ts",
     "dev": "next dev --port 12500",
     "build": "next build",
-    "bugsink:test": "node --env-file-if-exists=.env.local --import tsx scripts/test-bugsink.ts",
+    "bugsink:test": "node --env-file-if-exists=../../.env --import tsx scripts/test-bugsink.ts",
     "start": "next start --port 12500",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
@@ -28,9 +28,9 @@
     "knip": "knip",
     "check": "run-p typecheck lint format:check test knip",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "db:migrate": "node --env-file-if-exists=../../.env scripts/migrate.mjs",
     "db:studio": "drizzle-kit studio",
-    "images:cache": "node --env-file-if-exists=.env.local --import tsx scripts/cache-game-images.ts"
+    "images:cache": "node --env-file-if-exists=../../.env --import tsx scripts/cache-game-images.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.2.6",

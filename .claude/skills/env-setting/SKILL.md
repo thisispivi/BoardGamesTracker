@@ -11,20 +11,20 @@ A runtime setting the app reads lives in the five places below. Change all of
 them in the same commit. Two other kinds differ:
 
 - Compose-only settings (`APP_PORT`, `APP_BIND_ADDRESS`, `BACKUP_*`,
-  `POSTGRES_*`) skip step 1 and go only in `.env.example`,
-  `docker-compose.yml` and `../../DEPLOYMENT.md`.
+  `POSTGRES_*`) skip step 1 and go only in `../../.env.example`,
+  `../../docker-compose.yml` and `../../DEPLOYMENT.md`.
 - Build-time settings read by `next.config.ts` (`SENTRY_*`,
   `NEXT_PUBLIC_*`) also need an `ARG`/`ENV` pair in `Dockerfile` and an entry
-  under the `app` service's `build.args` in `docker-compose.yml`.
+  under the `app` service's `build.args` in `../../docker-compose.yml`.
 
 1. `src/env.ts`: add the key to `server` (or `client`, for `NEXT_PUBLIC_*`)
    with a bounded Zod schema and its default, and add the same key to
    `runtimeEnv`. Reuse `booleanStringSchema`, `httpEndpointSchema`,
    `appOriginSchema` or `databaseUrlSchema` from `@/core` before writing a new
    one. Empty strings are read as unset (`emptyStringAsUndefined: true`).
-2. `.env.example`: the key, a safe example value and a one-line comment.
+2. `../../.env.example`: the key, a safe example value and a one-line comment.
    Never a real secret.
-3. `docker-compose.yml`: pass it to the `app` service as
+3. `../../docker-compose.yml`: pass it to the `app` service as
    `KEY: ${KEY:-default}` with the same default as `src/env.ts`, or
    `${KEY:?message}` when it is required.
 4. `../../DEPLOYMENT.md`: the row in the matching settings table, with the same
@@ -40,4 +40,4 @@ Then read it through `env.KEY` and run the `check` skill.
   The exceptions are listed in `CODING_GUIDELINES.md` under "Server and security".
 - Server secrets never get a `NEXT_PUBLIC_` prefix.
 - Never log or return a secret.
-- Never open, print or commit `.env` or `.env.local`.
+- Never open, print or commit `.env`.
