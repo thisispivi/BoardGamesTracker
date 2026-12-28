@@ -1,5 +1,5 @@
 import { count } from "drizzle-orm";
-import { Activity, BookOpen, Users } from "lucide-react";
+import { BookOpen, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * User management, service health, collection, and audit console.
+ * User management, collection, and audit console.
  *
  * @returns The rendered admin page.
  */
@@ -62,11 +62,6 @@ export default async function AdminPage(): Promise<ReactNode> {
       label: t("admin.items"),
       value: format.number(gameCount[0]?.value ?? 0),
     },
-    {
-      icon: Activity,
-      label: t("admin.service"),
-      value: t("admin.healthy"),
-    },
   ];
 
   return (
@@ -84,7 +79,7 @@ export default async function AdminPage(): Promise<ReactNode> {
         ),
         users: (
           <>
-            <dl className="grid gap-3 md:grid-cols-3">
+            <dl className="grid gap-3 md:grid-cols-2">
               {totals.map(({ icon: Icon, label, value }) => (
                 <div className="bg-card rounded-2xl px-5.5 py-4.5" key={label}>
                   <dt className="flex items-center gap-2 font-semibold">
