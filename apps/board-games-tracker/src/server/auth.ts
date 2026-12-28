@@ -28,7 +28,7 @@ import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 const bannedUserMessage = "This account has been suspended.";
 const mailEnabled = isMailConfigured();
-const signInBodySchema = z.object({ email: z.string().max(320) });
+const credentialsBodySchema = z.object({ email: z.string().max(320) });
 
 /**
  * Reports whether an address is the configured `ADMIN_EMAIL`.
@@ -41,6 +41,25 @@ function isConfiguredAdmin(email: string): boolean {
     env.ADMIN_EMAIL !== undefined &&
     email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase()
   );
+}
+
+/**
+ * Refuses an account this installation does not accept.
+ *
+ * The first account must use `ADMIN_EMAIL`; later ones need open sign-up.
+ *
+ * @param email - Address asking for an account.
+ * @returns Whether the account would be the first administrator.
+ */
+async function requireOpenRegistration(email: string): Promise<boolean> {
+  const bootstrapRequired = await isBootstrapRequired();
+  if (bootstrapRequired ? !isConfiguredAdmin(email) : !env.ALLOW_SIGN_UP) {
+    throw APIError.from("FORBIDDEN", {
+      code: "SIGN_UP_DISABLED",
+      message: "Registration is closed.",
+    });
+  }
+  return bootstrapRequired;
 }
 
 /**
@@ -256,8 +275,12 @@ export const auth = betterAuth({
           message: "Administrative operations require the application console.",
         });
       }
+      if (ctx.path === "/sign-up/email") {
+        const body = credentialsBodySchema.safeParse(ctx.body);
+        await requireOpenRegistration(body.success ? body.data.email : "");
+      }
       if (ctx.path === "/sign-in/email") {
-        const body = signInBodySchema.safeParse(ctx.body);
+        const body = credentialsBodySchema.safeParse(ctx.body);
         if (
           body.success &&
           !consumeRateLimit(
@@ -291,18 +314,9 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (newUser) => {
-          const bootstrapRequired = await isBootstrapRequired();
-          if (
-            bootstrapRequired
-              ? !isConfiguredAdmin(newUser.email)
-              : !env.ALLOW_SIGN_UP
-          ) {
-            throw APIError.from("FORBIDDEN", {
-              code: "SIGN_UP_DISABLED",
-              message: "Registration is closed.",
-            });
-          }
-
+          const bootstrapRequired = await requireOpenRegistration(
+            newUser.email,
+          );
           return {
             data: {
               ...newUser,
