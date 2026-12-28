@@ -2,14 +2,17 @@ import { createHash } from "node:crypto";
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { consumeRateLimit, writeAuditEvent } = vi.hoisted(() => ({
-  consumeRateLimit: vi.fn<(key: string) => boolean>(() => true),
-  writeAuditEvent: vi.fn(),
-}));
+const { clearAuditAddresses, consumeRateLimit, writeAuditEvent } = vi.hoisted(
+  () => ({
+    clearAuditAddresses: vi.fn(),
+    consumeRateLimit: vi.fn<(key: string) => boolean>(() => true),
+    writeAuditEvent: vi.fn(),
+  }),
+);
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
-vi.mock("@/server/audit", () => ({ writeAuditEvent }));
+vi.mock("@/server/audit", () => ({ clearAuditAddresses, writeAuditEvent }));
 vi.mock("@/server/mail/authMail", () => ({ sendAuthActionMail: vi.fn() }));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
@@ -145,6 +148,18 @@ describe("authentication policy", () => {
       code: "ADMIN_DELETION_REQUIRES_DEMOTION",
     });
     expect(await testDb.select().from(user)).toHaveLength(1);
+  });
+  it("clears a member's audit addresses when they delete their account", async () => {
+    const [leaving] = await testDb
+      .insert(user)
+      .values({ email: "leaving@example.com", id: "leaving", name: "Leaving" })
+      .returning();
+    if (!leaving) throw new Error("The account was not stored.");
+
+    await auth.options.user.deleteUser.beforeDelete(leaving);
+
+    expect(clearAuditAddresses).toHaveBeenCalledExactlyOnceWith("leaving");
+    await testDb.delete(user).where(eq(user.id, "leaving"));
   });
   it("refuses an email change while mail delivery is not configured", async () => {
     const response = await auth.handler(

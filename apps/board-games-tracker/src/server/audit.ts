@@ -1,5 +1,6 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import { db } from "@/server/db";
@@ -48,4 +49,24 @@ export async function writeAuditEvent(
     targetType: input.targetType,
     targetId: input.targetId,
   });
+}
+
+/**
+ * Clears the IP addresses recorded with one account's events.
+ *
+ * Run it before the account is deleted: deletion unlinks the events, after
+ * which they can no longer be found.
+ *
+ * @param userId - Account about to be deleted.
+ * @param database - Transaction that deletes the account, when there is one.
+ * @returns A promise that resolves once no event holds the account's address.
+ */
+export async function clearAuditAddresses(
+  userId: string,
+  database: Pick<typeof db, "update"> = db,
+): Promise<void> {
+  await database
+    .update(auditLogs)
+    .set({ ipAddress: null })
+    .where(eq(auditLogs.actorId, userId));
 }

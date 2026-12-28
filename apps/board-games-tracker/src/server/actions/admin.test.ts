@@ -9,8 +9,13 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
+vi.mock("next/headers", () => ({ headers: vi.fn() }));
+vi.mock("@/server/logger", () => ({ log: vi.fn() }));
 vi.mock("@/server/session", () => ({ requireAdmin }));
-vi.mock("@/server/audit", () => ({ writeAuditEvent }));
+vi.mock("@/server/audit", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  writeAuditEvent,
+}));
 vi.mock("@/server/auth/passwordReset", () => ({
   createPasswordResetToken: vi.fn(async () => "signed"),
 }));
@@ -26,7 +31,7 @@ import {
   updateUserRoleAction,
 } from "@/server/actions/admin";
 import { getAdminGamesPage } from "@/server/admin/games";
-import { games, session, user } from "@/server/db/schema";
+import { auditLogs, games, session, user } from "@/server/db/schema";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 setupTestDatabase();
@@ -123,6 +128,29 @@ describe("administrator account safeguards", () => {
         .from(user)
         .where(eq(user.id, "target")),
     ).toEqual([{ banned: true }]);
+  });
+  it("clears the deleted account's addresses from the audit log", async () => {
+    await testDb.delete(auditLogs);
+    await testDb.insert(auditLogs).values(
+      ["actor", "target"].map((actorId) => ({
+        action: `${actorId}.event`,
+        actorId,
+        ipAddress: "203.0.113.7",
+        targetType: "test",
+      })),
+    );
+
+    await deleteUserAction(mutationForm());
+
+    expect(
+      await testDb
+        .select({ action: auditLogs.action, ipAddress: auditLogs.ipAddress })
+        .from(auditLogs)
+        .orderBy(auditLogs.action),
+    ).toEqual([
+      { action: "actor.event", ipAddress: "203.0.113.7" },
+      { action: "target.event", ipAddress: null },
+    ]);
   });
   it("removes another account without deleting the actor", async () => {
     await deleteUserAction(mutationForm());
