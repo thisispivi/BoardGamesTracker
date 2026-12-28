@@ -32,7 +32,7 @@ describe("workbook archive limits", () => {
       offset = bytes.indexOf(signature, offset + 4);
     }
     expect(offset).toBeGreaterThanOrEqual(0);
-    bytes.writeUInt32LE(33 * 1024 * 1024, offset + 24);
+    bytes.writeUInt32LE(65 * 1024 * 1024, offset + 24);
     await expect(validateWorkbookArchive(bytes)).rejects.toThrow(
       "expanded workbook is too large",
     );

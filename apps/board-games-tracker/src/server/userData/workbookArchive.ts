@@ -2,7 +2,7 @@ import "server-only";
 
 import { fromBufferPromise } from "yauzl";
 
-const maxExpandedBytes = 32 * 1024 * 1024;
+const maxExpandedBytes = 64 * 1024 * 1024;
 const maxEntries = 256;
 
 /**

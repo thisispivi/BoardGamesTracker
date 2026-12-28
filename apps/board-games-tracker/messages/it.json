@@ -446,6 +446,9 @@
   "data": {
     "exportTitle": "Esporta",
     "exportBody": "Tutta la tua libreria: giochi, prezzi, note e valutazioni. Le password non sono mai incluse.",
+    "exporting": "Esportazione…",
+    "exportFailed": "Impossibile creare l’esportazione. Riprova.",
+    "exportTooLarge": "Questa libreria è troppo grande per essere esportata. Un’esportazione può contenere {count, number} giochi e 20 MB.",
     "importTitle": "Importa",
     "importBody": "Un file JSON, CSV, XLSX o SQL esportato da qui.",
     "file": "Esportazione dati Board Games Tracker",
@@ -455,7 +458,7 @@
     "importedPartially": "Importati {imported} di {submitted} elementi della libreria. {skipped} non sono stati trovati su BoardGameGeek e sono stati saltati.",
     "invalid": "Il file non è un’esportazione Board Games Tracker valida.",
     "serverError": "Impossibile completare l’importazione. Riprova.",
-    "tooLarge": "Il file non può superare 10 MB.",
+    "tooLarge": "Il file non può superare 20 MB.",
     "tooMany": "Troppi trasferimenti di dati. Riprova tra dieci minuti.",
     "unsupported": "Scegli un file JSON, CSV, XLSX o SQL.",
     "bggTitle": "Collezione BoardGameGeek",

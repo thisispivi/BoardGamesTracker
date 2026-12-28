@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import {
+  maxPortableItems,
+  maxUserDataBytes,
   type UserDataDocument,
   type UserDataFormat,
   userDataFormatSchema,
@@ -28,14 +30,13 @@ import {
   serializeUserData,
 } from "@/server/userData/formats";
 
-/** Largest import file accepted, before multipart overhead. */
-const maxImportBytes = 10 * 1024 * 1024;
-
 /**
  * Exports only the signed-in user's portable application data.
  *
  * Only the application's own pages may start an export, so another site
  * cannot spend the account's export allowance or write audit events for it.
+ * An export the import would refuse is refused here instead, while the user
+ * still has the library.
  *
  * @param request - The incoming request.
  * @returns The HTTP response for the request.
@@ -63,7 +64,13 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   const document = await getUserDataDocument(session.user.id);
+  if (document.items.length > maxPortableItems) {
+    return NextResponse.json({ error: "too_large" }, { status: 413 });
+  }
   const output = await serializeUserData(document, parsedFormat.data);
+  if (output.byteLength > maxUserDataBytes) {
+    return NextResponse.json({ error: "too_large" }, { status: 413 });
+  }
   const metadata = getExportMetadata(parsedFormat.data);
   const date = document.exportedAt.slice(0, 10);
   await writeAuditEvent({
@@ -105,13 +112,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
   }
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (declaredLength > maxImportBytes + 256_000) {
+  if (declaredLength > maxUserDataBytes + 256_000) {
     return NextResponse.json({ error: "too_large" }, { status: 413 });
   }
 
   let formData: FormData;
   try {
-    const bytes = await readBoundedBody(request.body, maxImportBytes + 256_000);
+    const bytes = await readBoundedBody(
+      request.body,
+      maxUserDataBytes + 256_000,
+    );
     formData = await new Response(Buffer.from(bytes), {
       headers: { "Content-Type": request.headers.get("content-type") ?? "" },
     }).formData();
@@ -128,7 +138,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (
     !(file instanceof File) ||
     file.size === 0 ||
-    file.size > maxImportBytes
+    file.size > maxUserDataBytes
   ) {
     return NextResponse.json({ error: "invalid_file" }, { status: 400 });
   }

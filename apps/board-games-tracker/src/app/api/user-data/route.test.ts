@@ -9,12 +9,14 @@ const {
   getUserDataDocument,
   importUserDataDocument,
   parseUserData,
+  serializeUserData,
 } = vi.hoisted(() => ({
   consumeRateLimit: vi.fn(() => true),
   getSession: vi.fn(),
   getUserDataDocument: vi.fn(),
   importUserDataDocument: vi.fn(),
   parseUserData: vi.fn(),
+  serializeUserData: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/session", () => ({ getSession }));
@@ -25,7 +27,7 @@ vi.mock("@/server/userData/data", () => ({
 vi.mock("@/server/userData/formats", () => ({
   getExportMetadata: vi.fn(),
   parseUserData,
-  serializeUserData: vi.fn(),
+  serializeUserData,
 }));
 vi.mock("@/server/audit", () => ({ writeAuditEvent: vi.fn() }));
 vi.mock("@/server/logger", () => ({ log: vi.fn() }));
@@ -37,6 +39,7 @@ vi.mock("@/server/security/rateLimit", () => ({ consumeRateLimit }));
 vi.mock("@/server/revalidate", () => ({ revalidateAccountRoutes: vi.fn() }));
 
 import { GET, POST } from "@/app/api/user-data/route";
+import { maxPortableItems, maxUserDataBytes } from "@/core";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 beforeEach(() => {
@@ -89,7 +92,7 @@ describe("user-data upload boundary", () => {
       headers: { origin: "https://tracker.test", "content-length": "1" },
       body: new ReadableStream({
         start(controller) {
-          controller.enqueue(new Uint8Array(11 * 1024 * 1024));
+          controller.enqueue(new Uint8Array(21 * 1024 * 1024));
         },
         cancel,
       }),
@@ -148,6 +151,27 @@ describe("user-data upload boundary", () => {
 });
 
 describe("user-data export boundary", () => {
+  it("refuses an export that could not be imported again", async () => {
+    const request = () =>
+      new NextRequest("https://tracker.test/api/user-data?format=json", {
+        headers: { origin: "https://tracker.test" },
+      });
+    const exportedAt = "2026-07-18T12:00:00.000Z";
+
+    getUserDataDocument.mockResolvedValueOnce({
+      exportedAt,
+      items: Array.from({ length: maxPortableItems + 1 }),
+    });
+    expect((await GET(request())).status).toBe(413);
+    expect(serializeUserData).not.toHaveBeenCalled();
+
+    getUserDataDocument.mockResolvedValueOnce({ exportedAt, items: [] });
+    serializeUserData.mockResolvedValueOnce(
+      new Uint8Array(maxUserDataBytes + 1),
+    );
+    expect((await GET(request())).status).toBe(413);
+  });
+
   it("refuses an export started from another site", async () => {
     const request = new NextRequest(
       "https://tracker.test/api/user-data?format=json",
