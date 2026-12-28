@@ -224,7 +224,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (env.NODE_ENV === "production") {
     response.headers.set(
       "Strict-Transport-Security",
-      `max-age=${2 * oneYearSeconds}; includeSubDomains; preload`,
+      `max-age=${2 * oneYearSeconds}`,
     );
   }
   return response;
