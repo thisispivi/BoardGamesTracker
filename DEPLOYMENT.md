@@ -217,3 +217,7 @@ DSN in `.env` or exported in your shell:
 ```bash
 pnpm bugsink:test
 ```
+
+## Registry deployment
+
+Follow the [GHCR installation and rollback instructions](./README.md#install-from-ghcr) for prebuilt images.

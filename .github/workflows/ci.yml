@@ -66,5 +66,6 @@ jobs:
           persist-credentials: false
       - name: Validate the Compose file
         run: docker compose --env-file .env.example config --quiet
+      - run: docker compose --env-file .env.example -f compose.ghcr.yml config --quiet
       - name: Build the production image
         run: docker build --target runner --file apps/board-games-tracker/Dockerfile .
