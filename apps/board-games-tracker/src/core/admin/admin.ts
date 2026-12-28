@@ -26,6 +26,23 @@ export type AdminGamesPage = {
   pages: number;
 };
 
+/** One account listed by the administrator console. */
+export type AdminUser = {
+  banned: boolean;
+  createdAt: Date;
+  email: string;
+  id: string;
+  name: string;
+  role: string;
+};
+
+/** One bounded page of accounts rendered by the administrator console. */
+export type AdminUsersPage = {
+  page: number;
+  pages: number;
+  users: AdminUser[];
+};
+
 /** Outcome of refreshing one batch of the shared catalog from BoardGameGeek. */
 export type CatalogRefreshBatch = {
   failed: number;
