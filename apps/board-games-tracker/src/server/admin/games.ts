@@ -6,6 +6,7 @@ import { type AdminGamesPage, type BggMetadata, maxBggId } from "@/core";
 import { bggGameColumns } from "@/server/catalog/bggGameColumns";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
+import { gameImageUrl } from "@/server/images/gameImageUrl";
 import { escapeLikePattern } from "@/server/security/likePattern";
 
 const adminGamesPageSize = 20;
@@ -71,6 +72,7 @@ export async function getAdminGamesPage(
       description: games.description,
       families: games.families,
       id: games.id,
+      imageChecksum: games.imageChecksum,
       imageUrl: games.imageUrl,
       isExpansion: games.isExpansion,
       maxPlayers: games.maxPlayers,
@@ -91,7 +93,14 @@ export async function getAdminGamesPage(
     .limit(adminGamesPageSize)
     .offset((page - 1) * adminGamesPageSize);
 
-  return { games: records, page, pages };
+  return {
+    games: records.map(({ imageChecksum, ...record }) => ({
+      ...record,
+      imageUrl: gameImageUrl(imageChecksum, record.imageUrl),
+    })),
+    page,
+    pages,
+  };
 }
 
 /**

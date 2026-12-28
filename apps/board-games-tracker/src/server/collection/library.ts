@@ -26,6 +26,7 @@ import type {
 } from "@/core";
 import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
+import { gameImageUrl } from "@/server/images/gameImageUrl";
 import { escapeLikePattern } from "@/server/security/likePattern";
 import {
   isFullRange,
@@ -83,11 +84,10 @@ type LibraryRow = LibraryGame & { imageChecksum: string | null };
  */
 function normalizeLibraryRow(row: LibraryRow): LibraryGame {
   const { imageChecksum, ...game } = row;
-  const cachedUrl = imageChecksum ? `/api/game-images/${imageChecksum}` : null;
   return {
     ...game,
-    imageUrl: cachedUrl ?? game.imageUrl,
-    thumbnailUrl: cachedUrl ?? game.thumbnailUrl,
+    imageUrl: gameImageUrl(imageChecksum, game.imageUrl),
+    thumbnailUrl: gameImageUrl(imageChecksum, game.thumbnailUrl),
   };
 }
 
