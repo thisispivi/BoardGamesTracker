@@ -6,7 +6,9 @@ page covers what comes after. Run every command from the repository root.
 ## Before you go live
 
 1. Put the app behind an HTTPS reverse proxy and set `APP_URL` to its public
-   address.
+   address. The app tells browsers to use only HTTPS on that host for two years.
+   Subdomains are not affected; to include them, set your own
+   `Strict-Transport-Security` header at the proxy.
 2. Use a different random value for `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`,
    and `SEARXNG_SECRET`.
 3. Expose only the app port. PostgreSQL and the backup job stay on an internal

@@ -5,13 +5,14 @@ import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/env", () => ({
+const { env } = vi.hoisted(() => ({
   env: {
     BETTER_AUTH_SECRET: "test-secret-with-enough-length-0000000000",
     NEXT_PUBLIC_APP_URL: "https://board-games.example",
     NODE_ENV: "test",
   },
 }));
+vi.mock("@/env", () => ({ env }));
 
 import { config, proxy } from "@/proxy";
 
@@ -109,6 +110,21 @@ describe("proxy", () => {
     );
 
     expect(response.status).toBe(200);
+  });
+
+  it("asks for HTTPS on its own host only, and only in production", async () => {
+    const request = (): NextRequest => new NextRequest(`${appOrigin}/login`);
+    expect(
+      (await proxy(request())).headers.has("Strict-Transport-Security"),
+    ).toBe(false);
+
+    env.NODE_ENV = "production";
+    const response = await proxy(request());
+    env.NODE_ENV = "test";
+
+    expect(response.headers.get("Strict-Transport-Security")).toBe(
+      "max-age=63072000",
+    );
   });
 
   it("does not change ordinary page requests", async () => {
