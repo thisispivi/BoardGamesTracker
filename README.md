@@ -122,14 +122,10 @@ You need Docker with Compose.
    cp .env.example .env
    ```
 
-2. Open `.env` and set these four values:
-
-   ```dotenv
-   POSTGRES_PASSWORD=replace-with-a-strong-password
-   BETTER_AUTH_SECRET=replace-with-at-least-32-random-characters
-   APP_URL=http://localhost:12500
-   SEARXNG_SECRET=replace-with-another-random-secret
-   ```
+2. In `.env`, set `APP_URL` to the address you will open in your browser and
+   `ADMIN_EMAIL` to the address you will register. Run `openssl rand -hex 32`
+   three times. Use a different output for each of `POSTGRES_PASSWORD`,
+   `BETTER_AUTH_SECRET` and `SEARXNG_SECRET`.
 
 3. Start everything:
 
@@ -159,7 +155,8 @@ and a SearXNG instance you can reach.
    cp .env.example .env
    ```
 
-2. In `.env`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
+2. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32`.
+   In `.env`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
    `NEXT_PUBLIC_APP_URL`, and `SEARXNG_URL` at your local services.
 
 3. Create the tables and start the app:
@@ -203,6 +200,9 @@ The app ships as the Docker Compose project from the [quick start](#quick-start)
 main settings.
 
 ## Security
+
+If you used the old example credentials, change the database password in PostgreSQL
+and update your settings. Rotate both signing and search secrets before exposing the site.
 
 - Sessions stay on the server, in `HttpOnly` cookies.
 - Every change checks the signed-in user and ownership in the same query.
@@ -268,6 +268,37 @@ triages them.
 └── .github/                   CI and release workflows, Dependabot, Copilot
 ```
 
+## Install from GHCR
+
+1. In a new directory, download the latest Board Games Tracker release files for
+   Docker Compose 2.23.1 or later on Linux AMD64 or ARM64.
+
+   ```sh
+   base=https://github.com/thisispivi/BoardGamesTracker/releases/latest/download
+   curl -fsSLo compose.yaml "$base/compose.yaml"
+   curl -fsSLo env.example "$base/env.example"
+   cp -n env.example .env
+   ```
+
+2. Run `openssl rand -hex 32` three times. Edit `.env` and assign a different
+   result to each of `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET` and
+   `SEARXNG_SECRET`. Set `ADMIN_EMAIL` to your address and `APP_URL` to the
+   public origin if you use a proxy.
+
+3. Run `docker compose up -d` and register at <http://localhost:12500>.
+   Keep the site private until you have registered. With `ADMIN_EMAIL` empty,
+   the first person to register becomes the administrator.
+
+For SMTP, account settings and backups, see the [deployment guide](./DEPLOYMENT.md).
+
+### Update or roll back
+
+Back up your data and read the [release notes](https://github.com/thisispivi/BoardGamesTracker/releases)
+before updating. Run `docker compose pull` then `docker compose up -d` in the
+same directory. Keep your settings and storage. To pin a version, set
+`IMAGE_TAG=v2.2.0` in `.env`. To roll back, select an earlier image tag and
+repeat both commands. Restore a compatible backup if the schema changed.
+
 ## Credits
 
 Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://github.com/thisispivi)
@@ -282,50 +313,3 @@ Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://gi
 ## License
 
 [MIT](./LICENSE)
-
-## Install from GHCR
-
-Use Docker Compose in an empty directory on AMD64 or ARM64. The image is
-`ghcr.io/thisispivi/boardgamestracker:latest`. Download the deployment files
-from the same release. Review them before starting the services.
-
-```sh
-base=https://raw.githubusercontent.com/thisispivi/BoardGamesTracker/v2.1.0
-mkdir -p apps/board-games-tracker/scripts apps/board-games-tracker/searxng
-curl -fsSLo compose.yaml "$base/compose.ghcr.yml"
-curl -fsSLo .env.example "$base/.env.example"
-curl -fsSLo apps/board-games-tracker/scripts/backup-database.sh "$base/apps/board-games-tracker/scripts/backup-database.sh"
-curl -fsSLo apps/board-games-tracker/searxng/settings.yml "$base/apps/board-games-tracker/searxng/settings.yml"
-cp -n .env.example .env
-```
-
-Set APP_URL to your public origin. Generate independent values for
-POSTGRES_PASSWORD, SEARXNG_SECRET and BETTER_AUTH_SECRET with
-`openssl rand -hex 32`. Follow the first account instructions in Quick start. Keep the
-two downloaded files in their original paths for search and backups. The
-published app reads its origin at startup. Use the source build for browser
-Sentry settings, source map uploads or a custom Server Actions key. Refresh
-open tabs after upgrading because the release build generates a new key.
-
-Run `docker compose pull` and `docker compose up -d`. Check
-`docker compose ps` and the logs. When switching from a checkout, use the
-same project directory, project name, settings and storage paths. Use
-`docker compose -f compose.ghcr.yml` there to select the registry stack.
-Keep the original Compose file for source builds.
-
-### Updates and rollback
-
-Use Arcane's digest checks on `latest` and open release notes from the
-GitHub source label. Review migrations and back up persistent data before
-upgrading. Compare the new release's deployment files with yours, then run
-`docker compose pull` and `docker compose up -d` again. Keep your .env and
-volumes. To pin a release set `IMAGE_TAG=v2.1.0` in `.env` or use
-`sha-<full commit SHA>`. To roll back, select the previous published tag,
-restore a compatible backup if migrations require it, and repeat both
-commands.
-
-After CI passes on main, Release publishes both architectures with the
-built-in token. Allow Actions to write packages and grant the repository
-write access to any pre-existing package. After the first push, set the
-GHCR package visibility to Public for anonymous pulls. Re-run the failed
-Release jobs for the original commit to retry a partial publication.
