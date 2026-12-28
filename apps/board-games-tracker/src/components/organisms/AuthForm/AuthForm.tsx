@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, KeyRound, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
@@ -53,13 +53,28 @@ export function AuthForm({
   const [noticeEmail, setNoticeEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const errorId = useId();
+  const invalidProps = error
+    ? { "aria-describedby": errorId, "aria-invalid": true }
+    : {};
 
   /**
    * Returns the form to sign-in mode and clears completed-action notices.
    */
   function showSignIn(): void {
     setNotice(null);
-    setMode("login");
+    changeMode("login");
+  }
+
+  /**
+   * Switches the form and drops the message about the previous attempt.
+   *
+   * @param next - Mode to show.
+   */
+  function changeMode(next: AuthMode): void {
+    setError("");
+    setMode(next);
   }
 
   /**
@@ -71,12 +86,12 @@ export function AuthForm({
     if (!noticeEmail) return;
     setPending(true);
     try {
-      const { error } = await authClient.sendVerificationEmail({
+      const { error: refusal } = await authClient.sendVerificationEmail({
         email: noticeEmail,
         callbackURL: "/login",
       });
-      if (error) {
-        toast.error(messages(authErrorKey(error, "auth.emailFailed")));
+      if (refusal) {
+        toast.error(messages(authErrorKey(refusal, "auth.emailFailed")));
         return;
       }
       toast.success(t("verificationResent"));
@@ -97,6 +112,7 @@ export function AuthForm({
     event: React.SubmitEvent<HTMLFormElement>,
   ): Promise<void> {
     event.preventDefault();
+    setError("");
     setPending(true);
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
@@ -106,12 +122,12 @@ export function AuthForm({
     let result;
     try {
       if (mode === "forgot") {
-        const { error } = await authClient.requestPasswordReset({
+        const { error: refusal } = await authClient.requestPasswordReset({
           email,
           redirectTo: "/reset-password",
         });
-        if (error) {
-          toast.error(messages(authErrorKey(error, "auth.emailFailed")));
+        if (refusal) {
+          setError(messages(authErrorKey(refusal, "auth.emailFailed")));
           return;
         }
         setNoticeEmail(email);
@@ -132,7 +148,7 @@ export function AuthForm({
               rememberMe: true,
             });
     } catch {
-      toast.error(t("unreachable"));
+      setError(t("unreachable"));
       return;
     } finally {
       setPending(false);
@@ -144,7 +160,16 @@ export function AuthForm({
         setNotice("verification");
         return;
       }
-      toast.error(messages(authErrorKey(result.error, "auth.failure")));
+      setError(
+        messages(
+          authErrorKey(
+            result.error,
+            result.error.code === "INVALID_EMAIL_OR_PASSWORD"
+              ? "auth.invalidCredentials"
+              : "auth.failure",
+          ),
+        ),
+      );
       return;
     }
 
@@ -253,6 +278,7 @@ export function AuthForm({
         ) : null}
         <LabeledField label={t("email")}>
           <input
+            {...invalidProps}
             autoComplete="email"
             className="field-input"
             maxLength={maxEmailLength}
@@ -266,6 +292,7 @@ export function AuthForm({
           <div className="relative">
             <LabeledField label={t("password")}>
               <input
+                {...invalidProps}
                 autoComplete={
                   mode === "signup" ? "new-password" : "current-password"
                 }
@@ -298,11 +325,16 @@ export function AuthForm({
         {mode === "login" && !bootstrapRequired ? (
           <button
             className="text-primary justify-self-start font-semibold underline-offset-4 hover:underline"
-            onClick={() => setMode("forgot")}
+            onClick={() => changeMode("forgot")}
             type="button"
           >
             {t("forgotPassword")}
           </button>
+        ) : null}
+        {error ? (
+          <p className="text-danger font-semibold" id={errorId} role="alert">
+            {error}
+          </p>
         ) : null}
         <Button
           className="mt-1 w-full"
@@ -337,9 +369,7 @@ export function AuthForm({
           {mode === "login" ? t("needAccount") : t("haveAccount")}{" "}
           <button
             className="text-primary font-semibold underline-offset-4 hover:underline"
-            onClick={() =>
-              setMode((value) => (value === "login" ? "signup" : "login"))
-            }
+            onClick={() => changeMode(mode === "login" ? "signup" : "login")}
             type="button"
           >
             {mode === "login" ? t("createAccount") : t("signIn")}

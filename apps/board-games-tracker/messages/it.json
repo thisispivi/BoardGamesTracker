@@ -42,6 +42,7 @@
     "resendVerification": "Invia un’altra email di verifica",
     "verificationResent": "Se l’indirizzo è idoneo, riceverai un’altra email di verifica.",
     "backToSignIn": "Torna all'accesso",
+    "invalidCredentials": "Email e password non corrispondono a un account. Controlla entrambe e riprova.",
     "failure": "Autenticazione non riuscita. Riprova.",
     "unreachable": "Server non raggiungibile. Controlla la connessione e riprova.",
     "signOutFailed": "Disconnessione non riuscita. Riprova.",

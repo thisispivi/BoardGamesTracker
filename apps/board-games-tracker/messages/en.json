@@ -42,6 +42,7 @@
     "resendVerification": "Send another verification email",
     "verificationResent": "If the address is eligible, another verification email is on its way.",
     "backToSignIn": "Back to sign in",
+    "invalidCredentials": "The email and password do not match an account. Check both and try again.",
     "failure": "Authentication failed. Please try again.",
     "unreachable": "The server could not be reached. Check your connection and try again.",
     "signOutFailed": "Signing out failed. Try again.",
