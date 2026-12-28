@@ -100,7 +100,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-      - /app/apps/board-games-tracker/.next/cache:uid=1001,gid=1001
+      - /app/apps/board-games-tracker/.next/cache:uid=1001,gid=1001,size=256m
     depends_on:
       database:
         condition: service_healthy
