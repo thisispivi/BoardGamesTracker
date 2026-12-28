@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -143,6 +144,33 @@ describe("getLibraryPage", () => {
     expect(
       await namesFor("owner", request({ filters: { query: "seafarers" } })),
     ).toEqual(["Catan: Seafarers"]);
+  });
+
+  it("attaches an expansion by its title or by a link from the base game", async () => {
+    const titled = catalogGame(9, "BRASS Night Market", []);
+    const linked = catalogGame(10, "Sweets", []);
+    const similar = catalogGame(11, "Catania", []);
+    await testDb.insert(games).values([titled, linked, similar]);
+    await testDb
+      .update(games)
+      .set({ expansionBggIds: [linked.bggId] })
+      .where(eq(games.bggId, 1));
+    await testDb.insert(collectionItems).values(
+      [titled, linked, similar].map((game) => ({
+        gameId: game.id,
+        userId: "owner",
+      })),
+    );
+
+    expect(await namesFor("owner", request({ limit: 3 }))).toEqual([
+      "Azul",
+      "Brass",
+      "Catan",
+      "BRASS Night Market",
+      "Brass: Pottery",
+      "Catan: Seafarers",
+      "Sweets",
+    ]);
   });
 
   it("matches wildcard characters in a search literally", async () => {
