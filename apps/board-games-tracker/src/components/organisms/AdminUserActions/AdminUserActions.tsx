@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { IconButton } from "@/components/atoms/IconButton/IconButton";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
+import type { AdminUser } from "@/core";
 import {
   createPasswordResetLinkAction,
   deleteUserAction,
@@ -22,13 +23,11 @@ import {
   updateUserRoleAction,
 } from "@/server/actions/admin";
 
-/** Administrative user record accepted by account-management controls. */
-type ManagedUser = { id: string; name: string; role: string; banned: boolean };
-
 /** Current administrator context and target user for management actions. */
 type AdminUserActionsProps = {
-  user: ManagedUser;
+  user: AdminUser;
   isSelf: boolean;
+  onChanged: () => void;
 };
 
 /**
@@ -37,16 +36,44 @@ type AdminUserActionsProps = {
  * @param root0 - Props.
  * @param root0.user - Authenticated user displayed by the application shell.
  * @param root0.isSelf - Whether the managed account belongs to the current administrator.
+ * @param root0.onChanged - Callback run after the account changed.
  * @returns The rendered admin user actions.
  */
 export function AdminUserActions({
   user,
   isSelf,
+  onChanged,
 }: AdminUserActionsProps): ReactNode {
   const t = useTranslations();
   const [copied, setCopied] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [issuing, startIssuing] = useTransition();
+  const [changing, startChanging] = useTransition();
+
+  /**
+   * Runs one account change and reloads the list, or reports the failure.
+   *
+   * @param action - Server action that changes the account.
+   * @param fields - Fields the action needs besides the account itself.
+   */
+  function changeUser(
+    action: (formData: FormData) => Promise<void>,
+    fields: Record<string, string>,
+  ): void {
+    const formData = new FormData();
+    formData.set("userId", user.id);
+    for (const [name, value] of Object.entries(fields)) {
+      formData.set(name, value);
+    }
+    startChanging(async () => {
+      try {
+        await action(formData);
+        onChanged();
+      } catch {
+        toast.error(t("admin.changeFailed"));
+      }
+    });
+  }
 
   /**
    * Issues a reset link and puts it straight on the clipboard.
@@ -94,28 +121,30 @@ export function AdminUserActions({
           <KeyRound aria-hidden="true" />
         )}
       </IconButton>
-      <form action={updateUserRoleAction}>
-        <input name="userId" type="hidden" value={user.id} />
-        <input
-          name="role"
-          type="hidden"
-          value={user.role === "admin" ? "user" : "admin"}
-        />
-        <IconButton label={roleLabel} type="submit">
-          <Shield aria-hidden="true" />
-        </IconButton>
-      </form>
-      <form action={toggleUserBanAction}>
-        <input name="userId" type="hidden" value={user.id} />
-        <input name="banned" type="hidden" value={String(!user.banned)} />
-        <IconButton label={banLabel} type="submit">
-          {user.banned ? (
-            <UserRoundCheck aria-hidden="true" />
-          ) : (
-            <UserRoundX aria-hidden="true" />
-          )}
-        </IconButton>
-      </form>
+      <IconButton
+        disabled={changing}
+        label={roleLabel}
+        onClick={() =>
+          changeUser(updateUserRoleAction, {
+            role: user.role === "admin" ? "user" : "admin",
+          })
+        }
+      >
+        <Shield aria-hidden="true" />
+      </IconButton>
+      <IconButton
+        disabled={changing}
+        label={banLabel}
+        onClick={() =>
+          changeUser(toggleUserBanAction, { banned: String(!user.banned) })
+        }
+      >
+        {user.banned ? (
+          <UserRoundCheck aria-hidden="true" />
+        ) : (
+          <UserRoundX aria-hidden="true" />
+        )}
+      </IconButton>
       <IconButton
         hint={t("admin.deleteHint")}
         label={t("admin.delete")}
@@ -125,11 +154,14 @@ export function AdminUserActions({
         <Trash2 aria-hidden="true" />
       </IconButton>
       <ConfirmDialog
-        action={deleteUserAction}
+        action={async () => {
+          setIsDeleting(false);
+          changeUser(deleteUserAction, {});
+        }}
         cancelLabel={t("common.cancel")}
         confirmLabel={t("admin.delete")}
         description={t("admin.deleteBody")}
-        fields={{ userId: user.id }}
+        fields={{}}
         onOpenChange={setIsDeleting}
         open={isDeleting}
         title={t("admin.deleteTitle", { name: user.name })}

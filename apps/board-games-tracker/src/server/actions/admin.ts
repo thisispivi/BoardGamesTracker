@@ -6,6 +6,8 @@ import { asc, eq, inArray } from "drizzle-orm";
 
 import {
   adminPageSchema,
+  adminSearchSchema,
+  type AdminUsersPage,
   type AuditLogPage,
   booleanStringSchema,
   roleSchema,
@@ -13,6 +15,7 @@ import {
 } from "@/core";
 import { env } from "@/env";
 import { getAuditLogPage } from "@/server/admin/auditLogs";
+import { getAdminUsersPage } from "@/server/admin/users";
 import { writeAuditEvent } from "@/server/audit";
 import { createPasswordResetToken } from "@/server/auth/passwordReset";
 import { db } from "@/server/db";
@@ -32,6 +35,24 @@ export async function getAuditLogPageAction(
 ): Promise<AuditLogPage> {
   await requireAdmin();
   return getAuditLogPage(adminPageSchema.parse(page));
+}
+
+/**
+ * Returns an authorized page of accounts without navigating away from the console.
+ *
+ * @param page - One-based page number requested by the client.
+ * @param search - Free text matched against the name or email address.
+ * @returns A bounded page of accounts visible to administrators.
+ */
+export async function getAdminUsersPageAction(
+  page: number,
+  search: string,
+): Promise<AdminUsersPage> {
+  await requireAdmin();
+  return getAdminUsersPage(
+    adminPageSchema.parse(page),
+    adminSearchSchema.parse(search),
+  );
 }
 
 /** Transaction used to lock and change administrative account state together. */

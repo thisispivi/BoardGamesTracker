@@ -8,7 +8,6 @@ import {
   useEffect,
   useEffectEvent,
   useState,
-  useTransition,
 } from "react";
 import { toast } from "sonner";
 
@@ -37,6 +36,7 @@ import {
   maxTaxonomyListLength,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
+import { usePagedSearch } from "@/hooks/usePagedSearch";
 import {
   getAdminGamesPageAction,
   refreshGameCatalogBatchAction,
@@ -419,50 +419,15 @@ export function AdminGamesPanel({
   initialPage,
 }: AdminGamesPanelProps): ReactNode {
   const t = useTranslations();
-  const [query, setQuery] = useState("");
-  const [result, setResult] = useState(initialPage);
-  const [appliedQuery, setAppliedQuery] = useState("");
   const [editing, setEditing] = useState<AdminGame | null>(null);
   const [catalogRefreshes, setCatalogRefreshes] = useState(0);
-  const [pending, startTransition] = useTransition();
-  const loadErrorMessage = t("adminGames.loadError");
+  const { loadPage, pending, query, result, setQuery } = usePagedSearch({
+    initialPage,
+    load: getAdminGamesPageAction,
+    loadErrorMessage: t("adminGames.loadError"),
+  });
 
-  /**
-   * Loads one validated administration page without blocking the panel.
-   *
-   * @param page - One-based page number to request.
-   * @param search - Current game-name filter.
-   */
-  function loadPage(page: number, search: string): void {
-    if (pending || page < 1 || page > result.pages) return;
-    startTransition(async () => {
-      try {
-        setResult(await getAdminGamesPageAction(page, search));
-      } catch {
-        toast.error(loadErrorMessage);
-      }
-    });
-  }
-  useEffect(() => {
-    if (query === appliedQuery) {
-      return;
-    }
-    const timeout = window.setTimeout(() => {
-      startTransition(async () => {
-        try {
-          setResult(await getAdminGamesPageAction(1, query));
-          setAppliedQuery(query);
-        } catch {
-          toast.error(loadErrorMessage);
-        }
-      });
-    }, 300);
-    return () => window.clearTimeout(timeout);
-  }, [appliedQuery, loadErrorMessage, query]);
-
-  const reloadCurrentPage = useEffectEvent(() =>
-    loadPage(result.page, appliedQuery),
-  );
+  const reloadCurrentPage = useEffectEvent(() => loadPage(result.page));
   useEffect(() => {
     if (catalogRefreshes > 0) reloadCurrentPage();
   }, [catalogRefreshes]);
@@ -483,7 +448,7 @@ export function AdminGamesPanel({
       <PagedList
         loadingLabel={t("adminGames.loading")}
         navigationLabel={t("adminGames.title")}
-        onPageChange={(page) => loadPage(page, query)}
+        onPageChange={loadPage}
         page={result.page}
         pages={result.pages}
         pending={pending}
@@ -539,7 +504,7 @@ export function AdminGamesPanel({
           key={editing.id}
           onClose={() => {
             setEditing(null);
-            loadPage(result.page, query);
+            loadPage(result.page);
           }}
         />
       ) : null}
