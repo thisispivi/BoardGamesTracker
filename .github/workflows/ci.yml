@@ -64,8 +64,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Validate the Compose file
-        run: docker compose --env-file .env.example config --quiet
-      - run: docker compose --env-file .env.example -f compose.ghcr.yml config --quiet
+      - name: Validate both stacks and compare embedded configs with their source files
+        env:
+          POSTGRES_PASSWORD: compose-validation-only
+          BETTER_AUTH_SECRET: compose-validation-only-not-for-use-at-runtime
+          SEARXNG_SECRET: compose-validation-only
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file env.example -f compose.ghcr.yml config --format json > "$RUNNER_TEMP/compose.json"
+          jq -j '.configs.search.content' "$RUNNER_TEMP/compose.json" | diff -u apps/board-games-tracker/searxng/settings.yml -
+          jq -j '.configs.backup.content' "$RUNNER_TEMP/compose.json" | sed 's/[$][$]/$/g' | diff -u apps/board-games-tracker/scripts/backup-database.sh -
       - name: Build the production image
         run: docker build --target runner --file apps/board-games-tracker/Dockerfile .
