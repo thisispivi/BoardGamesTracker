@@ -564,7 +564,7 @@
     "invalidCsv": "The file is not a supported BoardGameGeek collection export.",
     "noOwned": "No owned games were found in this export.",
     "importRateLimited": "Too many collection imports. Try again in ten minutes.",
-    "imported": "Imported {games} owned games with {artwork} database-cached covers.",
+    "imported": "Imported {games} owned games with {artwork} database-cached covers.{leftOut, plural, =0 {} one { # game was left out because its id is not valid or BoardGameGeek did not return it.} other { # games were left out because their ids are not valid or BoardGameGeek did not return them.}}",
     "chooseGame": "Choose the game again before adding it.",
     "checkDetails": "Check the game details.",
     "addRateLimited": "Too many games were added. Try again in a minute.",

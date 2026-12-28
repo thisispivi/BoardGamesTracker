@@ -5,26 +5,14 @@ import { z } from "zod";
 
 import {
   type BggCsvImport,
-  earliestPublicationYear,
   type ImportedBggGame,
   importedRowSchema,
-  latestPublicationYear,
   maxBggId,
+  maxNotesLength,
+  maxRating,
 } from "@/core";
 
-const requiredColumns = [
-  "objectname",
-  "objectid",
-  "own",
-  "minplayers",
-  "maxplayers",
-  "minplaytime",
-  "maxplaytime",
-  "yearpublished",
-  "avgweight",
-  "baverage",
-  "rating",
-] as const;
+const requiredColumns = ["objectname", "objectid", "own", "rating"] as const;
 
 /**
  * Parses a bounded integer field while rejecting malformed values.
@@ -50,88 +38,40 @@ function integer(
 }
 
 /**
- * Parses a bounded decimal, treating zero as an unset value when requested.
+ * Reads the personal rating, which BGG writes as zero or blank when unrated.
  *
- * @param value - A numeric CSV cell, which BGG leaves blank or zero when unrated.
- * @param minimum - Smallest accepted numeric value.
- * @param maximum - Largest accepted numeric value.
- * @param zeroIsNull - Whether a zero in the source represents missing data.
- * @returns A bounded decimal, or null when the source is absent or invalid.
+ * @param value - The rating cell.
+ * @returns The rating, or null when it is absent or out of range.
  */
-function decimal(
-  value: string,
-  minimum: number,
-  maximum: number,
-  zeroIsNull = false,
-): number | null {
+function rating(value: string): number | null {
   const parsed = Number(value.trim());
-  if (!Number.isFinite(parsed) || (zeroIsNull && parsed === 0)) {
-    return null;
-  }
-  return parsed >= minimum && parsed <= maximum ? parsed : null;
+  return parsed > 0 && parsed <= maxRating ? parsed : null;
 }
 
 /**
- * Converts one validated CSV object into the local game metadata shape.
+ * Reads the personal fields of one owned row.
+ *
+ * Game details such as players or play time are never read from the file, so
+ * an odd value there does not cost the user the game.
  *
  * @param row - Untrusted row read from the uploaded document.
- * @returns A normalized owned-game record, or null for a non-owned row.
+ * @returns The owned game, or null when the row names no valid BGG id.
  */
 function normalizeRow(
   row: z.infer<typeof importedRowSchema>,
 ): ImportedBggGame | null {
   const bggId = integer(row.objectid, 1, maxBggId);
-  const minPlayers = integer(row.minplayers, 1, 99);
-  const maxPlayers = integer(row.maxplayers, 1, 99);
-  const rawMinPlaytime = integer(row.minplaytime, 0, 10_000);
-  const rawMaxPlaytime = integer(row.maxplaytime, 0, 10_000);
-  const name = row.objectname.trim();
-  if (
-    !bggId ||
-    !minPlayers ||
-    !maxPlayers ||
-    rawMinPlaytime === null ||
-    rawMaxPlaytime === null ||
-    maxPlayers < minPlayers ||
-    !name ||
-    name.length > 160
-  ) {
-    return null;
-  }
-
-  const maxPlaytime = Math.max(1, rawMaxPlaytime);
-  const minPlaytime = Math.min(rawMinPlaytime, maxPlaytime);
-  const normalizedYear = row.yearpublished.trim();
-  const yearPublished =
-    normalizedYear && normalizedYear !== "0"
-      ? integer(normalizedYear, earliestPublicationYear, latestPublicationYear)
-      : null;
-  if (normalizedYear && normalizedYear !== "0" && yearPublished === null) {
-    return null;
-  }
-
-  const notes = [row.comment, row.privatecomment]
-    .map((value) => value.trim())
-    .filter(Boolean)
-    .join("\n\n")
-    .slice(0, 4_000);
-  const isExpansion = row.itemtype.trim().toLowerCase() === "expansion";
+  if (bggId === null) return null;
   const playCount = integer(row.numplays, 0, 1_000_000);
   return {
     bggId,
-    bggRating: decimal(row.baverage, 0, 10, true),
-    categories: [isExpansion ? "Expansion" : "Board game"],
     hasPlayed: playCount !== null && playCount > 0,
-    isExpansion,
-    maxPlayers,
-    maxPlaytime,
-    minPlayers,
-    minPlaytime,
-    name,
-    notes,
-    personalRating: decimal(row.rating, 0, 10, true),
-    weight: decimal(row.avgweight, 1, 5, true),
-    yearPublished,
+    notes: [row.comment, row.privatecomment]
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join("\n\n")
+      .slice(0, maxNotesLength),
+    personalRating: rating(row.rating),
   };
 }
 

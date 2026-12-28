@@ -564,7 +564,7 @@
     "invalidCsv": "Il file non è un’esportazione collezione BoardGameGeek supportata.",
     "noOwned": "Nell’esportazione non sono stati trovati giochi posseduti.",
     "importRateLimited": "Troppe importazioni della collezione. Riprova tra dieci minuti.",
-    "imported": "Importati {games} giochi posseduti con {artwork} copertine salvate nel database.",
+    "imported": "Importati {games} giochi posseduti con {artwork} copertine salvate nel database.{leftOut, plural, =0 {} one { # gioco è stato escluso perché il suo id non è valido o BoardGameGeek non lo ha restituito.} other { # giochi sono stati esclusi perché i loro id non sono validi o BoardGameGeek non li ha restituiti.}}",
     "chooseGame": "Scegli nuovamente il gioco prima di aggiungerlo.",
     "checkDetails": "Controlla i dettagli del gioco.",
     "addRateLimited": "Sono stati aggiunti troppi giochi. Riprova tra un minuto.",

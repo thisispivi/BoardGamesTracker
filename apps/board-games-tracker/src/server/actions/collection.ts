@@ -211,13 +211,14 @@ export async function importBggCsvAction(
     return items.length;
   });
 
+  const notFound = imported.games.length - importedCount;
   await writeAuditEvent({
     actorId: session.user.id,
     action: "collection.csv_imported",
     targetType: "collection",
     metadata: {
       imported: importedCount,
-      notFound: imported.games.length - importedCount,
+      notFound,
       artwork: covers,
       skipped: imported.skipped,
       invalid: imported.invalid,
@@ -230,6 +231,7 @@ export async function importBggCsvAction(
     message: t("action.imported", {
       games: importedCount,
       artwork: covers,
+      leftOut: imported.invalid + notFound,
     }),
   };
 }
