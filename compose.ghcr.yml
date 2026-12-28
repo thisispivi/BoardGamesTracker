@@ -6,6 +6,15 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # The entry point starts as root to prepare the data folder, then switches user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-board_games_tracker}
       POSTGRES_USER: ${POSTGRES_USER:-board_games_tracker}
@@ -31,6 +40,11 @@ services:
     stop_signal: SIGTERM
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Writes to the backup folder, whichever host user owns it.
+    cap_add:
+      - DAC_OVERRIDE
     depends_on:
       database:
         condition: service_healthy
@@ -55,6 +69,12 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # The entry point starts as root and gives its folders to its own user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
     environment:
       SEARXNG_SECRET: ${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}
     configs:
@@ -71,6 +91,10 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/apps/board-games-tracker/.next/cache:uid=1001,gid=1001
     depends_on:
       database:
         condition: service_healthy
