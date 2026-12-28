@@ -227,6 +227,21 @@ jobs:
           annotations: |
             index:org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             index:org.opencontainers.image.version=v${{ env.VERSION }}
+      # Nothing below runs, and latest does not move, unless both checks pass.
+      - name: Start the image with a real database
+        env:
+          POSTGRES_PASSWORD: image-check-only
+          BETTER_AUTH_SECRET: image-check-only-not-for-use-at-runtime
+          SEARXNG_SECRET: image-check-only
+          IMAGE_TAG: sha-${{ env.SHA }}
+        run: docker compose --env-file env.example -f compose.ghcr.yml up --detach --wait --wait-timeout 180 app
+      - name: Refuse critical vulnerabilities that have a fix
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.registry.outputs.image }}:sha-${{ env.SHA }}
+          only-fixed: "true"
+          output-format: table
+          severity-cutoff: critical
       - name: Tag the published index
         env:
           GH_TOKEN: ${{ github.token }}
