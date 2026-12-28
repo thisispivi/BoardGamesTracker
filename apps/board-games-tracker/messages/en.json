@@ -484,8 +484,6 @@
     "title": "Administration",
     "users": "Users",
     "items": "Collection items",
-    "service": "Service",
-    "healthy": "Healthy",
     "access": "User access",
     "accessBody": "Every account on this instance, newest first.",
     "searchUsers": "Search users",

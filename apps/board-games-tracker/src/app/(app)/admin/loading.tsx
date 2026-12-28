@@ -17,8 +17,8 @@ export default function Loading(): ReactNode {
         <div className="bone h-11 w-full rounded-lg md:w-115" />
       </PageHeader>
       <div className="grid gap-3">
-        <div className="grid gap-3 md:grid-cols-3">
-          {(["users", "items", "service"] as const).map((name) => (
+        <div className="grid gap-3 md:grid-cols-2">
+          {(["users", "items"] as const).map((name) => (
             <div className="bg-card h-25 rounded-2xl px-5.5 py-4.5" key={name}>
               <p className="font-semibold">{t(`admin.${name}`)}</p>
               <div className="bone mt-2 h-8 w-16" />
