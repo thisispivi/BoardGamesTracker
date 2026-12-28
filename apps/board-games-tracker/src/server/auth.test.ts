@@ -117,6 +117,18 @@ describe("authentication policy", () => {
     expect(response.ok).toBe(false);
     expect(await testDb.select().from(user)).toHaveLength(1);
   });
+  it("answers every address alike while registration is closed", async () => {
+    for (const email of ["admin@example.com", "other@example.com"]) {
+      await expect(
+        auth.api.signUpEmail({
+          body: { name: "Other", email, password: "another-long-password" },
+        }),
+      ).rejects.toMatchObject({
+        body: { code: "SIGN_UP_DISABLED" },
+        statusCode: 403,
+      });
+    }
+  });
   it("blocks the alternate admin API even for an authenticated administrator", async () => {
     const response = await auth.handler(
       authRequest("admin/set-role", { userId: "another-user", role: "admin" }),
