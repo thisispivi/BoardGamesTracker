@@ -1,19 +1,9 @@
-/** Normalized owned game read from an official BGG collection export. */
+/** Personal fields of one owned game read from an official BGG collection export. */
 export type ImportedBggGame = {
   bggId: number;
-  bggRating: number | null;
-  categories: string[];
   hasPlayed: boolean;
-  isExpansion: boolean;
-  maxPlayers: number;
-  maxPlaytime: number;
-  minPlayers: number;
-  minPlaytime: number;
-  name: string;
   notes: string;
   personalRating: number | null;
-  weight: number | null;
-  yearPublished: number | null;
 };
 
 /** Result summary for a validated BGG collection CSV. */
