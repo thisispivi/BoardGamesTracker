@@ -14,6 +14,12 @@ export const env = createEnv({
   server: {
     ADMIN_EMAIL: z.email().optional(),
     ALLOW_SIGN_UP: booleanStringSchema.default(false),
+    AUDIT_RETENTION_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(3_650)
+      .default(180),
     BETTER_AUTH_SECRET: authSecretSchema,
     BETTER_AUTH_URL: appOriginSchema,
     DATABASE_URL: databaseUrlSchema,
@@ -57,6 +63,7 @@ export const env = createEnv({
   runtimeEnv: {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     ALLOW_SIGN_UP: process.env.ALLOW_SIGN_UP,
+    AUDIT_RETENTION_DAYS: process.env.AUDIT_RETENTION_DAYS,
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     DATABASE_URL: process.env.DATABASE_URL,

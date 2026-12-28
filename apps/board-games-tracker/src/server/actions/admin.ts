@@ -16,7 +16,7 @@ import {
 import { env } from "@/env";
 import { getAuditLogPage } from "@/server/admin/auditLogs";
 import { getAdminUsersPage } from "@/server/admin/users";
-import { writeAuditEvent } from "@/server/audit";
+import { clearAuditAddresses, writeAuditEvent } from "@/server/audit";
 import { createPasswordResetToken } from "@/server/auth/passwordReset";
 import { db } from "@/server/db";
 import { account, collectionItems, session, user } from "@/server/db/schema";
@@ -183,6 +183,7 @@ export async function deleteUserAction(formData: FormData): Promise<void> {
     await transaction
       .delete(collectionItems)
       .where(eq(collectionItems.userId, targetId));
+    await clearAuditAddresses(targetId, transaction);
     await transaction.delete(user).where(eq(user.id, targetId));
     await writeAuditEvent(
       {

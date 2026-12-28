@@ -414,10 +414,7 @@ export async function updateCollectionItemAction(
     action: "collection.game_updated",
     targetType: "collection_item",
     targetId: updated.id,
-    metadata: {
-      gifted: parsed.data.gifted,
-      moneySpent: parsed.data.moneySpent,
-    },
+    metadata: { gifted: parsed.data.gifted },
   });
   revalidateLibraryRoutes();
   return {
@@ -590,10 +587,7 @@ export async function moveWishlistToCollectionAction(
     action: "wishlist.game_purchased",
     targetType: "collection_item",
     targetId: updated.id,
-    metadata: {
-      gifted: parsed.data.gifted,
-      moneySpent: parsed.data.moneySpent,
-    },
+    metadata: { gifted: parsed.data.gifted },
   });
   revalidateLibraryRoutes();
   return {

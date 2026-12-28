@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import { passwordLengthRange } from "@/core";
 import { env } from "@/env";
-import { writeAuditEvent } from "@/server/audit";
+import { clearAuditAddresses, writeAuditEvent } from "@/server/audit";
 import { isBootstrapRequired } from "@/server/bootstrap";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
@@ -207,6 +207,7 @@ export const auth = betterAuth({
               "Another administrator must change this account's role before deletion.",
           });
         }
+        await clearAuditAddresses(user.id);
       },
       ...(mailEnabled
         ? {
