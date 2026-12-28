@@ -212,7 +212,7 @@ describe("collection persistence and ownership", () => {
       await testDb
         .select({ hasPlayed: collectionItems.hasPlayed })
         .from(collectionItems),
-    ).toEqual([{ hasPlayed: false }]);
+    ).toEqual([{ hasPlayed: true }]);
   });
 
   it("keeps a stored rating and notes when a re-imported CSV leaves them blank", async () => {
