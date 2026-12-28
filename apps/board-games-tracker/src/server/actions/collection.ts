@@ -115,7 +115,8 @@ async function readBggCollectionCsv(file: File): Promise<BggCsvImport | null> {
  * The games catalog is shared by every account, so a game missing from it is
  * created only from BoardGameGeek's own metadata. Rows whose game is neither
  * in the catalog nor found on BoardGameGeek are skipped. Re-importing a game
- * keeps its stored rating and notes when the export leaves those cells blank.
+ * keeps its stored rating and notes when the export leaves those cells blank,
+ * and its played mark when BoardGameGeek has no logged plays.
  *
  * @param _previous - The previous server-action state.
  * @param formData - The submitted form data.
@@ -202,7 +203,7 @@ export async function importBggCsvAction(
         set: {
           owned: true,
           wishlist: false,
-          hasPlayed: sql`excluded.has_played`,
+          hasPlayed: sql`${collectionItems.hasPlayed} or excluded.has_played`,
           personalRating: sql`coalesce(excluded.personal_rating, ${collectionItems.personalRating})`,
           notes: sql`case when excluded.notes = '' then ${collectionItems.notes} else excluded.notes end`,
           updatedAt: now,
