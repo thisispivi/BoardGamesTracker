@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { appOriginSchema, databaseUrlSchema, httpEndpointSchema } from "@/core";
+import {
+  appOriginSchema,
+  authSecretSchema,
+  databaseUrlSchema,
+  httpEndpointSchema,
+} from "@/core";
+
+describe("authentication secret", () => {
+  it.each(["replace-with-at-least-32-random-characters", "a".repeat(31), ""])(
+    "rejects a public or short value: %j",
+    (value) => {
+      expect(authSecretSchema.safeParse(value).success).toBe(false);
+    },
+  );
+  it("accepts a generated value", () => {
+    expect(
+      authSecretSchema.safeParse("0123456789abcdef".repeat(4)).success,
+    ).toBe(true);
+  });
+});
 
 describe("environment URLs", () => {
   it("normalizes trailing slashes and default ports before links are built", () => {

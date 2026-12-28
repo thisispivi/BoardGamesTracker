@@ -30,6 +30,19 @@ export const appOriginSchema = httpEndpointSchema
   )
   .transform((value) => new URL(value).origin);
 
+/**
+ * Bounds the key that signs sessions and reset links, and rejects the value
+ * that `.env.example` and the README published before version 2.2.
+ */
+export const authSecretSchema = z
+  .string()
+  .min(32)
+  .max(4_096)
+  .refine(
+    (value) => value !== "replace-with-at-least-32-random-characters",
+    "BETTER_AUTH_SECRET is the public example value. Generate one with: openssl rand -hex 32",
+  );
+
 /** Restricts database configuration to PostgreSQL connection URLs. */
 export const databaseUrlSchema = z
   .url()

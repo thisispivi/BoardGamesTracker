@@ -133,9 +133,9 @@ You need Docker with Compose.
    docker compose up --build -d
    ```
 
-4. Open <http://localhost:12500> and create an account. The first account
-   becomes the administrator. When `ADMIN_EMAIL` is set, only that address can
-   create it.
+4. Open <http://localhost:12500> and create an account with your `ADMIN_EMAIL`
+   address. This first account becomes the administrator. Without
+   `ADMIN_EMAIL`, nobody can create it.
 
 Registration closes after that first account. Set `ALLOW_SIGN_UP=true` in
 `.env` to let other people register.
@@ -155,8 +155,8 @@ and a SearXNG instance you can reach.
    cp .env.example .env
    ```
 
-2. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32`.
-   In `.env`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
+2. Set `BETTER_AUTH_SECRET` to the output of `openssl rand -hex 32` and
+   `ADMIN_EMAIL` to the address you will register. In `.env`, point `DATABASE_URL`, `BETTER_AUTH_URL`,
    `NEXT_PUBLIC_APP_URL`, and `SEARXNG_URL` at your local services.
 
 3. Create the tables and start the app:
@@ -286,8 +286,8 @@ triages them.
    public origin if you use a proxy.
 
 3. Run `docker compose up -d` and register at <http://localhost:12500>.
-   Keep the site private until you have registered. With `ADMIN_EMAIL` empty,
-   the first person to register becomes the administrator.
+   The first account must use your `ADMIN_EMAIL` address and becomes the
+   administrator. Keep the site private until you have registered.
 
 For SMTP, account settings and backups, see the [deployment guide](./DEPLOYMENT.md).
 
@@ -296,7 +296,7 @@ For SMTP, account settings and backups, see the [deployment guide](./DEPLOYMENT.
 Back up your data and read the [release notes](https://github.com/thisispivi/BoardGamesTracker/releases)
 before updating. Run `docker compose pull` then `docker compose up -d` in the
 same directory. Keep your settings and storage. To pin a version, set
-`IMAGE_TAG=v2.2.0` in `.env`. To roll back, select an earlier image tag and
+`IMAGE_TAG=v3.0.0` in `.env`. To roll back, select an earlier image tag and
 repeat both commands. Restore a compatible backup if the schema changed.
 
 ## Credits

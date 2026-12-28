@@ -49,6 +49,20 @@ export default async function LoginPage({
     redirect("/dashboard");
   }
 
+  if (bootstrapRequired && !env.ADMIN_EMAIL) {
+    const t = await getTranslations("auth");
+    return (
+      <AuthShell>
+        <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+          {t("bootstrapTitle")}
+        </h1>
+        <p className="text-muted-foreground mt-2">
+          {t("bootstrapUnavailable")}
+        </p>
+      </AuthShell>
+    );
+  }
+
   const allowSignUp = bootstrapRequired || env.ALLOW_SIGN_UP;
   const mode =
     bootstrapRequired || (allowSignUp && (await searchParams).mode === "signup")
