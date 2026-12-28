@@ -24,12 +24,16 @@ type AuditInput = {
  * the log by prepending it to `X-Forwarded-For`.
  *
  * @param input - Validated audit event fields to persist.
+ * @param database - Transaction the event must commit or roll back with.
  * @returns A promise that resolves after the audit event is persisted.
  */
-export async function writeAuditEvent(input: AuditInput): Promise<void> {
+export async function writeAuditEvent(
+  input: AuditInput,
+  database: Pick<typeof db, "insert"> = db,
+): Promise<void> {
   const ipAddress = resolveClientIp((await headers()).get("x-forwarded-for"));
 
-  await db.insert(auditLogs).values({
+  await database.insert(auditLogs).values({
     actorId: input.actorId,
     action: input.action,
     targetType: input.targetType,

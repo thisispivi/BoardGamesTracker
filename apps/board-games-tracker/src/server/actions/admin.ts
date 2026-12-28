@@ -64,6 +64,8 @@ type AdminTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * The actor must remain an active administrator and cannot target itself, so
  * every successful change leaves at least that administrator available.
  * Ordered locks also serialize two administrators attempting mutual removal.
+ * The change records its audit event in the same transaction, so neither is
+ * stored without the other.
  *
  * @param actorId - Administrator who submitted the operation.
  * @param targetId - Account being managed.
@@ -116,13 +118,16 @@ export async function updateUserRoleAction(formData: FormData): Promise<void> {
       .update(user)
       .set({ role, updatedAt: new Date() })
       .where(eq(user.id, targetId));
-  });
-  await writeAuditEvent({
-    actorId: actor.user.id,
-    action: "admin.role_changed",
-    targetType: "user",
-    targetId,
-    metadata: { role },
+    await writeAuditEvent(
+      {
+        actorId: actor.user.id,
+        action: "admin.role_changed",
+        targetType: "user",
+        targetId,
+        metadata: { role },
+      },
+      transaction,
+    );
   });
   revalidateAdminRoutes();
 }
@@ -150,12 +155,15 @@ export async function toggleUserBanAction(formData: FormData): Promise<void> {
     if (banned) {
       await transaction.delete(session).where(eq(session.userId, targetId));
     }
-  });
-  await writeAuditEvent({
-    actorId: actor.user.id,
-    action: banned ? "admin.user_banned" : "admin.user_restored",
-    targetType: "user",
-    targetId,
+    await writeAuditEvent(
+      {
+        actorId: actor.user.id,
+        action: banned ? "admin.user_banned" : "admin.user_restored",
+        targetType: "user",
+        targetId,
+      },
+      transaction,
+    );
   });
   revalidateAdminRoutes();
 }
@@ -176,12 +184,15 @@ export async function deleteUserAction(formData: FormData): Promise<void> {
       .delete(collectionItems)
       .where(eq(collectionItems.userId, targetId));
     await transaction.delete(user).where(eq(user.id, targetId));
-  });
-  await writeAuditEvent({
-    actorId: actor.user.id,
-    action: "admin.user_deleted",
-    targetType: "user",
-    targetId,
+    await writeAuditEvent(
+      {
+        actorId: actor.user.id,
+        action: "admin.user_deleted",
+        targetType: "user",
+        targetId,
+      },
+      transaction,
+    );
   });
   revalidateAdminRoutes();
 }

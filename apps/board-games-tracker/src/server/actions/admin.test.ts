@@ -1,13 +1,16 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireAdmin } = vi.hoisted(() => ({ requireAdmin: vi.fn() }));
+const { requireAdmin, writeAuditEvent } = vi.hoisted(() => ({
+  requireAdmin: vi.fn(),
+  writeAuditEvent: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
 vi.mock("@/server/session", () => ({ requireAdmin }));
-vi.mock("@/server/audit", () => ({ writeAuditEvent: vi.fn() }));
+vi.mock("@/server/audit", () => ({ writeAuditEvent }));
 vi.mock("@/server/auth/passwordReset", () => ({
   createPasswordResetToken: vi.fn(async () => "signed"),
 }));
@@ -127,6 +130,25 @@ describe("administrator account safeguards", () => {
       { id: "actor" },
     ]);
   });
+  it.each([
+    ["role change", updateUserRoleAction],
+    ["ban", toggleUserBanAction],
+    ["deletion", deleteUserAction],
+  ])(
+    "undoes a %s whose audit event cannot be stored",
+    async (_name, change) => {
+      writeAuditEvent.mockRejectedValueOnce(new Error("audit unavailable"));
+
+      await expect(change(mutationForm())).rejects.toThrow("audit unavailable");
+
+      expect(
+        await testDb
+          .select({ banned: user.banned, role: user.role })
+          .from(user)
+          .where(eq(user.id, "target")),
+      ).toEqual([{ banned: false, role: "admin" }]);
+    },
+  );
   it("searches a long numeric title without overflowing PostgreSQL integers", async () => {
     expect((await getAdminGamesPage(1, "9".repeat(200))).games).toEqual([]);
   });
