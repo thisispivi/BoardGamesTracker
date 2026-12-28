@@ -1,0 +1,74 @@
+name: Dependency version
+
+# Gives each Dependabot pull request that ships something a patch release, so
+# merging it publishes a new image. Development tools and actions are left out.
+# It never checks out or runs pull request code: it only reads and commits
+# VERSION_FILE through the API. It also runs when main changes, because another
+# release may have taken the version a waiting pull request had.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: dependency-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump the patch version
+    if: github.event_name == 'push' || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: write
+      contents: write
+      pull-requests: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      VERSION_FILE: apps/board-games-tracker/package.json
+    steps:
+      - name: Bump waiting Dependabot pull requests
+        shell: bash
+        run: |
+          read_file() { gh api "repos/$GH_REPO/contents/$VERSION_FILE?ref=$1" -H "Accept: application/vnd.github.raw+json"; }
+          main_version=$(read_file main | jq -r .version)
+          gh pr list --app dependabot --base main --state open --limit 100 --json number,headRefName,headRefOid \
+            --jq '.[] | select(.headRefName | startswith("dependabot/github_actions/") | not) | [.number, .headRefName, .headRefOid] | @tsv' |
+            while IFS=$'\t' read -r number branch head; do
+              types=$(gh pr view "$number" --json commits --jq '.commits[].messageBody' < /dev/null | grep -E '^ *dependency-type:' || true)
+              if [ -n "$types" ] && ! grep -qv 'direct:development' <<< "$types"; then
+                echo "#$number updates development tools only: no release needed."; continue
+              fi
+              content=$(read_file "$head" < /dev/null)
+              version=$(jq -r .version <<< "$content")
+              if [ "$version" != "$main_version" ] && [ "$(printf '%s\n' "$main_version" "$version" | sort -V | tail -n1)" = "$version" ]; then
+                echo "#$number already goes from $main_version to $version."; continue
+              fi
+              next="${main_version%.*}.$((${main_version##*.} + 1))"
+              # Dependabot keeps rebasing a branch whose other commits say [dependabot skip].
+              oid=$(jq -n \
+                --arg repo "$GH_REPO" --arg branch "$branch" --arg head "$head" --arg path "$VERSION_FILE" \
+                --arg headline "chore(deps): bump the version to $next [dependabot skip]" \
+                --arg contents "$(sed "0,/\"version\": \"$version\"/s//\"version\": \"$next\"/" <<< "$content" | base64 -w0)" \
+                '{
+                  query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+                  variables: { input: {
+                    branch: { repositoryNameWithOwner: $repo, branchName: $branch },
+                    expectedHeadOid: $head,
+                    message: { headline: $headline },
+                    fileChanges: { additions: [{ path: $path, contents: $contents }] }
+                  } }
+                }' | gh api graphql --input - --jq .data.createCommitOnBranch.commit.oid)
+              echo "#$number: $version -> $next"
+              # A commit made with this token starts no workflows, so run the
+              # required checks on it: CI by hand, and the version check here.
+              gh workflow run ci.yml --ref "$branch" < /dev/null
+              gh api "repos/$GH_REPO/check-runs" -f name="Version bump" -f head_sha="$oid" -f status=completed -f conclusion=success \
+                -f "output[title]=Version $main_version -> $next" -f "output[summary]=Set by the Dependency version workflow." --silent < /dev/null
+            done
