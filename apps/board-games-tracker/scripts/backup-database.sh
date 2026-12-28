@@ -5,6 +5,7 @@
 #
 # Usage: backup-database.sh          check every hour, forever
 #        backup-database.sh --once   write one dump now and exit
+#        backup-database.sh --check  exit 1 when the newest dump is overdue
 set -eu
 umask 077
 
@@ -31,13 +32,14 @@ list_backups() {
   ls -1r "$backup_dir/$prefix"*.dump 2>/dev/null || true
 }
 
-backup_is_due() {
+# Succeeds when there is no dump, or the newest one is at least $1 days old.
+newest_is_older_than() {
   newest=$(list_backups | head -n 1)
   if [ -z "$newest" ]; then
     return 0
   fi
   age=$(($(date +%s) - $(stat -c %Y "$newest")))
-  [ "$age" -ge $((interval_days * 86400)) ]
+  [ "$age" -ge $(($1 * 86400)) ]
 }
 
 create_backup() {
@@ -60,6 +62,15 @@ prune_backups() {
   done
 }
 
+if [ "${1:-}" = "--check" ]; then
+  # One day more than the interval leaves room for the hourly retries.
+  if newest_is_older_than $((interval_days + 1)); then
+    echo "No backup in the last $((interval_days + 1)) days."
+    exit 1
+  fi
+  exit 0
+fi
+
 mkdir -p "$backup_dir"
 rm -f "$backup_dir/.$prefix"*.partial
 
@@ -71,7 +82,7 @@ fi
 
 log "backup_scheduler_started interval_days=$interval_days keep=$keep"
 while :; do
-  if backup_is_due && create_backup; then
+  if newest_is_older_than "$interval_days" && create_backup; then
     prune_backups
   fi
   sleep "$check_seconds"

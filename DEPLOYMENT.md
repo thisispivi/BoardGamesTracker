@@ -31,6 +31,17 @@ Back up right now:
 docker compose exec backup sh /usr/local/bin/backup-database.sh --once
 ```
 
+Check that backups still work:
+
+```bash
+docker compose ps backup
+```
+
+`unhealthy` means the newest dump is more than a day overdue. Read the reason
+with `docker compose logs backup`, usually a full disk or a folder that cannot
+be written, fix it, then back up right now with the command above. A new
+install shows `starting` until its first check.
+
 Dumps contain account emails and password hashes, so only their owner can read
 them. A backup on the same disk does not survive losing that disk, so copy the
 dumps elsewhere.
