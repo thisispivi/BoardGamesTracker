@@ -59,6 +59,12 @@ services:
     volumes:
       - ./apps/board-games-tracker/scripts/backup-database.sh:/usr/local/bin/backup-database.sh:ro
       - ${BACKUP_DIRECTORY:-./backups}:/backups
+    healthcheck:
+      test: ["CMD", "sh", "/usr/local/bin/backup-database.sh", "--check"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 1h
     networks:
       - private
 
