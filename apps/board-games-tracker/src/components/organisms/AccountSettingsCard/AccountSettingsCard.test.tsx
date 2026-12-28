@@ -1,24 +1,40 @@
 import messages from "@messages/en.json";
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AccountSettingsCard } from "@/components/organisms/AccountSettingsCard/AccountSettingsCard";
+
+const { changeEmail, changePassword, deleteUser, toastError } = vi.hoisted(
+  () => ({
+    changeEmail: vi.fn(),
+    changePassword: vi.fn(),
+    deleteUser: vi.fn(),
+    toastError: vi.fn(),
+  }),
+);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("@/client/authClient", () => ({
   authClient: {
-    changeEmail: vi.fn(),
-    changePassword: vi.fn(),
-    deleteUser: vi.fn(),
+    changeEmail,
+    changePassword,
+    deleteUser,
   },
 }));
-vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
 });
 
 /**
@@ -35,6 +51,19 @@ function renderCard(mailEnabled: boolean): void {
       />
     </NextIntlClientProvider>,
   );
+}
+
+/**
+ * Fills in and submits the password form.
+ */
+function submitPassword(): void {
+  fireEvent.change(screen.getByLabelText("Current password"), {
+    target: { value: "current-password-long" },
+  });
+  fireEvent.change(screen.getByLabelText(messages.settings.newPassword), {
+    target: { value: "another-password-long" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Change password" }));
 }
 
 describe("AccountSettingsCard", () => {
@@ -61,5 +90,20 @@ describe("AccountSettingsCard", () => {
     expect(
       screen.getByText(messages.settings.emailNeedsMail),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ status: 429 }, messages.auth.tooManyRequests],
+    [
+      { code: "INVALID_PASSWORD", status: 400 },
+      messages.settings.wrongPassword,
+    ],
+    [{ status: 500 }, messages.settings.passwordFailed],
+  ])("gives the reason a password change failed: %o", async (error, reason) => {
+    changePassword.mockResolvedValue({ data: null, error });
+    renderCard(true);
+    submitPassword();
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(reason));
   });
 });

@@ -18,6 +18,7 @@ import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialo
 import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import { SettingRow } from "@/components/molecules/SettingRow/SettingRow";
 import { passwordLengthRange } from "@/core";
+import { authErrorKey } from "@/utils/authErrorKey";
 
 /** Sign-in address and whether the server can send email. */
 type AccountSettingsCardProps = {
@@ -51,7 +52,7 @@ export function AccountSettingsCard({
         callbackURL: "/profile",
       });
       if (error) {
-        toast.error(t("settings.emailFailed"));
+        toast.error(t(authErrorKey(error, "settings.emailFailed")));
         return;
       }
       setEmailValue(email);
@@ -77,13 +78,7 @@ export function AccountSettingsCard({
         revokeOtherSessions: true,
       });
       if (error) {
-        toast.error(
-          t(
-            error.code === "PASSWORD_COMPROMISED"
-              ? "auth.passwordCompromised"
-              : "settings.passwordFailed",
-          ),
-        );
+        toast.error(t(authErrorKey(error, "settings.passwordFailed")));
         return;
       }
       form.reset();
@@ -104,7 +99,7 @@ export function AccountSettingsCard({
       ...(mailEnabled ? { callbackURL: "/login" } : {}),
     });
     if (error) {
-      toast.error(t("settings.deleteFailed"));
+      toast.error(t(authErrorKey(error, "settings.deleteFailed")));
       return;
     }
     if (mailEnabled) {
