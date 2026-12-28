@@ -30,7 +30,7 @@ export function CurrencySelect({
   const t = useTranslations();
 
   /**
-   * Persists a supported currency and refreshes server-rendered values.
+   * Saves a currency and refreshes the page, or returns to the saved one.
    *
    * @param value - ISO currency code selected by the user.
    */
@@ -40,9 +40,14 @@ export function CurrencySelect({
     const formData = new FormData();
     formData.set("currency", value);
     startTransition(async () => {
-      await setCurrencyAction(formData);
-      router.refresh();
-      toast.success(t("currency.updated"));
+      try {
+        await setCurrencyAction(formData);
+        router.refresh();
+        toast.success(t("currency.updated"));
+      } catch {
+        setCurrency(currency);
+        toast.error(t("settings.saveFailed"));
+      }
     });
   }
 

@@ -6,9 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LocaleSelect } from "@/components/molecules/LocaleSelect/LocaleSelect";
 
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 const refresh = vi.fn();
 const setLocaleAction = vi.fn();
 
+vi.mock("sonner", () => ({ toast: { error: toastError } }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }));
@@ -48,5 +50,19 @@ describe("LocaleSelect", () => {
     await waitFor(() => expect(setLocaleAction).toHaveBeenCalledTimes(1));
     expect(setLocaleAction.mock.calls[0]?.[0].get("locale")).toBe("it");
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("returns to the saved language when saving fails", async () => {
+    setLocaleAction.mockRejectedValue(new Error("offline"));
+    const user = userEvent.setup();
+    renderControl();
+
+    await user.click(screen.getByRole("radio", { name: "Italiano" }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.settings.saveFailed),
+    );
+    expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

@@ -47,16 +47,20 @@ export function AccountSettingsCard({
     event.preventDefault();
     if (!mailEnabled) return;
     startTransition(async () => {
-      const { error } = await authClient.changeEmail({
-        newEmail: emailValue,
-        callbackURL: "/profile",
-      });
-      if (error) {
-        toast.error(t(authErrorKey(error, "settings.emailFailed")));
-        return;
+      try {
+        const { error } = await authClient.changeEmail({
+          newEmail: emailValue,
+          callbackURL: "/profile",
+        });
+        if (error) {
+          toast.error(t(authErrorKey(error, "settings.emailFailed")));
+          return;
+        }
+        setEmailValue(email);
+        toast.success(t("settings.emailConfirmationSent"));
+      } catch {
+        toast.error(t("auth.unreachable"));
       }
-      setEmailValue(email);
-      toast.success(t("settings.emailConfirmationSent"));
     });
   }
 
@@ -72,17 +76,21 @@ export function AccountSettingsCard({
     const currentPassword = String(formData.get("currentPassword") ?? "");
     const newPassword = String(formData.get("newPassword") ?? "");
     startTransition(async () => {
-      const { error } = await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: true,
-      });
-      if (error) {
-        toast.error(t(authErrorKey(error, "settings.passwordFailed")));
-        return;
+      try {
+        const { error } = await authClient.changePassword({
+          currentPassword,
+          newPassword,
+          revokeOtherSessions: true,
+        });
+        if (error) {
+          toast.error(t(authErrorKey(error, "settings.passwordFailed")));
+          return;
+        }
+        form.reset();
+        toast.success(t("settings.passwordUpdated"));
+      } catch {
+        toast.error(t("auth.unreachable"));
       }
-      form.reset();
-      toast.success(t("settings.passwordUpdated"));
     });
   }
 
@@ -94,20 +102,24 @@ export function AccountSettingsCard({
    */
   async function deleteAccount(formData: FormData): Promise<void> {
     const password = String(formData.get("password") ?? "");
-    const { error } = await authClient.deleteUser({
-      password,
-      ...(mailEnabled ? { callbackURL: "/login" } : {}),
-    });
-    if (error) {
-      toast.error(t(authErrorKey(error, "settings.deleteFailed")));
-      return;
+    try {
+      const { error } = await authClient.deleteUser({
+        password,
+        ...(mailEnabled ? { callbackURL: "/login" } : {}),
+      });
+      if (error) {
+        toast.error(t(authErrorKey(error, "settings.deleteFailed")));
+        return;
+      }
+      if (mailEnabled) {
+        toast.success(t("settings.deleteConfirmationSent"));
+        return;
+      }
+      router.push("/login");
+      router.refresh();
+    } catch {
+      toast.error(t("auth.unreachable"));
     }
-    if (mailEnabled) {
-      toast.success(t("settings.deleteConfirmationSent"));
-      return;
-    }
-    router.push("/login");
-    router.refresh();
   }
 
   return (

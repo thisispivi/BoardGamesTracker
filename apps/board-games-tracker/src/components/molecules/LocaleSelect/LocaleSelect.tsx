@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type Locale, useLocale } from "next-intl";
+import { type Locale, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { LocalePicker } from "@/components/molecules/LocalePicker/LocalePicker";
 import { setLocaleAction } from "@/server/actions/preferences";
@@ -20,12 +21,14 @@ export function LocaleSelect({
   className,
   tone = "card",
 }: LocaleSelectProps): ReactNode {
-  const [locale, setLocale] = useState(useLocale());
+  const savedLocale = useLocale();
+  const [locale, setLocale] = useState(savedLocale);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const t = useTranslations("settings");
 
   /**
-   * Persists a supported locale and refreshes translated server content.
+   * Saves a locale and refreshes the page, or returns to the saved one.
    *
    * @param value - Application locale selected by the user.
    */
@@ -34,8 +37,13 @@ export function LocaleSelect({
     const formData = new FormData();
     formData.set("locale", value);
     startTransition(async () => {
-      await setLocaleAction(formData);
-      router.refresh();
+      try {
+        await setLocaleAction(formData);
+        router.refresh();
+      } catch {
+        setLocale(savedLocale);
+        toast.error(t("saveFailed"));
+      }
     });
   }
 

@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -105,5 +106,46 @@ describe("AccountSettingsCard", () => {
     submitPassword();
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith(reason));
+  });
+
+  it("keeps the typed values when the server cannot be reached", async () => {
+    changeEmail.mockRejectedValue(new Error("offline"));
+    changePassword.mockRejectedValue(new Error("offline"));
+    renderCard(true);
+    const email = screen.getByRole("textbox", { name: "Email" });
+    fireEvent.change(email, { target: { value: "new@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save email" }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.auth.unreachable),
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Change password" }),
+      ).toBeEnabled(),
+    );
+    submitPassword();
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(2));
+
+    expect(email).toHaveValue("new@example.com");
+    expect(screen.getByLabelText("Current password")).toHaveValue(
+      "current-password-long",
+    );
+  });
+
+  it("keeps the page when a deletion cannot reach the server", async () => {
+    deleteUser.mockRejectedValue(new Error("offline"));
+    renderCard(false);
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    fireEvent.change(dialog.getByLabelText("Current password"), {
+      target: { value: "current-password-long" },
+    });
+    fireEvent.click(dialog.getByRole("button", { name: "Delete account" }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.auth.unreachable),
+    );
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 });
