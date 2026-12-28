@@ -17,6 +17,7 @@ vi.mock("@/server/db", async () => ({
 vi.mock("@/server/logger", () => ({ log: vi.fn() }));
 vi.mock("@/env", () => ({
   env: {
+    ADMIN_EMAIL: "admin@example.com",
     BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
     BETTER_AUTH_URL: "http://localhost:3000",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
@@ -262,6 +263,33 @@ describe("authentication policy", () => {
         targetId: "keeper",
       }),
     );
+  });
+
+  it("refuses a first account while ADMIN_EMAIL is unset", async () => {
+    await testDb.delete(user);
+    vi.resetModules();
+    vi.doMock("@/server/db", () => ({ db: testDb }));
+    vi.doMock("@/env", () => ({
+      env: {
+        ALLOW_SIGN_UP: true,
+        BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
+        BETTER_AUTH_URL: "http://localhost:3000",
+        NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+        NODE_ENV: "test",
+      },
+    }));
+    const { auth: unclaimedAuth } = await import("@/server/auth");
+
+    await expect(
+      unclaimedAuth.api.signUpEmail({
+        body: {
+          name: "Visitor",
+          email: "visitor@example.com",
+          password: "visitor-password-long",
+        },
+      }),
+    ).rejects.toMatchObject({ body: { code: "SIGN_UP_DISABLED" } });
+    expect(await testDb.select().from(user)).toHaveLength(0);
   });
 
   it("lets only ADMIN_EMAIL create the first account", async () => {

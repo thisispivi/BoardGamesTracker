@@ -57,6 +57,16 @@ dumps elsewhere.
 
 The app applies database migrations when it starts.
 
+### From version 2
+
+Version 3 refuses to run with the example `BETTER_AUTH_SECRET` that the template
+used before 2.2. If yours begins with `replace-with-`, set it to the output of
+`openssl rand -hex 32` before you upgrade. Everyone has to sign in again, and
+reset links already sent stop working.
+
+A new installation also needs `ADMIN_EMAIL` to create its first account.
+Installations that already have accounts need no change.
+
 ### From version 1
 
 Version 2 moved `docker-compose.yml` and `.env` to the repository root. After
@@ -119,13 +129,13 @@ path, query, or credentials.
 
 ### Access
 
-| Variable             | Default | Purpose                                                                                                                                                                                                        |
-| -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ALLOW_SIGN_UP`      | `false` | `true` lets anyone register                                                                                                                                                                                    |
-| `ADMIN_EMAIL`        | unset   | The account with this address becomes administrator once it resets its password through the emailed link. Needs [email](#email). While no administrator exists, only this address may create the first account |
-| `HEALTH_CHECK_TOKEN` | unset   | Makes `/api/health` require this bearer token, 16+ characters                                                                                                                                                  |
-| `LOG_LEVEL`          | `info`  | `debug`, `info`, `warn`, or `error`, in any case                                                                                                                                                               |
-| `TRUSTED_PROXIES`    | unset   | Comma-separated proxy addresses or CIDR ranges to trust                                                                                                                                                        |
+| Variable             | Default | Purpose                                                                                                                                                                                                                                             |
+| -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ALLOW_SIGN_UP`      | `false` | `true` lets anyone register                                                                                                                                                                                                                         |
+| `ADMIN_EMAIL`        | unset   | Required to create the first account: only this address may, and it becomes the administrator. Later, an existing account with this address becomes administrator once it resets its password through the emailed link, which needs [email](#email) |
+| `HEALTH_CHECK_TOKEN` | unset   | Makes `/api/health` require this bearer token, 16+ characters                                                                                                                                                                                       |
+| `LOG_LEVEL`          | `info`  | `debug`, `info`, `warn`, or `error`, in any case                                                                                                                                                                                                    |
+| `TRUSTED_PROXIES`    | unset   | Comma-separated proxy addresses or CIDR ranges to trust                                                                                                                                                                                             |
 
 `/api/health` sits outside the app's rate limit so Docker's probe always
 reaches it. Probes share one database answer for five seconds, so a flood of

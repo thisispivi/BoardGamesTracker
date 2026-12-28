@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   appOriginSchema,
+  authSecretSchema,
   booleanStringSchema,
   databaseUrlSchema,
   httpEndpointSchema,
@@ -13,7 +14,7 @@ export const env = createEnv({
   server: {
     ADMIN_EMAIL: z.email().optional(),
     ALLOW_SIGN_UP: booleanStringSchema.default(false),
-    BETTER_AUTH_SECRET: z.string().min(32).max(4_096),
+    BETTER_AUTH_SECRET: authSecretSchema,
     BETTER_AUTH_URL: appOriginSchema,
     DATABASE_URL: databaseUrlSchema,
     HEALTH_CHECK_TOKEN: z.string().min(16).optional(),

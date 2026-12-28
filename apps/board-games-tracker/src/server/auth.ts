@@ -46,11 +46,11 @@ function isConfiguredAdmin(email: string): boolean {
 /**
  * Better Auth server with hardened email/password sessions and RBAC.
  *
- * The first account always becomes an administrator; when `ADMIN_EMAIL` is
- * set, only that address may create it. A later account matching
- * `ADMIN_EMAIL` is promoted only when it resets its password through the
- * emailed link: the password chosen at sign-up may be a stranger's, and only
- * the reset proves one person holds both the mailbox and the password.
+ * The first account becomes the administrator, and only `ADMIN_EMAIL` may
+ * create it: without that setting, registration stays closed. A later account
+ * matching `ADMIN_EMAIL` is promoted only when it resets its password through
+ * the emailed link: the password chosen at sign-up may be a stranger's, and
+ * only the reset proves one person holds both the mailbox and the password.
  */
 export const auth = betterAuth({
   appName: "Board Games Tracker",
@@ -294,8 +294,7 @@ export const auth = betterAuth({
           const bootstrapRequired = await isBootstrapRequired();
           if (
             bootstrapRequired
-              ? env.ADMIN_EMAIL !== undefined &&
-                !isConfiguredAdmin(newUser.email)
+              ? !isConfiguredAdmin(newUser.email)
               : !env.ALLOW_SIGN_UP
           ) {
             throw APIError.from("FORBIDDEN", {
