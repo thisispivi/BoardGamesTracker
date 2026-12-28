@@ -27,6 +27,7 @@ import { sendTransactionalMail } from "@/server/mail/sender";
 
 describe("sendTransactionalMail", () => {
   beforeEach(() => {
+    log.mockClear();
     createTransport.mockReturnValue({ sendMail });
     sendMail.mockResolvedValue({
       accepted: ["recipient@example.com"],
@@ -66,5 +67,38 @@ describe("sendTransactionalMail", () => {
     expect(log).toHaveBeenCalledWith("info", "smtp_mail_sent", {
       acceptedCount: 1,
     });
+  });
+
+  it("logs a transport failure without the address or the reason", async () => {
+    sendMail.mockRejectedValue(new Error("recipient@example.com refused"));
+
+    await expect(
+      sendTransactionalMail("recipient@example.com", {
+        html: "<p>Action</p>",
+        subject: "Account action",
+        text: "Action",
+      }),
+    ).resolves.toBeUndefined();
+
+    expect(log.mock.calls).toEqual([
+      ["error", "smtp_mail_failed", { reason: "transport_error" }],
+    ]);
+  });
+
+  it("logs a message the mail server did not accept", async () => {
+    sendMail.mockResolvedValue({
+      accepted: [],
+      rejected: ["recipient@example.com"],
+    });
+
+    await sendTransactionalMail("recipient@example.com", {
+      html: "<p>Action</p>",
+      subject: "Account action",
+      text: "Action",
+    });
+
+    expect(log.mock.calls).toEqual([
+      ["error", "smtp_mail_rejected", { acceptedCount: 0, rejectedCount: 1 }],
+    ]);
   });
 });

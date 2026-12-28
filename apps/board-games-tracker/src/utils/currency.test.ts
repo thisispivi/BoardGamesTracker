@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { moneyNumberFormat } from "@/utils/currency";
+import {
+  currencies,
+  getCurrencySymbol,
+  isCurrency,
+  moneyNumberFormat,
+} from "@/utils/currency";
+
+describe("supported currencies", () => {
+  it.each(currencies)("accepts %s and has a symbol for it", (currency) => {
+    expect(isCurrency(currency)).toBe(true);
+    expect(getCurrencySymbol(currency)).not.toBe("");
+  });
+
+  it.each(["XXX", "eur", "", null])("refuses %s", (value) => {
+    expect(isCurrency(value)).toBe(false);
+  });
+});
 
 describe("moneyNumberFormat", () => {
   it("keeps up to two decimals even for currencies without minor units", () => {
