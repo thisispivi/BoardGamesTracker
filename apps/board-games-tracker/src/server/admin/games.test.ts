@@ -7,7 +7,7 @@ vi.mock("@/server/db", async () => ({
 
 import type { BggMetadata } from "@/core";
 import { applyBggMetadata, getAdminGamesPage } from "@/server/admin/games";
-import { collectionItems, games, user } from "@/server/db/schema";
+import { collectionItems, gameImages, games, user } from "@/server/db/schema";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 setupTestDatabase();
@@ -41,6 +41,29 @@ describe("getAdminGamesPage", () => {
 
     expect(page).toMatchObject({ page: 2, pages: 2 });
     expect(page.games.map((game) => game.name)).toEqual(["Game 21"]);
+  });
+
+  it("shows the stored cover before the original address", async () => {
+    const checksum = "a".repeat(64);
+    const imageUrl = "https://cf.geekdo-images.com/cover.jpg";
+    await testDb.insert(gameImages).values({
+      checksum,
+      data: Buffer.from("cover"),
+      mimeType: "image/jpeg",
+      size: 5,
+      sourceUrl: imageUrl,
+    });
+    await testDb.insert(games).values([
+      { bggId: 1, imageChecksum: checksum, imageUrl, name: "Stored" },
+      { bggId: 2, imageUrl, name: "Original" },
+    ]);
+
+    const page = await getAdminGamesPage(1, "");
+
+    expect(page.games.map((game) => game.imageUrl)).toEqual([
+      imageUrl,
+      `/api/game-images/${checksum}`,
+    ]);
   });
 
   it("counts every account that lists the game", async () => {
