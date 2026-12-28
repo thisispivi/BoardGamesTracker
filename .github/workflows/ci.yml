@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by dependency-version.yml, whose commits start no workflow themselves.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,10 +36,10 @@ jobs:
           package-json-file: package.json
           install: false
       - name: Install dependencies
-        if: ${{ !(github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) }}
+        if: ${{ !(startsWith(github.ref, 'refs/heads/dependabot/') || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)) }}
         run: pnpm install --frozen-lockfile
       - name: Install Dependabot dependencies
-        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+        if: startsWith(github.ref, 'refs/heads/dependabot/') || (github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository)
         run: pnpm install --frozen-lockfile --trust-lockfile
       - name: Audit dependencies
         run: |

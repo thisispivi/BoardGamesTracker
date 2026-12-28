@@ -68,6 +68,10 @@ following [Semantic Versioning](https://semver.org/):
   when code changes without a bump, unless the title type is `docs`, `test`,
   `ci`, `style`, `build`, or `chore` (but not `chore(deps)`).
 
+- Dependabot pull requests that update a runtime dependency or a base image get
+  their patch bump from the "Dependency version" workflow, so merging one
+  releases it. Updates to development tools and actions need no release.
+
 ## Commits and pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/). Name
