@@ -237,6 +237,9 @@ export async function importBggCsvAction(
 /**
  * Adds a discovered game to the collection or wishlist.
  *
+ * A game already owned is left as it is, with its price and gifted flag; a
+ * wished-for game moves into the collection.
+ *
  * @param _previous - The previous server-action state.
  * @param formData - The submitted form data.
  * @returns The outcome of the authorized server action.
@@ -277,25 +280,20 @@ export async function addGameAction(
     };
   }
 
-  if (destination.data === "wishlist") {
-    const [existingOwned] = await db
-      .select({ id: collectionItems.id })
-      .from(collectionItems)
-      .innerJoin(games, eq(collectionItems.gameId, games.id))
-      .where(
-        and(
-          eq(collectionItems.userId, session.user.id),
-          eq(games.bggId, selection.bggId),
-          eq(collectionItems.owned, true),
-        ),
-      )
-      .limit(1);
-    if (existingOwned) {
-      return {
-        success: false,
-        message: t("action.alreadyOwned"),
-      };
-    }
+  const [existingOwned] = await db
+    .select({ id: collectionItems.id })
+    .from(collectionItems)
+    .innerJoin(games, eq(collectionItems.gameId, games.id))
+    .where(
+      and(
+        eq(collectionItems.userId, session.user.id),
+        eq(games.bggId, selection.bggId),
+        eq(collectionItems.owned, true),
+      ),
+    )
+    .limit(1);
+  if (existingOwned) {
+    return { success: false, message: t("action.alreadyOwned") };
   }
 
   const [catalogGame] = await db
@@ -333,7 +331,7 @@ export async function addGameAction(
         wishlist: isWishlist,
         updatedAt: new Date(),
       },
-      ...(isWishlist ? { setWhere: eq(collectionItems.owned, false) } : {}),
+      setWhere: eq(collectionItems.owned, false),
     })
     .returning({ id: collectionItems.id });
   if (!savedItem) {

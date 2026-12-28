@@ -430,6 +430,62 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
     });
   });
 
+  it("leaves an owned game's price and gifted flag alone when it is added again", async () => {
+    await testDb
+      .insert(collectionItems)
+      .values({ userId: "owner", gameId, moneySpent: 49.9 });
+    vi.mocked(verifySelectionToken).mockReturnValueOnce({
+      bggId: 13,
+      name: "Signed name",
+      imageUrl: null,
+      yearPublished: 2001,
+      isExpansion: false,
+    });
+
+    const result = await addGameAction(
+      { success: false, message: "" },
+      addForm("collection"),
+    );
+
+    expect(result.success).toBe(false);
+    expect(
+      await testDb
+        .select({ moneySpent: collectionItems.moneySpent })
+        .from(collectionItems),
+    ).toEqual([{ moneySpent: 49.9 }]);
+  });
+
+  it("moves a wished-for game into the collection when it is added there", async () => {
+    await testDb.insert(collectionItems).values({
+      userId: "owner",
+      gameId,
+      owned: false,
+      wishlist: true,
+    });
+    vi.mocked(verifySelectionToken).mockReturnValueOnce({
+      bggId: 13,
+      name: "Signed name",
+      imageUrl: null,
+      yearPublished: 2001,
+      isExpansion: false,
+    });
+
+    const result = await addGameAction(
+      { success: false, message: "" },
+      addForm("collection"),
+    );
+
+    expect(result.success).toBe(true);
+    expect(
+      await testDb
+        .select({
+          moneySpent: collectionItems.moneySpent,
+          owned: collectionItems.owned,
+        })
+        .from(collectionItems),
+    ).toEqual([{ moneySpent: 25, owned: true }]);
+  });
+
   it("refuses to move an owned game back to the wishlist", async () => {
     await testDb
       .insert(collectionItems)
