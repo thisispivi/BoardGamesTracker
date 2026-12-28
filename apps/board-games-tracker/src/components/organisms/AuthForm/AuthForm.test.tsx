@@ -11,10 +11,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthForm } from "@/components/organisms/AuthForm/AuthForm";
 
-const { requestPasswordReset, signInEmail, toastError } = vi.hoisted(() => ({
+const {
+  requestPasswordReset,
+  sendVerificationEmail,
+  signInEmail,
+  toastError,
+  toastSuccess,
+} = vi.hoisted(() => ({
   requestPasswordReset: vi.fn(),
+  sendVerificationEmail: vi.fn(),
   signInEmail: vi.fn(),
   toastError: vi.fn(),
+  toastSuccess: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -23,12 +31,14 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/client/authClient", () => ({
   authClient: {
     requestPasswordReset,
-    sendVerificationEmail: vi.fn(),
+    sendVerificationEmail,
     signIn: { email: signInEmail },
     signUp: { email: vi.fn() },
   },
 }));
-vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
+vi.mock("sonner", () => ({
+  toast: { error: toastError, success: toastSuccess },
+}));
 
 afterEach(() => {
   cleanup();
@@ -51,7 +61,73 @@ function renderSignIn(): void {
   );
 }
 
+/**
+ * Fills in and submits the sign-in form.
+ */
+function submitSignIn(): void {
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "alex@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "correct horse battery staple" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+}
+
+const refused = { data: null, error: { status: 429 } };
+
 describe("AuthForm", () => {
+  it("never shows a refused reset request as sent", async () => {
+    requestPasswordReset.mockResolvedValue(refused);
+    renderSignIn();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Forgot your password?" }),
+    );
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "alex@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send reset link" }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.auth.tooManyRequests),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Check your inbox" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("never shows a refused verification email as sent", async () => {
+    signInEmail.mockResolvedValue({
+      data: null,
+      error: { code: "EMAIL_NOT_VERIFIED", status: 403 },
+    });
+    sendVerificationEmail.mockResolvedValue(refused);
+    renderSignIn();
+    submitSignIn();
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: messages.auth.resendVerification,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.auth.tooManyRequests),
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("asks to wait when sign-in is refused for too many requests", async () => {
+    signInEmail.mockResolvedValue(refused);
+    renderSignIn();
+    submitSignIn();
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(messages.auth.tooManyRequests),
+    );
+  });
+
   it("offers an enumeration-safe SMTP password-recovery flow", async () => {
     requestPasswordReset.mockResolvedValue({ data: { status: true } });
     render(
@@ -89,13 +165,7 @@ describe("AuthForm", () => {
     signInEmail.mockRejectedValue(new Error("network down"));
     renderSignIn();
 
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: "alex@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), {
-      target: { value: "correct horse battery staple" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    submitSignIn();
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(

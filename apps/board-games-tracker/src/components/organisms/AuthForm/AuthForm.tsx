@@ -14,36 +14,13 @@ import {
   maxEmailLength,
   passwordLengthRange,
 } from "@/core";
+import { authErrorKey } from "@/utils/authErrorKey";
 
 /** Authentication modes available from the public account form. */
 type AuthMode = "forgot" | "login" | "signup";
 
 /** Completed email-based actions displayed without exposing account existence. */
 type AuthNotice = "passwordReset" | "verification";
-
-/**
- * Maps a Better Auth failure code onto a translated, non-revealing message.
- *
- * Unrecognized codes fall back to the generic failure text so upstream wording
- * never reaches the account owner.
- *
- * @param code - Failure code reported by the authentication client.
- * @returns The message catalog key describing the failure.
- */
-function authErrorKey(
-  code: string | undefined,
-):
-  | "banned"
-  | "failure"
-  | "passwordCompromised"
-  | "signUpDisabled"
-  | "tooManyAttempts" {
-  if (code === "BANNED_USER") return "banned";
-  if (code === "SIGN_UP_DISABLED") return "signUpDisabled";
-  if (code === "PASSWORD_COMPROMISED") return "passwordCompromised";
-  if (code === "ACCOUNT_RATE_LIMITED") return "tooManyAttempts";
-  return "failure";
-}
 
 /** Authentication modes available for the current installation state. */
 type AuthFormProps = {
@@ -70,7 +47,7 @@ export function AuthForm({
   mailEnabled,
 }: AuthFormProps): ReactNode {
   const t = useTranslations("auth");
-  const common = useTranslations("common");
+  const messages = useTranslations();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [notice, setNotice] = useState<AuthNotice | null>(null);
   const [noticeEmail, setNoticeEmail] = useState("");
@@ -94,10 +71,14 @@ export function AuthForm({
     if (!noticeEmail) return;
     setPending(true);
     try {
-      await authClient.sendVerificationEmail({
+      const { error } = await authClient.sendVerificationEmail({
         email: noticeEmail,
         callbackURL: "/login",
       });
+      if (error) {
+        toast.error(messages(authErrorKey(error, "auth.emailFailed")));
+        return;
+      }
       toast.success(t("verificationResent"));
     } catch {
       toast.error(t("unreachable"));
@@ -125,10 +106,14 @@ export function AuthForm({
     let result;
     try {
       if (mode === "forgot") {
-        await authClient.requestPasswordReset({
+        const { error } = await authClient.requestPasswordReset({
           email,
           redirectTo: "/reset-password",
         });
+        if (error) {
+          toast.error(messages(authErrorKey(error, "auth.emailFailed")));
+          return;
+        }
         setNoticeEmail(email);
         setNotice("passwordReset");
         return;
@@ -159,7 +144,7 @@ export function AuthForm({
         setNotice("verification");
         return;
       }
-      toast.error(t(authErrorKey(result.error.code)));
+      toast.error(messages(authErrorKey(result.error, "auth.failure")));
       return;
     }
 
@@ -194,7 +179,10 @@ export function AuthForm({
               type="button"
             >
               {pending ? (
-                <AppSpinner className="size-4.5" label={common("loading")} />
+                <AppSpinner
+                  className="size-4.5"
+                  label={messages("common.loading")}
+                />
               ) : null}
               {t("resendVerification")}
             </Button>
@@ -323,7 +311,10 @@ export function AuthForm({
           type="submit"
         >
           {pending ? (
-            <AppSpinner className="size-4.5" label={common("loading")} />
+            <AppSpinner
+              className="size-4.5"
+              label={messages("common.loading")}
+            />
           ) : null}
           {mode === "login"
             ? t("signIn")

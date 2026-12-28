@@ -10,6 +10,7 @@ import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button, buttonVariants } from "@/components/atoms/Button/Button";
 import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import { passwordLengthRange } from "@/core";
+import { authErrorKey } from "@/utils/authErrorKey";
 import { cn } from "@/utils/cn";
 
 /** Tokenized properties for the SMTP password-reset form. */
@@ -62,13 +63,7 @@ export function MailResetPasswordForm({
       setPending(false);
     }
     if (outcome.error) {
-      setError(
-        t(
-          outcome.error.code === "PASSWORD_COMPROMISED"
-            ? "auth.passwordCompromised"
-            : "reset.expired",
-        ),
-      );
+      setError(t(authErrorKey(outcome.error, "settings.passwordFailed")));
       return;
     }
     setSuccess(true);
