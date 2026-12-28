@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    proxyClientMaxBodySize: 10 * 1024 * 1024 + 256_000,
+    proxyClientMaxBodySize: 20 * 1024 * 1024 + 256_000,
     serverActions: {
       bodySizeLimit: 5 * 1024 * 1024 + 256_000,
     },

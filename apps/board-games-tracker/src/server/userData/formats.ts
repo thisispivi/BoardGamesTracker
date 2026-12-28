@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import {
   booleanStringSchema,
+  maxPortableItems,
   type PortableGame,
   type UserDataDocument,
   userDataDocumentSchema,
@@ -198,7 +199,7 @@ function parseCsv(text: string): unknown {
   if (
     !profile ||
     profiles.length !== 1 ||
-    rows.length > 2_001 ||
+    rows.length > maxPortableItems + 1 ||
     rows.some(
       (row) => row.recordType !== "profile" && row.recordType !== "game",
     )
@@ -381,12 +382,17 @@ function serializeSql(document: UserDataDocument): string {
  * @returns An untrusted portable-document candidate decoded from the SQL-style export.
  */
 function parseSql(text: string): unknown {
-  const match =
-    /INSERT\s+INTO\s+board_games_tracker_user_export\s*\(\s*payload_json\s*\)\s*VALUES\s*\(\s*'((?:''|[^'])*)'\s*\)\s*;/is.exec(
+  const opening =
+    /INSERT\s+INTO\s+board_games_tracker_user_export\s*\(\s*payload_json\s*\)\s*VALUES\s*\(\s*'/i.exec(
       text,
     );
-  if (!match?.[1]) throw new Error("Invalid Board Games Tracker SQL export.");
-  return JSON.parse(match[1].replaceAll("''", "'"));
+  const start = opening ? opening.index + opening[0].length : 0;
+  let end = opening ? text.indexOf("'", start) : -1;
+  while (end !== -1 && text[end + 1] === "'") end = text.indexOf("'", end + 2);
+  if (end === -1 || !/^\s*\)\s*;/.test(text.slice(end + 1))) {
+    throw new Error("Invalid Board Games Tracker SQL export.");
+  }
+  return JSON.parse(text.slice(start, end).replaceAll("''", "'"));
 }
 
 /**

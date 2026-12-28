@@ -7,25 +7,68 @@ import { type ReactNode, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
-import { Button, buttonVariants } from "@/components/atoms/Button/Button";
+import { Button } from "@/components/atoms/Button/Button";
 import { Tile } from "@/components/atoms/Tile/Tile";
 import { SettingRow } from "@/components/molecules/SettingRow/SettingRow";
 import { ImportCollectionDialog } from "@/components/organisms/ImportCollectionDialog/ImportCollectionDialog";
-import { userDataImportResponseSchema } from "@/core";
+import {
+  maxPortableItems,
+  type UserDataFormat,
+  userDataImportResponseSchema,
+} from "@/core";
 
 const formats = ["json", "csv", "xlsx", "sql"] as const;
 
-/** Longest wait for an import, which reads BoardGameGeek for about a minute, in milliseconds. */
-const importTimeoutMs = 180_000;
+/** Longest wait for a transfer; an import reads BoardGameGeek for about a minute, in milliseconds. */
+const transferTimeoutMs = 180_000;
 
 /**
  * Export and restore controls for the current user's portable app data.
  */
 export function UserDataCard(): ReactNode {
+  const [exporting, setExporting] = useState<UserDataFormat | null>(null);
   const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const t = useTranslations("data");
+
+  /**
+   * Downloads the library, or says why it cannot be exported.
+   *
+   * @param format - File format picked by the user.
+   * @returns A promise that resolves once the download starts or fails.
+   */
+  async function exportData(format: UserDataFormat): Promise<void> {
+    setExporting(format);
+    try {
+      const response = await fetch(`/api/user-data?format=${format}`, {
+        signal: AbortSignal.timeout(transferTimeoutMs),
+      });
+      if (!response.ok) {
+        toast.error(
+          response.status === 413
+            ? t("exportTooLarge", { count: maxPortableItems })
+            : response.status === 429
+              ? t("tooMany")
+              : t("exportFailed"),
+        );
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download =
+        /filename="([^"]+)"/.exec(
+          response.headers.get("content-disposition") ?? "",
+        )?.[1] ?? `board-games-tracker.${format}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      toast.error(t("exportFailed"));
+    } finally {
+      setExporting(null);
+    }
+  }
 
   /**
    * Uploads a bounded portable export to the authenticated import endpoint.
@@ -41,7 +84,7 @@ export function UserDataCard(): ReactNode {
       const response = await fetch("/api/user-data", {
         method: "POST",
         body,
-        signal: AbortSignal.timeout(importTimeoutMs),
+        signal: AbortSignal.timeout(transferTimeoutMs),
       });
       const payload = userDataImportResponseSchema.safeParse(
         await response.json(),
@@ -80,15 +123,20 @@ export function UserDataCard(): ReactNode {
       <Tile description={t("exportBody")} title={t("exportTitle")}>
         <div className="flex flex-wrap gap-2">
           {formats.map((format) => (
-            <a
-              className={buttonVariants({ variant: "secondary" })}
-              download
-              href={`/api/user-data?format=${format}`}
+            <Button
+              disabled={exporting !== null}
               key={format}
+              onClick={() => void exportData(format)}
+              type="button"
+              variant="secondary"
             >
-              <Download aria-hidden="true" />
+              {exporting === format ? (
+                <AppSpinner className="size-4.5" label={t("exporting")} />
+              ) : (
+                <Download aria-hidden="true" />
+              )}
               {format.toUpperCase()}
-            </a>
+            </Button>
           ))}
         </div>
       </Tile>

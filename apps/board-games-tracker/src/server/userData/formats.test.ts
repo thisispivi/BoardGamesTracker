@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { type UserDataDocument, userDataFormatSchema } from "@/core";
+import {
+  maxPortableItems,
+  maxUserDataBytes,
+  type UserDataDocument,
+  userDataFormatSchema,
+} from "@/core";
 import { parseUserData, serializeUserData } from "@/server/userData/formats";
 
 vi.mock("server-only", () => ({}));
@@ -245,6 +250,38 @@ describe("portable user data formats", () => {
       parseUserData(new TextEncoder().encode(csv), "csv"),
     ).rejects.toThrow("missing a required column");
   });
+
+  it.each(["json", "csv", "xlsx", "sql"] as const)(
+    "restores a library at the item limit from %s",
+    async (format) => {
+      const [item] = document.items;
+      if (!item) throw new Error("The fixture has no items.");
+      const portable = {
+        ...document,
+        items: Array.from({ length: maxPortableItems }, (_, index) => ({
+          ...item,
+          bggId: index + 1,
+          description: "It's a long description. ".repeat(80),
+        })),
+      };
+      const bytes = await serializeUserData(portable, format);
+      expect(bytes.byteLength).toBeLessThanOrEqual(maxUserDataBytes);
+      expect((await parseUserData(bytes, format)).items).toHaveLength(
+        maxPortableItems,
+      );
+    },
+    60_000,
+  );
+
+  it.each(["'{}", "'{}'');", "'{}' || 'x');"])(
+    "rejects an SQL statement with a broken literal: %s",
+    async (literal) => {
+      const sql = `INSERT INTO board_games_tracker_user_export (payload_json) VALUES (${literal}`;
+      await expect(
+        parseUserData(new TextEncoder().encode(sql), "sql"),
+      ).rejects.toThrow("Invalid Board Games Tracker SQL export");
+    },
+  );
 
   it("never executes arbitrary SQL uploads", async () => {
     await expect(

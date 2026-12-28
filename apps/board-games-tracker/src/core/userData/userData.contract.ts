@@ -14,6 +14,12 @@ import {
   yearPublishedSchema,
 } from "@/core/shared/shared.contract";
 
+/** Most library items one export may hold, which is also what an import accepts. */
+export const maxPortableItems = 5_000;
+
+/** Largest export file produced and import file accepted, in bytes. */
+export const maxUserDataBytes = 20 * 1024 * 1024;
+
 /** Validates a supported user-data import or export format. */
 export const userDataFormatSchema = z.enum(["json", "csv", "xlsx", "sql"]);
 
@@ -73,7 +79,7 @@ export const userDataDocumentSchema = z
       email: z.email().max(320),
       currency: z.string().regex(/^[A-Z]{3}$/),
     }),
-    items: z.array(portableGameSchema).max(2_000),
+    items: z.array(portableGameSchema).max(maxPortableItems),
   })
   .superRefine((document, context) => {
     const seen = new Set<number>();
