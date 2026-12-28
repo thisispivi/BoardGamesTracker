@@ -3,16 +3,13 @@ import "server-only";
 import {
   and,
   asc,
-  count,
   desc,
   eq,
-  exists,
   gt,
   gte,
   ilike,
   inArray,
   lte,
-  notExists,
   or,
   type SQL,
   sql,
@@ -249,45 +246,84 @@ export async function selectCards(
   return rows.map(normalizeLibraryRow);
 }
 
+/** Columns that decide which base game an expansion belongs to. */
+type LibraryEntry = Pick<
+  LibraryGame,
+  "bggId" | "expandsBggIds" | "expansionBggIds" | "id" | "isExpansion" | "name"
+>;
+
 /**
- * Selects the identity of the base games matching a predicate as a derived table.
+ * Loads the identity of every card matching a predicate, in display order.
  *
- * @param where - Predicate over the collection items and games of the base rows.
- * @returns A table an expansion query can search for a parent.
+ * @param where - Ownership and facet predicate.
+ * @param order - Sort expressions ending in a unique key.
+ * @returns Entries light enough to group a whole library in memory.
  */
-function baseGameTable(where: SQL | undefined) {
+function selectEntries(
+  where: SQL | undefined,
+  order: SQL[],
+): Promise<LibraryEntry[]> {
   return db
     .select({
       bggId: games.bggId,
+      expandsBggIds: games.expandsBggIds,
       expansionBggIds: games.expansionBggIds,
+      id: collectionItems.id,
+      isExpansion: games.isExpansion,
       name: games.name,
     })
     .from(collectionItems)
     .innerJoin(games, eq(collectionItems.gameId, games.id))
     .where(where)
-    .as("base_games");
+    .orderBy(...order);
 }
 
 /**
- * Matches the expansion of the enclosing query to a row of a base-game table.
+ * Restricts a query to chosen entries of one account.
+ *
+ * @param userId - Account whose items may be returned.
+ * @param entries - Entries to load.
+ * @returns A predicate that never leaves the account.
+ */
+function ownEntries(userId: string, entries: LibraryEntry[]): SQL | undefined {
+  return and(
+    eq(collectionItems.userId, userId),
+    inArray(
+      collectionItems.id,
+      entries.map((entry) => entry.id),
+    ),
+  );
+}
+
+/**
+ * Builds a test for whether an expansion belongs to one of the base games.
  *
  * Follows the grouping the browser applies: a BoardGameGeek link in either
  * direction, or an expansion title that continues the base title after a colon
- * or a space.
+ * or a space. Each check is a set lookup, so a library is grouped in linear
+ * time.
  *
- * @param base - Derived base-game table compared with the enclosing expansion.
- * @returns A predicate that holds when the expansion belongs to a row of the table.
+ * @param bases - Base games an expansion may belong to.
+ * @returns A predicate that holds when an expansion belongs to one of them.
  */
-function expandsBaseGame(base: ReturnType<typeof baseGameTable>): SQL {
-  const literalBaseName = sql`replace(replace(replace(${base.name}, ${"\\"}, ${"\\\\"}), ${"%"}, ${"\\%"}), ${"_"}, ${"\\_"})`;
-  return (
-    or(
-      sql`${base.bggId} = any(${games.expandsBggIds})`,
-      sql`${games.bggId} = any(${base.expansionBggIds})`,
-      sql`${games.name} ilike (${literalBaseName} || ${":%"})`,
-      sql`${games.name} ilike (${literalBaseName} || ${" %"})`,
-    ) ?? sql`false`
-  );
+function expansionMatcher(
+  bases: LibraryEntry[],
+): (expansion: LibraryEntry) => boolean {
+  const bggIds = new Set(bases.map((base) => base.bggId));
+  const linkedBggIds = new Set(bases.flatMap((base) => base.expansionBggIds));
+  const names = new Set(bases.map((base) => base.name.toLowerCase()));
+  return (expansion) => {
+    if (
+      linkedBggIds.has(expansion.bggId) ||
+      expansion.expandsBggIds.some((bggId) => bggIds.has(bggId))
+    ) {
+      return true;
+    }
+    const name = expansion.name.toLowerCase();
+    return [...name.matchAll(/[: ]/g)].some((separator) =>
+      names.has(name.slice(0, separator.index)),
+    );
+  };
 }
 
 /**
@@ -362,24 +398,23 @@ export async function getLibraryPage(
       ? undefined
       : eq(games.isExpansion, filters.gameType === "expansions");
   const order = libraryOrder(filters.sort);
-  const [counts] = await db
-    .select({
-      baseGames:
-        sql<number>`count(*) filter (where not ${games.isExpansion})`.mapWith(
-          Number,
-        ),
-      expansions:
-        sql<number>`count(*) filter (where ${games.isExpansion})`.mapWith(
-          Number,
-        ),
-    })
-    .from(collectionItems)
-    .innerJoin(games, eq(collectionItems.gameId, games.id))
-    .where(and(matching, gameTypeCondition));
-  const baseGameCount = counts?.baseGames ?? 0;
-  const expansionCount = counts?.expansions ?? 0;
-
   if (location === "wishlist" || filters.gameType !== "all") {
+    const [counts] = await db
+      .select({
+        baseGames:
+          sql<number>`count(*) filter (where not ${games.isExpansion})`.mapWith(
+            Number,
+          ),
+        expansions:
+          sql<number>`count(*) filter (where ${games.isExpansion})`.mapWith(
+            Number,
+          ),
+      })
+      .from(collectionItems)
+      .innerJoin(games, eq(collectionItems.gameId, games.id))
+      .where(and(matching, gameTypeCondition));
+    const baseGameCount = counts?.baseGames ?? 0;
+    const expansionCount = counts?.expansions ?? 0;
     const cards = await selectCards(
       and(matching, gameTypeCondition),
       order,
@@ -395,78 +430,44 @@ export async function getLibraryPage(
     };
   }
 
-  const matchingBases = baseGameTable(
-    and(matching, eq(games.isExpansion, false)),
+  const entries = await selectEntries(matching, order);
+  const bases = entries.filter((entry) => !entry.isExpansion);
+  const expansions = entries.filter((entry) => entry.isExpansion);
+  const belongsToMatchingBase = expansionMatcher(bases);
+  const roots = [
+    ...bases,
+    ...expansions.filter((expansion) => !belongsToMatchingBase(expansion)),
+  ];
+  const visibleRoots = roots.slice(offset, offset + limit);
+  const belongsToVisibleBase = expansionMatcher(
+    visibleRoots.filter((entry) => !entry.isExpansion),
   );
-  const unmatchedExpansion = and(
-    matching,
-    eq(games.isExpansion, true),
-    notExists(
-      db
-        .select({ found: sql`1` })
-        .from(matchingBases)
-        .where(expandsBaseGame(matchingBases)),
+  const attachedExpansions = expansions.filter(belongsToVisibleBase);
+  const [rootCards, attachedCards] = await Promise.all([
+    selectCards(
+      ownEntries(userId, visibleRoots),
+      order,
+      visibleRoots.length,
+      0,
     ),
-  );
-  const [bases, [unmatchedCount]] = await Promise.all([
-    offset < baseGameCount
-      ? selectCards(
-          and(matching, eq(games.isExpansion, false)),
-          order,
-          limit,
-          offset,
-        )
-      : Promise.resolve([]),
-    db
-      .select({ value: count() })
-      .from(collectionItems)
-      .innerJoin(games, eq(collectionItems.gameId, games.id))
-      .where(unmatchedExpansion),
-  ]);
-  const remaining = limit - bases.length;
-  const visibleBases = baseGameTable(
-    and(
-      eq(collectionItems.userId, userId),
-      inArray(
-        collectionItems.id,
-        bases.map((game) => game.id),
-      ),
+    selectCards(
+      ownEntries(userId, attachedExpansions),
+      [asc(games.name), asc(collectionItems.id)],
+      maxAttachedExpansions,
+      0,
     ),
-  );
-  const [attached, unmatched] = await Promise.all([
-    bases.length > 0
-      ? selectCards(
-          and(
-            matching,
-            eq(games.isExpansion, true),
-            exists(
-              db
-                .select({ found: sql`1` })
-                .from(visibleBases)
-                .where(expandsBaseGame(visibleBases)),
-            ),
-          ),
-          [asc(games.name), asc(collectionItems.id)],
-          maxAttachedExpansions,
-          0,
-        )
-      : Promise.resolve([]),
-    remaining > 0
-      ? selectCards(
-          unmatchedExpansion,
-          order,
-          remaining,
-          Math.max(0, offset - baseGameCount),
-        )
-      : Promise.resolve([]),
   ]);
 
   return {
-    baseGameCount,
-    expansionCount,
-    games: [...bases, ...attached, ...unmatched],
-    nextOffset: offset + bases.length + unmatched.length,
-    total: baseGameCount + (unmatchedCount?.value ?? 0),
+    baseGameCount: bases.length,
+    expansionCount: expansions.length,
+    games: [
+      ...rootCards.filter((card) => !card.isExpansion),
+      ...attachedCards,
+      ...rootCards.filter((card) => card.isExpansion),
+    ],
+    nextOffset: offset + rootCards.length,
+    total: roots.length,
   };
 }
 
