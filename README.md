@@ -103,6 +103,10 @@ first five characters of its SHA-1 hash to Have I Been Pwned.
 
 ## Getting Started
 
+**[Install Board Games Tracker from GHCR](#install-from-ghcr)** with Docker Compose.
+The [published image](https://github.com/thisispivi/BoardGamesTracker/pkgs/container/boardgamestracker)
+reads your site address at startup. The steps below build from source.
+
 ```bash
 git clone https://github.com/thisispivi/BoardGamesTracker.git
 cd BoardGamesTracker
