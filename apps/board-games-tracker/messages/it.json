@@ -71,6 +71,7 @@
     "unavailable": "Al momento non è possibile verificare la password. Riprova più tardi."
   },
   "common": {
+    "requestFailed": "La richiesta non è andata a buon fine. Controlla la connessione e riprova.",
     "cancel": "Annulla",
     "close": "Chiudi",
     "loading": "Caricamento",

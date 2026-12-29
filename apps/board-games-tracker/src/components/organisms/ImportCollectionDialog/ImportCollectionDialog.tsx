@@ -3,17 +3,15 @@
 import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
 import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
-import type { CollectionActionState } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
+import { useFormAction } from "@/hooks/useFormAction";
 import { importBggCsvAction } from "@/server/actions/collection";
-
-const initialState: CollectionActionState = { success: false, message: "" };
 
 /**
  * Dialog for securely importing an official BoardGameGeek CSV export.
@@ -23,10 +21,7 @@ const initialState: CollectionActionState = { success: false, message: "" };
 export function ImportCollectionDialog(): ReactNode {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
-  const [state, action, importing] = useActionState(
-    importBggCsvAction,
-    initialState,
-  );
+  const [state, submit, importing] = useFormAction(importBggCsvAction);
   const router = useRouter();
 
   useActionFeedback(state, () => {
@@ -47,7 +42,7 @@ export function ImportCollectionDialog(): ReactNode {
         </Button>
       }
     >
-      <form action={action} className="space-y-4">
+      <form className="space-y-4" onSubmit={submit}>
         <LabeledField label={t("import.file")}>
           <input
             accept=".csv,text/csv"

@@ -3,17 +3,15 @@
 import { KeyRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState } from "react";
+import type { ReactNode } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button, buttonVariants } from "@/components/atoms/Button/Button";
 import { LabeledField } from "@/components/molecules/LabeledField/LabeledField";
-import type { CollectionActionState } from "@/core";
 import { passwordLengthRange } from "@/core";
+import { useFormAction } from "@/hooks/useFormAction";
 import { resetPasswordAction } from "@/server/actions/passwordReset";
 import { cn } from "@/utils/cn";
-
-const initialState: CollectionActionState = { success: false, message: "" };
 
 /** Verified reset token submitted with the new password. */
 type ResetPasswordFormProps = {
@@ -31,10 +29,7 @@ export function ResetPasswordForm({
   token,
 }: ResetPasswordFormProps): ReactNode {
   const t = useTranslations();
-  const [state, action, saving] = useActionState(
-    resetPasswordAction,
-    initialState,
-  );
+  const [state, submit, saving] = useFormAction(resetPasswordAction);
 
   if (state.success) {
     return (
@@ -50,7 +45,7 @@ export function ResetPasswordForm({
   }
 
   return (
-    <form action={action} className="mt-6 grid gap-4">
+    <form className="mt-6 grid gap-4" method="post" onSubmit={submit}>
       <input name="token" type="hidden" value={token} />
       <LabeledField label={t("reset.newPassword")}>
         <input
