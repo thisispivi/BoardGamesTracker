@@ -3,7 +3,7 @@
 import { ArrowLeft, ChevronRight, ExternalLink, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useEffect, useState } from "react";
+import { type ReactNode, type SubmitEvent, useEffect, useState } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button, buttonVariants } from "@/components/atoms/Button/Button";
@@ -14,18 +14,16 @@ import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/Gifted
 import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
 import {
   type BggMetadata,
-  type CollectionActionState,
   type GameDiscoveryResult,
   gameMetadataResponseSchema,
   gameSearchResponseSchema,
   searchQueryLengthRange,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
+import { useFormAction } from "@/hooks/useFormAction";
 import { addGameAction } from "@/server/actions/collection";
 import { normalizeSearchText } from "@/utils/search";
 import { TtlCache } from "@/utils/ttlCache";
-
-const initialState: CollectionActionState = { success: false, message: "" };
 
 /** Delay that prevents unfinished typing from exhausting free search engines. */
 const searchDelayMs = 600;
@@ -81,7 +79,7 @@ export function AddGameDialog({
   const [searching, setSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [state, action, adding] = useActionState(addGameAction, initialState);
+  const [state, submit, adding] = useFormAction(addGameAction);
   const router = useRouter();
   const term = query.trim();
   const cached = term.length < 3 ? undefined : resultCache.peek(cacheKey(term));
@@ -256,12 +254,12 @@ export function AddGameDialog({
           </SkeletonRegion>
         ) : (
           <SelectedGameForm
-            action={action}
             adding={adding}
             currency={currency}
             destination={destination}
             details={details}
             onChooseAnother={() => setSelected(null)}
+            onSubmit={submit}
             selected={selected}
           />
         )
@@ -343,12 +341,12 @@ export function AddGameDialog({
 
 /** Selected discovery data and callbacks used by the add-game form. */
 type SelectedGameFormProps = {
-  action: (formData: FormData) => void;
   adding: boolean;
   currency: string;
   destination: "collection" | "wishlist";
   details: BggMetadata | null;
   onChooseAnother: () => void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   selected: GameDiscoveryResult;
 };
 
@@ -359,27 +357,27 @@ type SelectedGameFormProps = {
  * belongs to their own copy, the price and whether it was a gift.
  *
  * @param root0 - Props.
- * @param root0.action - Server action invoked by the form.
  * @param root0.adding - Whether the add operation is pending.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.destination - Library section that receives the selected game.
  * @param root0.details - BoardGameGeek metadata for the selected game, when it loaded.
  * @param root0.onChooseAnother - Callback that returns the dialog to search results.
+ * @param root0.onSubmit - Handler that submits the form.
  * @param root0.selected - Discovery result currently chosen by the user.
  * @returns The validated add-game form for the current discovery result.
  */
 function SelectedGameForm({
-  action,
   adding,
   currency,
   destination,
   details,
   onChooseAnother,
+  onSubmit,
   selected,
 }: SelectedGameFormProps): ReactNode {
   const t = useTranslations();
   return (
-    <form action={action} className="space-y-5">
+    <form className="space-y-5" onSubmit={onSubmit}>
       <input name="destination" type="hidden" value={destination} />
       <input
         name="selectionToken"

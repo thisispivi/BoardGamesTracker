@@ -2,13 +2,7 @@
 
 import { Clock3, Pencil, RefreshCw, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  type ReactNode,
-  useActionState,
-  useEffect,
-  useEffectEvent,
-  useState,
-} from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { toast } from "sonner";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
@@ -24,7 +18,6 @@ import { PagedList } from "@/components/molecules/PagedList/PagedList";
 import {
   type AdminGame,
   type AdminGamesPage,
-  type CollectionActionState,
   earliestPublicationYear,
   gameWeightRange,
   latestPublicationYear,
@@ -36,6 +29,7 @@ import {
   maxTaxonomyListLength,
 } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
+import { useFormAction } from "@/hooks/useFormAction";
 import { usePagedSearch } from "@/hooks/usePagedSearch";
 import {
   getAdminGamesPageAction,
@@ -44,8 +38,6 @@ import {
   updateGameMetadataAction,
 } from "@/server/actions/adminGames";
 import { cn } from "@/utils/cn";
-
-const initialState: CollectionActionState = { success: false, message: "" };
 
 /** Initial paginated data displayed by the game administration panel. */
 type AdminGamesPanelProps = {
@@ -68,13 +60,9 @@ type EditDialogProps = {
  */
 function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
   const t = useTranslations();
-  const [saveState, save, saving] = useActionState(
-    updateGameMetadataAction,
-    initialState,
-  );
-  const [refreshState, refresh, refreshing] = useActionState(
+  const [saveState, save, saving] = useFormAction(updateGameMetadataAction);
+  const [refreshState, refresh, refreshing] = useFormAction(
     refreshGameFromBggAction,
-    initialState,
   );
 
   useActionFeedback(saveState, onClose);
@@ -88,7 +76,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
       size="lg"
       title={game.name}
     >
-      <form action={refresh} className="mb-6">
+      <form className="mb-6" onSubmit={refresh}>
         <input name="gameId" type="hidden" value={game.id} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted-foreground min-w-0 grow basis-72">
@@ -105,7 +93,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
         </div>
       </form>
 
-      <form action={save} className="space-y-5">
+      <form className="space-y-5" onSubmit={save}>
         <input name="gameId" type="hidden" value={game.id} />
         <LabeledField label={t("adminGames.name")}>
           <input

@@ -1,19 +1,33 @@
 import messages from "@messages/en.json";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AddGameDialog } from "@/components/organisms/AddGameDialog/AddGameDialog";
 
-vi.mock("next/navigation", () => ({
+const { addGameAction } = vi.hoisted(() => ({ addGameAction: vi.fn() }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
 
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+
 vi.mock("@/server/actions/collection", () => ({
-  addGameAction: vi.fn(),
+  addGameAction,
 }));
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -46,5 +60,59 @@ describe("AddGameDialog", () => {
       "/api/games/search?q=Win",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it("keeps the chosen game and price when the server cannot be reached", async () => {
+    addGameAction.mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url.startsWith("/api/games/search")
+              ? {
+                  results: [
+                    {
+                      bggId: 266192,
+                      bggUrl: "https://boardgamegeek.com/boardgame/266192",
+                      imageUrl: null,
+                      isExpansion: false,
+                      name: "Wingspan",
+                      selectionToken: "token",
+                      yearPublished: 2019,
+                    },
+                  ],
+                }
+              : { metadata: null },
+          ),
+        ),
+      ),
+    );
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AddGameDialog currency="EUR" />
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Add a game" }));
+    fireEvent.change(screen.getByPlaceholderText("Game title or BGG URL"), {
+      target: { value: "Wingspan" },
+    });
+    fireEvent.click(
+      await screen.findByRole(
+        "button",
+        { name: /Wingspan/ },
+        { timeout: 3000 },
+      ),
+    );
+    const price = await screen.findByRole("spinbutton");
+    fireEvent.change(price, { target: { value: "45" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to collection" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(messages.common.requestFailed),
+    );
+    expect(addGameAction).toHaveBeenCalledOnce();
+    expect(price).toHaveValue(45);
   });
 });

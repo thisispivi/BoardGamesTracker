@@ -3,17 +3,16 @@
 import { ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
 import { GiftedPriceField } from "@/components/molecules/GiftedPriceField/GiftedPriceField";
 import { Modal, ModalFooter } from "@/components/molecules/Modal/Modal";
-import type { CollectionActionState, LibraryGame } from "@/core";
+import type { LibraryGame } from "@/core";
 import { useActionFeedback } from "@/hooks/useActionFeedback";
+import { useFormAction } from "@/hooks/useFormAction";
 import { moveWishlistToCollectionAction } from "@/server/actions/collection";
-
-const initialState: CollectionActionState = { success: false, message: "" };
 
 /** Wishlist game, currency, and the control that opens the dialog. */
 type PurchaseDialogProps = {
@@ -31,9 +30,8 @@ export function PurchaseDialog({
   trigger,
 }: PurchaseDialogProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
-  const [state, action, isPending] = useActionState(
+  const [state, submit, isPending] = useFormAction(
     moveWishlistToCollectionAction,
-    initialState,
   );
   const router = useRouter();
   const t = useTranslations();
@@ -51,7 +49,7 @@ export function PurchaseDialog({
       title={t("wishlist.purchaseTitle", { name: game.name })}
       trigger={trigger}
     >
-      <form action={action}>
+      <form onSubmit={submit}>
         <input name="itemId" type="hidden" value={game.id} />
         <GiftedPriceField currency={currency} />
         <ModalFooter>

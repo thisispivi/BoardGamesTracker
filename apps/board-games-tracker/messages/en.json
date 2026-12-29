@@ -71,6 +71,7 @@
     "unavailable": "The password could not be checked right now. Try again later."
   },
   "common": {
+    "requestFailed": "The request did not go through. Check your connection and try again.",
     "cancel": "Cancel",
     "close": "Close",
     "loading": "Loading",
