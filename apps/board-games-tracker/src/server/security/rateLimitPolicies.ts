@@ -19,6 +19,19 @@ export const rateLimits = {
   /** Requests one caller identity may send through the proxy. */
   proxyRequests: { limit: 300, windowMs: minuteMs },
   /**
+   * Requests from one client network, whichever sessions they carry. It leaves
+   * room for a household behind one address, yet stops one machine from adding
+   * a budget per saved session cookie.
+   */
+  networkRequests: { limit: 1_200, windowMs: minuteMs },
+  /**
+   * Covers one client may have resized. Above `proxyRequests` because a fast
+   * scroll through a large library asks for hundreds the first time.
+   */
+  imageRequests: { limit: 900, windowMs: minuteMs },
+  /** Shared-library pages, the most expensive ones a visitor can open. */
+  sharePage: { limit: 60, windowMs: minuteMs },
+  /**
    * Backstop once a session is resolved. It sits above `proxyRequests` so the
    * proxy answers an ordinary flood with 429 first; tripping this one reads to
    * the user as being signed out, so it only catches requests the proxy never
@@ -41,7 +54,7 @@ export const rateLimits = {
    * Imports, from a BoardGameGeek CSV or an application export. Each may fetch
    * metadata for up to 2,000 unknown games, so a looser limit would let one
    * account make the server hammer BoardGameGeek and get its address blocked
-   * for every user.
+   * for every user. Both kinds share one allowance.
    */
   collectionImport: { limit: 2, windowMs: tenMinutesMs },
   /**
@@ -49,6 +62,15 @@ export const rateLimits = {
    * application produces, so this is well below what an interactive user needs.
    */
   userDataExport: { limit: 10, windowMs: tenMinutesMs },
+  /**
+   * Changes to what an account shares. Each writes an audit event, so a looser
+   * limit would let one account bury everyone else's.
+   */
+  sharingChange: { limit: 40, windowMs: tenMinutesMs },
+  /** Verification messages sent to one address, which its owner may not have asked for. */
+  verificationMail: { limit: 3, windowMs: tenMinutesMs },
+  /** Account import and export requests from one client network. */
+  userDataRequests: { limit: 60, windowMs: minuteMs },
   /** Locale changes from one client address. */
   localeChange: { limit: 30, windowMs: minuteMs },
   /**
@@ -62,9 +84,9 @@ export const rateLimits = {
   /** Password-reset completions one account may attempt. */
   passwordResetAccount: { limit: 5, windowMs: tenMinutesMs },
   /**
-   * Password-reset completions across every account. It only sheds load and is
-   * far above what one visitor can spend, so a stranger cannot lock the form
-   * for legitimate recipients.
+   * Password-reset completions across every account. It only sheds load, and
+   * only a verified link spends it, so a stranger cannot lock the form for
+   * legitimate recipients.
    */
   passwordResetGlobal: { limit: 600, windowMs: tenMinutesMs },
 } as const satisfies Record<string, RateLimitPolicy>;

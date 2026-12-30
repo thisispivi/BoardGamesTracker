@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,7 +32,7 @@ vi.mock("@/env", () => ({
 import { eq } from "drizzle-orm";
 
 import { auth } from "@/server/auth";
-import { user } from "@/server/db/schema";
+import { user, verification } from "@/server/db/schema";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { setupTestDatabase, testDb } from "@/test/database";
 
@@ -93,7 +93,10 @@ beforeAll(async () => {
  * @param body - JSON request fields supplied by the test visitor.
  * @returns A request handled by the installed Better Auth implementation.
  */
-function authRequest(path: string, body: Record<string, string>): Request {
+function authRequest(
+  path: string,
+  body: Partial<Record<string, string>>,
+): Request {
   return new Request(`http://localhost:3000/api/auth/${path}`, {
     method: "POST",
     headers: {
@@ -290,6 +293,55 @@ describe("authentication policy", () => {
         targetId: "keeper",
       }),
     );
+
+    await testDb.insert(verification).values({
+      expiresAt: new Date(Date.now() + 60_000),
+      id: "old-link",
+      identifier: "reset-password:old-link",
+      value: "stranger",
+    });
+    const { internalAdapter } = await mailAuth.$context;
+    await internalAdapter.updateUser("stranger", {
+      email: "moved@example.com",
+    });
+    expect(await testDb.select().from(verification)).toEqual([]);
+
+    const squatter = await internalAdapter.createSession("stranger");
+    const signature = createHmac(
+      "sha256",
+      "test-only-secret-with-at-least-32-characters",
+    )
+      .update(squatter.token)
+      .digest("base64");
+    const request = authRequest("change-email", {
+      newEmail: "elsewhere@example.com",
+    });
+    request.headers.set(
+      "cookie",
+      `board_games_tracker.session_token=${encodeURIComponent(`${squatter.token}.${signature}`)}`,
+    );
+    const response = await mailAuth.handler(request);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "EMAIL_NOT_VERIFIED" });
+  });
+
+  it.each([
+    { name: "x".repeat(81) },
+    { image: "https://attacker.example/pixel.png" },
+  ])(
+    "refuses a profile the application could not have written",
+    async (body) => {
+      const response = await auth.handler(authRequest("update-user", body));
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code: "INVALID_PROFILE" });
+    },
+  );
+
+  it("saves a valid new name", async () => {
+    const response = await auth.handler(
+      authRequest("update-user", { name: "Renamed" }),
+    );
+    expect(response.status).toBe(200);
   });
 
   it("refuses a first account while ADMIN_EMAIL is unset", async () => {

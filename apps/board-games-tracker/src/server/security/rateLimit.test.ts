@@ -29,10 +29,10 @@ describe("consumeRateLimit", () => {
     );
   });
 
-  it("evicts the oldest counter once its own namespace is full", () => {
-    const oldest = "crowded:oldest";
-    expect(consumeRateLimit(oldest, { limit: 1, windowMs: 60_000 })).toBe(true);
-    expect(consumeRateLimit(oldest, { limit: 1, windowMs: 60_000 })).toBe(
+  it("keeps a used counter when its own namespace is flooded with new keys", () => {
+    const victim = "crowded:victim";
+    expect(consumeRateLimit(victim, { limit: 1, windowMs: 60_000 })).toBe(true);
+    expect(consumeRateLimit(victim, { limit: 1, windowMs: 60_000 })).toBe(
       false,
     );
 
@@ -40,6 +40,11 @@ describe("consumeRateLimit", () => {
       consumeRateLimit(`crowded:${index}`, { limit: 1, windowMs: 60_000 });
     }
 
-    expect(consumeRateLimit(oldest, { limit: 1, windowMs: 60_000 })).toBe(true);
+    expect(consumeRateLimit(victim, { limit: 1, windowMs: 60_000 })).toBe(
+      false,
+    );
+    expect(consumeRateLimit("crowded:0", { limit: 1, windowMs: 60_000 })).toBe(
+      true,
+    );
   });
 });

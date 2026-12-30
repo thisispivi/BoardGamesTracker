@@ -131,7 +131,9 @@ export async function buildTransactionalMail(
   const action = t(`${input.kind}.action`);
   const safety = t(`${input.kind}.safety`);
   const subject = t(`${input.kind}.subject`);
-  const greeting = t("greeting", { name: input.name });
+  const greeting = input.name
+    ? t("greeting", { name: input.name })
+    : t("greetingUnnamed");
   const footer = t("footer");
   const safeUrl = escapeHtml(input.actionUrl);
   const logoUrl = escapeHtml(new URL("/icon-192.png", input.appUrl).toString());

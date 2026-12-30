@@ -137,6 +137,33 @@ function wholeNumber(value: number | null): number | null {
 }
 
 /**
+ * Reads the quoted attributes of every tag with one name.
+ *
+ * A tag ends at the next `<` and at a fixed length, so the scan stays linear in
+ * the page size however the markup is malformed.
+ *
+ * @param html - The bounded BGG page markup.
+ * @param tag - The element name to look for.
+ * @returns The attributes of each tag, keyed by lowercase name.
+ */
+function tagAttributes(
+  html: string,
+  tag: "link" | "meta",
+): Map<string, string>[] {
+  return [...html.matchAll(new RegExp(`<${tag}\\s[^<]{1,20000}`, "gi"))].map(
+    ([source]) =>
+      new Map(
+        [...source.matchAll(/\s([a-z:-]{1,30})=(?:"([^"]*)"|'([^']*)')/gi)].map(
+          (match) => [
+            (match[1] ?? "").toLowerCase(),
+            match[2] ?? match[3] ?? "",
+          ],
+        ),
+      ),
+  );
+}
+
+/**
  * Reads a content attribute from a standard metadata tag.
  *
  * @param html - The bounded BGG page markup.
@@ -144,20 +171,14 @@ function wholeNumber(value: number | null): number | null {
  * @returns The decoded attribute, or null.
  */
 function metaContent(html: string, property: string): string | null {
-  const escaped = property.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const forward = html.match(
-    new RegExp(
-      `<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`,
-      "i",
-    ),
-  );
-  const reverse = html.match(
-    new RegExp(
-      `<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`,
-      "i",
-    ),
-  );
-  const value = forward?.[1] ?? reverse?.[1];
+  const value = tagAttributes(html, "meta")
+    .find(
+      (attributes) =>
+        [attributes.get("property"), attributes.get("name")].some(
+          (name) => name?.toLowerCase() === property,
+        ) && attributes.get("content"),
+    )
+    ?.get("content");
   return value ? decodeHtml(value).trim() : null;
 }
 
@@ -302,8 +323,11 @@ export function parseBggJsonResponses(
 function hasExpectedIdentity(html: string, expectedBggId: number): boolean {
   const canonical =
     metaContent(html, "og:url") ??
-    html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)/i)?.[1] ??
-    html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical/i)?.[1];
+    tagAttributes(html, "link")
+      .find(
+        (attributes) => attributes.get("rel")?.toLowerCase() === "canonical",
+      )
+      ?.get("href");
   if (!canonical) return true;
   try {
     const url = new URL(decodeHtml(canonical));
@@ -339,7 +363,7 @@ export function parseBggHtmlPage(
     return null;
   }
 
-  const rawTitle = metaContent(html, "og:title");
+  const rawTitle = metaContent(html, "og:title")?.slice(0, 500);
   const name = rawTitle
     ?.replace(/\s*\((?:18|19|20)\d{2}\).*$/, "")
     .replace(/\s*\|\s*BoardGameGeek.*$/i, "")

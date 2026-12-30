@@ -1,16 +1,25 @@
 import { sql } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 
+const { getSession } = vi.hoisted(() => ({
+  getSession: vi.fn<() => Promise<object | null>>(async () => null),
+}));
 vi.mock("server-only", () => ({}));
+vi.mock("@/env", () => ({
+  env: { BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters" },
+}));
+vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
 
 import { GET } from "@/app/api/game-images/[checksum]/route";
 import { gameImages } from "@/server/db/schema";
+import { gameImageUrl } from "@/server/images/gameImageUrl";
 import { setupTestDatabase, testDb } from "@/test/database";
 
 const checksum = "a".repeat(64);
+const signedSegment = gameImageUrl(checksum, null)?.split("/").at(-1) ?? "";
 const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
 setupTestDatabase();
@@ -40,7 +49,7 @@ describe("GET /api/game-images/[checksum]", () => {
       sql`insert into ${gameImages} (checksum, data, mime_type, size, source_url) values (${checksum}, decode(${bytes.toString("hex")}, 'hex'), 'image/jpeg', ${bytes.byteLength}, 'https://cf.geekdo-images.com/cover.jpg')`,
     );
 
-    const response = await getImage(checksum);
+    const response = await getImage(signedSegment);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/jpeg");
@@ -51,7 +60,7 @@ describe("GET /api/game-images/[checksum]", () => {
   it("answers a matching revalidation without reading the image", async () => {
     const select = vi.spyOn(testDb, "select");
 
-    const response = await getImage(checksum, {
+    const response = await getImage(signedSegment, {
       "if-none-match": `"${checksum}"`,
     });
 
@@ -59,6 +68,20 @@ describe("GET /api/game-images/[checksum]", () => {
     expect(response.headers.get("etag")).toBe(`"${checksum}"`);
     expect(select).not.toHaveBeenCalled();
     select.mockRestore();
+  });
+
+  it("hides whether a cover is stored from a visitor who only has its checksum", async () => {
+    expect((await getImage(checksum)).status).toBe(404);
+    expect((await getImage(`${checksum}.forged`)).status).toBe(404);
+  });
+
+  it("serves a bare checksum to a signed-in account, for its picture", async () => {
+    getSession.mockResolvedValueOnce({});
+
+    const response = await getImage(checksum);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("private");
   });
 
   it.each(["not-a-checksum", "b".repeat(64)])(

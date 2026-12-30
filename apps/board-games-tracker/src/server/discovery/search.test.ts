@@ -115,6 +115,17 @@ describe("searchBoardGames", () => {
     ).toEqual([]);
   });
 
+  it("sends the engine no search operators, so a cached title stays honest", async () => {
+    const fetchMock = stubSearxng();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await searchBoardGames('-Operator !ddg "probe"');
+
+    expect(
+      new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get("q"),
+    ).toBe("!yh site:boardgamegeek.com/boardgame operator ddg probe");
+  });
+
   it("returns metasearch results promptly when metadata is unavailable", async () => {
     vi.stubGlobal("fetch", stubSearxng());
 

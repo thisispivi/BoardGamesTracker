@@ -1,10 +1,15 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { requireAdmin, writeAuditEvent } = vi.hoisted(() => ({
-  requireAdmin: vi.fn(),
-  writeAuditEvent: vi.fn(),
-}));
+const { createPasswordResetToken, requireAdmin, writeAuditEvent } = vi.hoisted(
+  () => ({
+    createPasswordResetToken: vi.fn<(...values: unknown[]) => Promise<string>>(
+      async () => "signed",
+    ),
+    requireAdmin: vi.fn(),
+    writeAuditEvent: vi.fn(),
+  }),
+);
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
@@ -17,7 +22,7 @@ vi.mock("@/server/audit", async (importOriginal) => ({
   writeAuditEvent,
 }));
 vi.mock("@/server/auth/passwordReset", () => ({
-  createPasswordResetToken: vi.fn(async () => "signed"),
+  createPasswordResetToken,
 }));
 vi.mock("@/env", () => ({
   env: { NEXT_PUBLIC_APP_URL: "https://tracker.test" },
@@ -79,6 +84,11 @@ describe("administrator account safeguards", () => {
     await expect(createPasswordResetLinkAction(mutationForm())).resolves.toBe(
       "https://tracker.test/reset-password/signed",
     );
+    const [target, issuer, connection] =
+      createPasswordResetToken.mock.lastCall ?? [];
+    expect([target, issuer]).toEqual(["target", "actor"]);
+    expect(connection).toBeDefined();
+    expect(connection).not.toBe(testDb);
   });
 
   it("refuses a reset link from a demoted administrator", async () => {

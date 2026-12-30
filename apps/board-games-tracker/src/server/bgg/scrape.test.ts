@@ -129,6 +129,34 @@ describe("scrapeBggMetadata", () => {
   });
 });
 
+describe("scrapeBggMetadata restraint", () => {
+  it("does not ask again for a game BoardGameGeek does not know", async () => {
+    const fetchStub = stubBggFetch({});
+
+    await scrapeBggMetadata([4_000_001]);
+    const requests = fetchStub.mock.calls.length;
+    await scrapeBggMetadata([4_000_001]);
+
+    expect(fetchStub).toHaveBeenCalledTimes(requests);
+  });
+
+  it("stops asking for a while once BoardGameGeek throttles it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const fetchStub = vi.fn(async () => new Response(null, { status: 429 }));
+    vi.stubGlobal("fetch", fetchStub);
+    vi.resetModules();
+    const { scrapeBggMetadata: scrape } = await import("@/server/bgg/scrape");
+
+    await scrape(Array.from({ length: 40 }, (_, index) => 4_100_000 + index));
+    expect(fetchStub).toHaveBeenCalledTimes(8);
+
+    vi.setSystemTime(Date.now() + 61_000);
+    await scrape([4_100_000]);
+    expect(fetchStub.mock.calls.length).toBeGreaterThan(8);
+    vi.useRealTimers();
+  });
+});
+
 describe("scrapeBggMetadata time budget", () => {
   afterEach(() => {
     vi.useRealTimers();

@@ -21,9 +21,9 @@ import { rateLimits } from "@/server/security/rateLimitPolicies";
  *
  * The signed token is the only authorization, so it is verified before the
  * password is read, and every failure returns the same message so the form
- * cannot be used to discover which links or accounts exist. The per-account
- * allowance is spent only by a token that already verified, so an unauthorized
- * visitor cannot exhaust another account's attempts.
+ * cannot be used to discover which links or accounts exist. Both allowances are
+ * spent only by a token that already verified, so an unauthorized visitor
+ * cannot exhaust anyone's attempts.
  *
  * @param _previous - The previous server-action state.
  * @param formData - The submitted form data.
@@ -42,12 +42,6 @@ export async function resetPasswordAction(
   if (!parsedToken.success)
     return { success: false, message: t("reset.invalid") };
   const token = parsedToken.data;
-  if (
-    !consumeRateLimit("passwordResetAttempts", rateLimits.passwordResetGlobal)
-  ) {
-    return { success: false, message: t("reset.tooMany") };
-  }
-
   const userId = await verifyPasswordResetToken(token);
   const password = newPasswordSchema.safeParse(formData.get("password"));
   if (!userId || !password.success || (await isUserCurrentlyBanned(userId))) {
@@ -57,7 +51,8 @@ export async function resetPasswordAction(
     !consumeRateLimit(
       `passwordReset:${userId}`,
       rateLimits.passwordResetAccount,
-    )
+    ) ||
+    !consumeRateLimit("passwordResetAttempts", rateLimits.passwordResetGlobal)
   ) {
     return { success: false, message: t("reset.tooMany") };
   }

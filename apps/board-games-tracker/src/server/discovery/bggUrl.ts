@@ -10,8 +10,8 @@ import { createSelectionToken } from "@/server/discovery/selectionToken";
  * Resolves a pasted BGG URL through scraped public sources.
  *
  * Public HTML is preferred. When BGG blocks the page scrape, the validated ID
- * is searched through SearXNG and the URL section remains authoritative for
- * expansion status.
+ * is searched through SearXNG and the URL section decides the expansion status.
+ * With metadata it never does: the user typed it, and the catalog is shared.
  *
  * @param rawUrl - The untrusted URL text pasted by the user.
  * @returns The signed discovery result, or null when the URL is not a game.
@@ -32,8 +32,7 @@ export async function discoverBoardGameByUrl(
     bggId: parsed.bggId,
     imageUrl: metadata?.imageUrl ?? discovered?.imageUrl ?? null,
     isExpansion:
-      (metadata?.isExpansion ?? discovered?.isExpansion ?? false) ||
-      parsed.isExpansion,
+      metadata?.isExpansion ?? (discovered?.isExpansion || parsed.isExpansion),
     name: metadata?.name ?? discovered?.name ?? "",
     yearPublished: metadata?.yearPublished ?? discovered?.yearPublished ?? null,
   };

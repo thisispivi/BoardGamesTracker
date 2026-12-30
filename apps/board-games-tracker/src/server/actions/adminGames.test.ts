@@ -10,6 +10,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
+vi.mock("@/env", () => ({
+  env: { BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters" },
+}));
 vi.mock("@/server/session", () => ({ requireAdmin }));
 vi.mock("@/server/audit", () => ({ writeAuditEvent }));
 vi.mock("@/server/bgg/scrape", () => ({ scrapeBggMetadata }));

@@ -42,7 +42,10 @@ function getStore(key: string): RateLimitStore {
 }
 
 /**
- * Removes expired entries and, at capacity, the oldest remaining entries.
+ * Removes expired entries and, at capacity, the least used remaining entry.
+ *
+ * Evicting by use keeps a nearly spent allowance in place while a flood of
+ * made-up keys, each used once, pushes out only its own kind.
  *
  * @param store - The namespace store to prune.
  * @param now - Current timestamp used to evaluate and refresh the rate-limit window.
@@ -64,13 +67,16 @@ function sweepEntries(
   }
   store.nextSweepAt = now + sweepIntervalMs;
 
-  while (store.entries.size >= maxEntriesPerNamespace) {
-    const oldestKey = store.entries.keys().next().value;
-    if (oldestKey === undefined) {
-      return;
+  if (store.entries.size < maxEntriesPerNamespace) return;
+  let leastUsedKey: string | undefined;
+  let leastCount = Number.POSITIVE_INFINITY;
+  for (const [key, entry] of store.entries) {
+    if (entry.count < leastCount) {
+      leastUsedKey = key;
+      leastCount = entry.count;
     }
-    store.entries.delete(oldestKey);
   }
+  if (leastUsedKey !== undefined) store.entries.delete(leastUsedKey);
 }
 
 /**

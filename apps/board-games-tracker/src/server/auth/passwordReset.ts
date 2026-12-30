@@ -2,11 +2,12 @@ import "server-only";
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { passwordResetTokenSchema } from "@/core";
 import { env } from "@/env";
 import { auth } from "@/server/auth";
+import { revokeEmailedResetLinks } from "@/server/auth/resetLinks";
 import { db } from "@/server/db";
 import { account, session, user } from "@/server/db/schema";
 import { isCurrentlyBanned } from "@/server/security/ban";
@@ -18,15 +19,22 @@ const resetLifetimeMs = 60 * 60 * 1000;
  * Reads the stored credential hash for one account.
  *
  * @param userId - The account owner.
+ * @param database - Connection to read on: a caller holding row locks must pass
+ *   its transaction, or it could wait on a pool its own locks have filled.
  * @returns The stored password hash, or an empty string when none exists.
  */
-async function currentPasswordHash(userId: string): Promise<string> {
-  const context = await auth.$context;
-  const accounts = await context.internalAdapter.findAccounts(userId);
-  return (
-    accounts.find((account) => account.providerId === "credential")?.password ??
-    ""
-  );
+async function currentPasswordHash(
+  userId: string,
+  database: Pick<typeof db, "select"> = db,
+): Promise<string> {
+  const [credential] = await database
+    .select({ password: account.password })
+    .from(account)
+    .where(
+      and(eq(account.userId, userId), eq(account.providerId, "credential")),
+    )
+    .limit(1);
+  return credential?.password ?? "";
 }
 
 /**
@@ -49,15 +57,21 @@ function bindingFor(passwordHash: string): string {
  * Issues a signed, expiring password-reset token for one account.
  *
  * @param userId - The account to be reset.
+ * @param issuerId - Administrator issuing the link; it works only while they
+ *   keep that role.
+ * @param database - Transaction holding the account's row lock.
  * @returns The opaque token to embed in a reset link.
  */
 export async function createPasswordResetToken(
   userId: string,
+  issuerId: string,
+  database: Pick<typeof db, "select">,
 ): Promise<string> {
   const payload = Buffer.from(
     JSON.stringify({
-      binding: bindingFor(await currentPasswordHash(userId)),
+      binding: bindingFor(await currentPasswordHash(userId, database)),
       expiresAt: Date.now() + resetLifetimeMs,
+      issuerId,
       userId,
     }),
   ).toString("base64url");
@@ -124,9 +138,12 @@ export async function verifyPasswordResetToken(
 /**
  * Sets a new password and signs the account out of every existing session.
  *
+ * Emailed reset links stop working too, and a link whose issuer is no longer
+ * an active administrator is refused.
+ *
  * @param userId - The account being reset.
  * @param newPassword - The replacement password.
- * @param token - Signed reset authorization checked again under the credential lock.
+ * @param token - Signed reset authorization, bound to the password read under the credential lock.
  * @returns Whether the token was consumed and every existing session revoked.
  */
 export async function applyPasswordReset(
@@ -134,15 +151,27 @@ export async function applyPasswordReset(
   newPassword: string,
   token: string,
 ): Promise<boolean> {
+  const decoded = readPasswordResetToken(token);
+  if (!decoded || decoded.userId !== userId) return false;
   const context = await auth.$context;
   const hashed = await context.password.hash(newPassword);
   return db.transaction(async (transaction) => {
-    const [owner] = await transaction
+    const people = await transaction
       .select()
       .from(user)
-      .where(eq(user.id, userId))
+      .where(inArray(user.id, [userId, decoded.issuerId]))
+      .orderBy(asc(user.id))
       .for("update");
-    if (!owner || isCurrentlyBanned(owner)) return false;
+    const owner = people.find((person) => person.id === userId);
+    const issuer = people.find((person) => person.id === decoded.issuerId);
+    if (
+      !owner ||
+      isCurrentlyBanned(owner) ||
+      issuer?.role !== "admin" ||
+      isCurrentlyBanned(issuer)
+    ) {
+      return false;
+    }
     const [credential] = await transaction
       .select({ id: account.id, password: account.password })
       .from(account)
@@ -150,13 +179,9 @@ export async function applyPasswordReset(
         and(eq(account.userId, userId), eq(account.providerId, "credential")),
       )
       .for("update");
-    const decoded = readPasswordResetToken(token);
-    if (
-      !decoded ||
-      decoded.userId !== userId ||
-      decoded.binding !== bindingFor(credential?.password ?? "")
-    )
+    if (decoded.binding !== bindingFor(credential?.password ?? "")) {
       return false;
+    }
     if (credential) {
       await transaction
         .update(account)
@@ -172,6 +197,7 @@ export async function applyPasswordReset(
       });
     }
     await transaction.delete(session).where(eq(session.userId, userId));
+    await revokeEmailedResetLinks(userId, transaction);
     return true;
   });
 }

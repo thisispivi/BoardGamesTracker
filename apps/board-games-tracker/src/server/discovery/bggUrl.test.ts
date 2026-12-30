@@ -48,7 +48,42 @@ describe("discoverBoardGameByUrl", () => {
     expect(result?.selectionToken).not.toBe("search-token");
   });
 
-  it("keeps the pasted expansion section authoritative", async () => {
+  it("lets BoardGameGeek overrule the pasted section", async () => {
+    vi.mocked(scrapeBggMetadata).mockResolvedValueOnce(
+      new Map([
+        [
+          13,
+          {
+            bggId: 13,
+            bggRating: null,
+            categories: [],
+            description: "",
+            expandsBggIds: [],
+            expansionBggIds: [],
+            families: [],
+            imageUrl: null,
+            isExpansion: false,
+            maxPlayers: 4,
+            maxPlaytime: 120,
+            mechanics: [],
+            minPlayers: 3,
+            minPlaytime: 60,
+            name: "Catan",
+            weight: null,
+            yearPublished: 1995,
+          },
+        ],
+      ]),
+    );
+
+    expect(
+      await discoverBoardGameByUrl(
+        "https://boardgamegeek.com/boardgameexpansion/13/catan",
+      ),
+    ).toMatchObject({ isExpansion: false });
+  });
+
+  it("uses the pasted expansion section when BoardGameGeek is unreachable", async () => {
     vi.mocked(searchBoardGames).mockResolvedValueOnce([
       {
         bggId: 53_383,

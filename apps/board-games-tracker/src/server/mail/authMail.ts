@@ -11,7 +11,7 @@ import { normalizeMailActionUrl } from "@/utils/mailActionUrl";
 /** Values supplied by Better Auth for an account-action message. */
 type AuthActionMailInput = {
   kind: TransactionalMailKind;
-  name: string;
+  name?: string;
   newEmail?: string;
   recipient: string;
   request?: Request;
@@ -47,8 +47,8 @@ export async function sendAuthActionMail(
     appUrl: env.NEXT_PUBLIC_APP_URL,
     kind: input.kind,
     locale: display.locale ?? getMailLocale(input.request),
-    name: input.name,
     theme: display.theme ?? "system",
+    ...(input.name === undefined ? {} : { name: input.name }),
     ...(input.newEmail === undefined ? {} : { newEmail: input.newEmail }),
   });
   await sendTransactionalMail(input.recipient, mail);

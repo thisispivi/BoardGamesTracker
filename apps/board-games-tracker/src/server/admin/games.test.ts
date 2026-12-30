@@ -4,6 +4,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
+vi.mock("@/env", () => ({
+  env: { BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters" },
+}));
 
 import type { BggMetadata } from "@/core";
 import { applyBggMetadata, getAdminGamesPage } from "@/server/admin/games";
@@ -62,7 +65,9 @@ describe("getAdminGamesPage", () => {
 
     expect(page.games.map((game) => game.imageUrl)).toEqual([
       imageUrl,
-      `/api/game-images/${checksum}`,
+      expect.stringMatching(
+        new RegExp(`^/api/game-images/${checksum}\\.[\\w-]{43}$`),
+      ),
     ]);
   });
 

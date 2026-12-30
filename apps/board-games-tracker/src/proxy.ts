@@ -3,7 +3,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { env } from "@/env";
-import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
+import {
+  clientIpHeader,
+  rateLimitNetwork,
+  resolveClientIp,
+} from "@/server/security/clientIp";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
@@ -53,13 +57,13 @@ async function fingerprint(value: string): Promise<string> {
  * nearest untrusted hop in the forwarding chain, which a client cannot forge
  * when the app is reachable only through its reverse proxy.
  *
- * @param request - The incoming request.
  * @param sessionCookie - The session cookie presented by the caller, when any.
+ * @param network - The caller's network, or null when no address resolves.
  * @returns A stable rate-limit key for the caller.
  */
 async function getCallerKey(
-  request: NextRequest,
   sessionCookie: string | null,
+  network: string | null,
 ): Promise<string> {
   const sessionToken = sessionCookie
     ? readSignedSessionToken(sessionCookie, env.BETTER_AUTH_SECRET)
@@ -68,8 +72,24 @@ async function getCallerKey(
     return `session:${await fingerprint(sessionToken)}`;
   }
 
-  const address = resolveClientIp(request.headers.get("x-forwarded-for"));
-  return `ip:${address ? rateLimitNetwork(address) : "unknown"}`;
+  return `ip:${network ?? "unknown"}`;
+}
+
+/**
+ * Reports whether the image optimizer is reading a stored cover from this app.
+ *
+ * It calls back without any browser header, so all visitors would share one
+ * allowance. HTTP requires `Host`, so no visitor's request looks like this, and
+ * the request that woke the optimizer was already counted.
+ *
+ * @param request - The incoming request.
+ * @returns Whether the request comes from the optimizer itself.
+ */
+function isOptimizerCallback(request: NextRequest): boolean {
+  return (
+    request.nextUrl.pathname.startsWith("/api/game-images/") &&
+    !request.headers.has("host")
+  );
 }
 
 /**
@@ -170,8 +190,24 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const sessionCookie = getSessionCookie(request, {
     cookiePrefix: "board_games_tracker",
   });
-  const callerKey = await getCallerKey(request, sessionCookie);
-  if (!consumeRateLimit(callerKey, rateLimits.proxyRequests)) {
+  const { pathname } = request.nextUrl;
+  if (isOptimizerCallback(request)) return NextResponse.next();
+
+  const address = resolveClientIp(request.headers.get("x-forwarded-for"));
+  const network = address && rateLimitNetwork(address);
+  const callerKey = await getCallerKey(sessionCookie, network);
+  if (pathname === "/_next/image") {
+    return consumeRateLimit(`image:${callerKey}`, rateLimits.imageRequests)
+      ? NextResponse.next()
+      : tooManyRequests();
+  }
+  if (
+    !consumeRateLimit(callerKey, rateLimits.proxyRequests) ||
+    (network !== null &&
+      !consumeRateLimit(`network:${network}`, rateLimits.networkRequests)) ||
+    (pathname.startsWith("/share/") &&
+      !consumeRateLimit(`share:${callerKey}`, rateLimits.sharePage))
+  ) {
     return tooManyRequests();
   }
 
@@ -202,8 +238,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
+  requestHeaders.set(clientIpHeader, address ?? "");
 
-  const { pathname } = request.nextUrl;
   const isProtected = protectedPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -231,8 +267,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 /**
- * Runs the proxy on everything except framework assets, the favicon, and the
- * health check.
+ * Runs the proxy on everything except framework assets, the favicon, the health
+ * check, and the account import, whose large body Next.js would otherwise hold in
+ * memory before the proxy could refuse it; that route limits its own callers.
  *
  * Each exemption names one exact path. A rule on the file extension would also
  * exempt dynamic pages, whose last segment can be any text a client sends.
@@ -242,5 +279,5 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
  * Server Action origin check.
  */
 export const config = {
-  matcher: ["/((?!_next/static/|_next/image$|favicon\\.ico$|api/health$).*)"],
+  matcher: ["/((?!_next/static/|favicon\\.ico$|api/health$|api/user-data$).*)"],
 };

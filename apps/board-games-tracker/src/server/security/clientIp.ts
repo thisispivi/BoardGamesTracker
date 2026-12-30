@@ -22,12 +22,9 @@ function familyOf(address: string): "ipv4" | "ipv6" | null {
  * trusting nothing, which would leave every client sharing one rate limit.
  *
  * @param raw - Comma-separated addresses or CIDR ranges.
- * @returns The validated entries and a list that matches addresses against them.
+ * @returns A list that matches addresses against the validated entries.
  */
-function parseTrustedProxies(raw: string | undefined): {
-  entries: string[];
-  list: BlockList;
-} {
+function parseTrustedProxies(raw: string | undefined): BlockList {
   const list = new BlockList();
   const entries = (raw ?? "")
     .split(",")
@@ -55,13 +52,17 @@ function parseTrustedProxies(raw: string | undefined): {
       list.addSubnet(address, bits, family);
     }
   }
-  return { entries, list };
+  return list;
 }
 
 const trusted = parseTrustedProxies(env.TRUSTED_PROXIES);
 
-/** Reverse proxies whose forwarding headers are trusted, as configured. */
-export const trustedProxies = trusted.entries;
+/**
+ * Request header that carries the resolved client address to Better Auth.
+ *
+ * The proxy overwrites it on every request, so a client cannot set it.
+ */
+export const clientIpHeader = "x-client-ip";
 
 /**
  * Reduces an address to the network one host controls, for rate limiting.
@@ -116,7 +117,7 @@ export function resolveClientIp(forwardedFor: string | null): string | null {
     const hop = hops[index] ?? "";
     const family = familyOf(hop);
     if (!family) return null;
-    if (!trusted.list.check(hop, family)) return hop;
+    if (!trusted.check(hop, family)) return hop;
   }
   return null;
 }

@@ -16,16 +16,30 @@ const sentryRelease =
   process.env.SENTRY_RELEASE ||
   `v${version}`;
 
+/**
+ * Largest Server Action body: a 5 MB collection file and its form fields.
+ *
+ * Next.js holds a body of this size in memory for every request the proxy sees,
+ * even one it refuses, so the larger account import bypasses the proxy instead.
+ */
+const maxActionBytes = 5 * 1024 * 1024 + 256_000;
+
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ["exceljs"],
   images: {
+    localPatterns: [
+      { pathname: "/api/game-images/**", search: "" },
+      { pathname: "/author.png", search: "" },
+    ],
+    maximumResponseBody: 10 * 1024 * 1024,
     remotePatterns: [
       {
         protocol: "https",
         hostname: "cf.geekdo-images.com",
+        search: "",
       },
     ],
   },
@@ -47,9 +61,9 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    proxyClientMaxBodySize: 20 * 1024 * 1024 + 256_000,
+    proxyClientMaxBodySize: maxActionBytes,
     serverActions: {
-      bodySizeLimit: 5 * 1024 * 1024 + 256_000,
+      bodySizeLimit: maxActionBytes,
     },
     staleTimes: { dynamic: 300 },
     typedEnv: true,

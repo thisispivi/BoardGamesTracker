@@ -225,12 +225,83 @@ describe("proxy", () => {
     },
   );
 
+  it("limits the image optimizer per visitor", async () => {
+    let status = 200;
+    for (let attempt = 0; attempt <= 900; attempt += 1) {
+      const response = await proxy(
+        new NextRequest(`${appOrigin}/_next/image?url=x&n=${attempt}`, {
+          headers: { "x-forwarded-for": "192.0.2.10" },
+        }),
+      );
+      status = response.status;
+    }
+    expect(status).toBe(429);
+  });
+
+  it("does not count the optimizer's own cover reads against anyone", async () => {
+    for (let attempt = 0; attempt <= 300; attempt += 1) {
+      const response = await proxy(
+        new NextRequest(`${appOrigin}/api/game-images/cover`, {
+          headers: { "x-forwarded-for": "192.0.2.20" },
+        }),
+      );
+      expect(response.status).toBe(200);
+    }
+  });
+
+  it("limits one address however many signed cookies it holds", async () => {
+    const statuses = new Set<number>();
+    for (let attempt = 0; attempt <= 1_200; attempt += 1) {
+      const token = `session${attempt}`;
+      const signature = createHmac("sha256", env.BETTER_AUTH_SECRET)
+        .update(token)
+        .digest("base64");
+      const response = await proxy(
+        new NextRequest(`${appOrigin}/login`, {
+          headers: {
+            cookie: `board_games_tracker.session_token=${token}.${signature}`,
+            "x-forwarded-for": "192.0.2.30",
+          },
+        }),
+      );
+      statuses.add(response.status);
+    }
+    expect([...statuses]).toEqual([200, 429]);
+  });
+
+  it("replaces a client address the visitor wrote", async () => {
+    const response = await proxy(
+      new NextRequest(`${appOrigin}/login`, {
+        headers: {
+          "x-client-ip": "1.1.1.1",
+          "x-forwarded-for": "1.1.1.1, 192.0.2.40",
+        },
+      }),
+    );
+    expect(response.headers.get("x-middleware-request-x-client-ip")).toBe(
+      "192.0.2.40",
+    );
+  });
+
+  it("limits shared libraries more tightly than other pages", async () => {
+    let status = 200;
+    for (let attempt = 0; attempt <= 60; attempt += 1) {
+      const response = await proxy(
+        new NextRequest(`${appOrigin}/share/token`, {
+          headers: { "x-forwarded-for": "192.0.2.50" },
+        }),
+      );
+      status = response.status;
+    }
+    expect(status).toBe(429);
+  });
+
   it("skips static assets and the health check", () => {
     for (const url of [
       "/_next/static/chunk.js",
-      "/_next/image?url=%2Flogo.svg&w=64&q=75",
       "/favicon.ico",
       "/api/health",
+      "/api/user-data",
     ]) {
       expect(unstable_doesMiddlewareMatch({ config, url }), url).toBe(false);
     }
@@ -242,6 +313,8 @@ describe("proxy", () => {
     "/collection.webp",
     "/favicon.icon",
     "/api/healthy",
+    "/api/user-data/other",
+    "/_next/image?url=%2Fcover&w=64&q=75",
   ])("guards %s although it resembles an exempt path", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
   });

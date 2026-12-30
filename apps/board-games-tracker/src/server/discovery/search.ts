@@ -7,11 +7,10 @@ import {
   searchViaSearxng,
 } from "@/server/discovery/searxng";
 import { createSelectionToken } from "@/server/discovery/selectionToken";
-import { normalizeSearchText } from "@/utils/search";
 import { TtlCache } from "@/utils/ttlCache";
 
 /**
- * Cached unsigned results keyed by normalized query.
+ * Cached unsigned results keyed by the exact text sent to the search engine.
  *
  * Selection tokens are excluded and re-signed on read, so a cache hit never
  * hands out a token closer to expiry than a miss.
@@ -120,6 +119,23 @@ function isCacheable(games: DiscoveredGame[]): boolean {
 }
 
 /**
+ * Reduces a query to plain lowercase words, dropping search-engine operators.
+ *
+ * Accounts share the cache, so the text that is sent and the text that names
+ * the entry must be one: `-catan` may not answer for `catan`.
+ *
+ * @param query - The raw search term.
+ * @returns The words to send, or the trimmed query when it holds none.
+ */
+function plainQuery(query: string): string {
+  const words = query
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{M}\p{N}']+/gu, " ")
+    .trim();
+  return words || query.trim();
+}
+
+/**
  * Searches board games, serving repeated queries from a short-lived cache.
  *
  * @param query - The raw search term.
@@ -128,14 +144,12 @@ function isCacheable(games: DiscoveredGame[]): boolean {
 export async function searchBoardGames(
   query: string,
 ): Promise<GameDiscoveryResult[]> {
-  const normalized = normalizeSearchText(query);
-  const trimmedQuery = query.trim();
-  const cacheKey = normalized === "" ? trimmedQuery : normalized;
-  const cached = searchCache.get(cacheKey);
+  const words = plainQuery(query);
+  const cached = searchCache.get(words);
   const games =
-    cached ?? (await enrichCandidates(await searchViaSearxng(trimmedQuery)));
+    cached ?? (await enrichCandidates(await searchViaSearxng(words)));
   if (!cached && isCacheable(games)) {
-    searchCache.set(cacheKey, games);
+    searchCache.set(words, games);
   }
 
   return games.map((game) => ({
