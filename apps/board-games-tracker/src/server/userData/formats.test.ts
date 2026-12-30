@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -366,5 +367,35 @@ describe("portable user data formats", () => {
     await expect(
       parseUserData(new TextEncoder().encode(`${csv}\r\n${profile}`), "csv"),
     ).rejects.toThrow("Invalid CSV export");
+  });
+});
+
+describe("workbooks written to keep the server busy", () => {
+  async function parseWith(
+    change: (workbook: ExcelJS.Workbook) => void,
+  ): Promise<number> {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(
+      Uint8Array.from(await serializeUserData(document, "xlsx")).buffer,
+    );
+    change(workbook);
+    const bytes = new Uint8Array(await workbook.xlsx.writeBuffer());
+    const startedAt = performance.now();
+    await parseUserData(bytes, "xlsx").catch(() => null);
+    return performance.now() - startedAt;
+  }
+
+  it("ignores validations and columns that cover a whole sheet", async () => {
+    const elapsed = await parseWith((workbook) => {
+      const sheet = workbook.getWorksheet("Games");
+      Object.assign(sheet ?? {}, {
+        dataValidations: {
+          model: {
+            "A1:XFD1048576": { type: "list", formulae: ['"a"'] },
+          },
+        },
+      });
+    });
+    expect(elapsed).toBeLessThan(2_000);
   });
 });

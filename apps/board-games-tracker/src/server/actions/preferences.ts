@@ -21,7 +21,7 @@ import {
   revalidateAllRoutes,
   revalidateSettingsRoutes,
 } from "@/server/revalidate";
-import { resolveClientIp } from "@/server/security/clientIp";
+import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { getSession, requireUser } from "@/server/session";
@@ -45,7 +45,7 @@ export async function setLocaleAction(formData: FormData): Promise<void> {
   const clientIp = resolveClientIp((await headers()).get("x-forwarded-for"));
   if (
     !consumeRateLimit(
-      `locale:${clientIp ?? "unknown"}`,
+      `locale:${clientIp ? rateLimitNetwork(clientIp) : "unknown"}`,
       rateLimits.localeChange,
     )
   ) {

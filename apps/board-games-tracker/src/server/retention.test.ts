@@ -7,7 +7,13 @@ vi.mock("@/server/db", async () => ({
 vi.mock("@/server/logger", () => ({ log: vi.fn() }));
 vi.mock("@/env", () => ({ env: { AUDIT_RETENTION_DAYS: 180 } }));
 
-import { auditLogs, session, user } from "@/server/db/schema";
+import {
+  auditLogs,
+  collectionItems,
+  games,
+  session,
+  user,
+} from "@/server/db/schema";
 import { deleteExpiredRecords } from "@/server/retention";
 import { setupTestDatabase, testDb } from "@/test/database";
 
@@ -17,6 +23,7 @@ setupTestDatabase();
 beforeEach(async () => {
   await testDb.delete(auditLogs);
   await testDb.delete(user);
+  await testDb.delete(games);
 });
 
 describe("deleteExpiredRecords", () => {
@@ -58,5 +65,49 @@ describe("deleteExpiredRecords", () => {
     expect(await testDb.select({ id: session.id }).from(session)).toEqual([
       { id: "session.1" },
     ]);
+  });
+
+  it("ends a session after 90 days, however often it was renewed", async () => {
+    await testDb
+      .insert(user)
+      .values({ id: "owner", name: "Owner", email: "owner@example.com" });
+    await testDb.insert(session).values(
+      [91, 89].map((days) => ({
+        createdAt: new Date(Date.now() - days * dayMs),
+        expiresAt: new Date(Date.now() + dayMs),
+        id: `session.${days}`,
+        token: `token.${days}`,
+        userId: "owner",
+      })),
+    );
+
+    await deleteExpiredRecords();
+
+    expect(await testDb.select({ id: session.id }).from(session)).toEqual([
+      { id: "session.89" },
+    ]);
+  });
+
+  it("removes old games nobody has, and keeps the others", async () => {
+    await testDb
+      .insert(user)
+      .values({ id: "owner", name: "Owner", email: "owner@example.com" });
+    const old = new Date(Date.now() - 31 * dayMs);
+    const saved = await testDb
+      .insert(games)
+      .values([
+        { bggId: 1, name: "Owned", updatedAt: old },
+        { bggId: 2, name: "Unused", updatedAt: old },
+        { bggId: 3, name: "New" },
+      ])
+      .returning({ id: games.id });
+    await testDb
+      .insert(collectionItems)
+      .values({ gameId: saved[0]?.id ?? "", userId: "owner" });
+
+    await deleteExpiredRecords();
+
+    const kept = await testDb.select({ name: games.name }).from(games);
+    expect(kept.map((game) => game.name).toSorted()).toEqual(["New", "Owned"]);
   });
 });

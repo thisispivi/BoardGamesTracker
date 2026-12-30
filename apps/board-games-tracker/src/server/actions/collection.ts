@@ -409,13 +409,6 @@ export async function updateCollectionItemAction(
     };
   }
 
-  await writeAuditEvent({
-    actorId: session.user.id,
-    action: "collection.game_updated",
-    targetType: "collection_item",
-    targetId: updated.id,
-    metadata: { gifted: parsed.data.gifted },
-  });
   revalidateLibraryRoutes();
   return {
     success: true,
@@ -443,15 +436,6 @@ export async function removeGameAction(
       ),
     )
     .returning();
-
-  if (deleted) {
-    await writeAuditEvent({
-      actorId: session.user.id,
-      action: "collection.game_removed",
-      targetType: "collection_item",
-      targetId: deleted.id,
-    });
-  }
 
   revalidateLibraryRoutes();
   return deleted ? removedLibraryItemSchema.parse(deleted) : null;
@@ -584,13 +568,6 @@ export async function moveWishlistToCollectionAction(
     };
   }
 
-  await writeAuditEvent({
-    actorId: session.user.id,
-    action: "wishlist.game_purchased",
-    targetType: "collection_item",
-    targetId: updated.id,
-    metadata: { gifted: parsed.data.gifted },
-  });
   revalidateLibraryRoutes();
   return {
     success: true,
@@ -638,12 +615,14 @@ export async function clearLibraryAction(
       ),
     )
     .returning({ id: collectionItems.id });
-  await writeAuditEvent({
-    actorId: session.user.id,
-    action: isWishlist ? "wishlist.cleared" : "collection.cleared",
-    targetType: library.data,
-    metadata: { removed: deleted.length },
-  });
+  if (deleted.length > 0) {
+    await writeAuditEvent({
+      actorId: session.user.id,
+      action: isWishlist ? "wishlist.cleared" : "collection.cleared",
+      targetType: library.data,
+      metadata: { removed: deleted.length },
+    });
+  }
   revalidateAccountRoutes();
   return {
     success: true,

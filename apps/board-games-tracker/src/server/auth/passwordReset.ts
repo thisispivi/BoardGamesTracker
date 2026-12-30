@@ -7,7 +7,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { passwordResetTokenSchema } from "@/core";
 import { env } from "@/env";
 import { auth } from "@/server/auth";
-import { revokeEmailedResetLinks } from "@/server/auth/resetLinks";
+import { replaceShareLink, revokeEmailedLinks } from "@/server/auth/resetLinks";
 import { db } from "@/server/db";
 import { account, session, user } from "@/server/db/schema";
 import { isCurrentlyBanned } from "@/server/security/ban";
@@ -197,7 +197,8 @@ export async function applyPasswordReset(
       });
     }
     await transaction.delete(session).where(eq(session.userId, userId));
-    await revokeEmailedResetLinks(userId, transaction);
+    await revokeEmailedLinks(userId, transaction);
+    await replaceShareLink(userId, transaction);
     return true;
   });
 }

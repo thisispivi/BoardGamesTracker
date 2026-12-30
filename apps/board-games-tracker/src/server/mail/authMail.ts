@@ -6,6 +6,8 @@ import { log } from "@/server/logger";
 import { sendTransactionalMail } from "@/server/mail/sender";
 import { buildTransactionalMail, getMailLocale } from "@/server/mail/templates";
 import { getDisplayPreferences } from "@/server/preferences/preferences";
+import { consumeRateLimit } from "@/server/security/rateLimit";
+import { rateLimits } from "@/server/security/rateLimitPolicies";
 import { normalizeMailActionUrl } from "@/utils/mailActionUrl";
 
 /** Values supplied by Better Auth for an account-action message. */
@@ -38,6 +40,16 @@ export async function sendAuthActionMail(
   );
   if (!actionUrl) {
     log("error", "mail_action_url_rejected", { kind: input.kind });
+    return;
+  }
+
+  if (
+    !consumeRateLimit(
+      `authMail:${input.recipient.toLowerCase()}`,
+      rateLimits.authMail,
+    )
+  ) {
+    log("warn", "auth_mail_rate_limited", { kind: input.kind });
     return;
   }
 

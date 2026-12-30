@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, UserRoundX } from "lucide-react";
+import { LogOut, Trash2, UserRoundX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -88,6 +88,21 @@ export function AccountSettingsCard({
         }
         form.reset();
         toast.success(t("settings.passwordUpdated"));
+      } catch {
+        toast.error(t("auth.unreachable"));
+      }
+    });
+  }
+
+  function signOutOtherDevices(): void {
+    startTransition(async () => {
+      try {
+        const { error } = await authClient.revokeOtherSessions();
+        if (error) {
+          toast.error(t("settings.otherDevicesFailed"));
+          return;
+        }
+        toast.success(t("settings.otherDevicesDone"));
       } catch {
         toast.error(t("auth.unreachable"));
       }
@@ -192,6 +207,23 @@ export function AccountSettingsCard({
             {t("settings.savePassword")}
           </Button>
         </form>
+      </Tile>
+
+      <Tile>
+        <SettingRow
+          description={t("settings.otherDevicesBody")}
+          icon={LogOut}
+          title={t("settings.otherDevices")}
+        >
+          <Button
+            disabled={isPending}
+            onClick={signOutOtherDevices}
+            type="button"
+            variant="secondary"
+          >
+            {t("settings.otherDevicesAction")}
+          </Button>
+        </SettingRow>
       </Tile>
 
       <Tile>
