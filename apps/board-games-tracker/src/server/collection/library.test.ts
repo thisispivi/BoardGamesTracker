@@ -149,6 +149,18 @@ describe("getLibraryPage", () => {
     ).toEqual(["Catan: Seafarers"]);
   });
 
+  it("attaches an expansion whose title only resembles the base game", async () => {
+    const reworded = catalogGame(12, "Zoo 1000", []);
+    await testDb.insert(games).values(reworded);
+    await testDb
+      .insert(collectionItems)
+      .values({ gameId: reworded.id, userId: "owner" });
+
+    expect(await namesFor("owner", request({ limit: 5 }))).toContain(
+      "Zoo 1000",
+    );
+  });
+
   it("attaches an expansion by its title or by a link from the base game", async () => {
     const titled = catalogGame(9, "BRASS Night Market", []);
     const linked = catalogGame(10, "Sweets", []);

@@ -161,7 +161,8 @@ export function AccountSettingsCard({
           />
           {mailEnabled ? (
             <Button
-              disabled={isPending || emailValue === email}
+              disabled={emailValue === email}
+              pending={isPending}
               type="submit"
               variant="secondary"
             >
@@ -200,7 +201,7 @@ export function AccountSettingsCard({
           </div>
           <Button
             className="max-md:w-full"
-            disabled={isPending}
+            pending={isPending}
             type="submit"
             variant="secondary"
           >
@@ -216,8 +217,8 @@ export function AccountSettingsCard({
           title={t("settings.otherDevices")}
         >
           <Button
-            disabled={isPending}
             onClick={signOutOtherDevices}
+            pending={isPending}
             type="button"
             variant="secondary"
           >

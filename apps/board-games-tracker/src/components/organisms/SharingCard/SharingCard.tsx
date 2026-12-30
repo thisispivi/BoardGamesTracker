@@ -10,6 +10,7 @@ import { Button } from "@/components/atoms/Button/Button";
 import { Fold } from "@/components/atoms/Fold/Fold";
 import { Switch } from "@/components/atoms/Switch/Switch";
 import { Tile } from "@/components/atoms/Tile/Tile";
+import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
 import {
   getShareTokenAction,
   regenerateShareTokenAction,
@@ -48,6 +49,7 @@ export function SharingCard({
     wishlist: shareWishlist,
   });
   const [copied, setCopied] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [token, setToken] = useState(shareToken);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -128,25 +130,26 @@ export function SharingCard({
         <Switch
           checked={sharing.collection}
           description={t("sharing.shareCollectionHelp")}
-          disabled={pending}
           label={t("sharing.shareCollection")}
           onCheckedChange={(checked) =>
             save({ ...sharing, collection: checked })
           }
+          pending={pending}
         />
         <Switch
           checked={sharing.wishlist}
           description={t("sharing.shareWishlistHelp")}
-          disabled={pending}
           label={t("sharing.shareWishlist")}
           onCheckedChange={(checked) => save({ ...sharing, wishlist: checked })}
+          pending={pending}
         />
         <Switch
           checked={sharing.prices}
           description={t("sharing.sharePricesHelp")}
-          disabled={pending || !sharesAnything}
+          disabled={!sharesAnything}
           label={t("sharing.sharePrices")}
           onCheckedChange={(checked) => save({ ...sharing, prices: checked })}
+          pending={pending}
         />
         <Fold open={sharesAnything}>
           <div className="bg-muted mt-3 grid gap-3 rounded-xl px-4 py-3.5">
@@ -157,8 +160,8 @@ export function SharingCard({
             ) : null}
             <div className="flex flex-wrap gap-2">
               <Button
-                disabled={pending}
                 onClick={copyLink}
+                pending={pending}
                 type="button"
                 variant="surface"
               >
@@ -170,14 +173,27 @@ export function SharingCard({
                 {copied ? t("sharing.copied") : t("sharing.copy")}
               </Button>
               <Button
-                disabled={pending}
-                onClick={regenerate}
+                onClick={() => setIsConfirming(true)}
+                pending={pending}
                 type="button"
                 variant="surface"
               >
                 <RefreshCw aria-hidden="true" />
                 {t("sharing.regenerate")}
               </Button>
+              <ConfirmDialog
+                action={async () => {
+                  setIsConfirming(false);
+                  regenerate();
+                }}
+                cancelLabel={t("common.cancel")}
+                confirmLabel={t("sharing.regenerate")}
+                description={t("sharing.regenerateBody")}
+                fields={{}}
+                onOpenChange={setIsConfirming}
+                open={isConfirming}
+                title={t("sharing.regenerateTitle")}
+              />
             </div>
             <p className="text-muted-foreground text-[0.8125rem]">
               {t("sharing.linkWarning")}

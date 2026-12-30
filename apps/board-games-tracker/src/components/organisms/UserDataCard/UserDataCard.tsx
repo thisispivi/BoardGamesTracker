@@ -124,9 +124,9 @@ export function UserDataCard(): ReactNode {
         <div className="flex flex-wrap gap-2">
           {formats.map((format) => (
             <Button
-              disabled={exporting !== null}
               key={format}
               onClick={() => void exportData(format)}
+              pending={exporting !== null}
               type="button"
               variant="secondary"
             >
@@ -147,8 +147,8 @@ export function UserDataCard(): ReactNode {
           title={t("backupTitle")}
         >
           <Button
-            disabled={importing}
             onClick={() => fileRef.current?.click()}
+            pending={importing}
             type="button"
             variant="secondary"
           >

@@ -53,6 +53,7 @@ function cacheKey(term: string): string {
 type AddGameDialogProps = {
   currency: string;
   destination?: "collection" | "wishlist";
+  variant?: "primary" | "surface";
 };
 
 /**
@@ -61,11 +62,13 @@ type AddGameDialogProps = {
  * @param root0 - Props.
  * @param root0.currency - ISO currency code used to format monetary values.
  * @param root0.destination - Library section that receives the selected game.
+ * @param root0.variant - Color of the button that opens the dialog.
  * @returns The rendered add game dialog.
  */
 export function AddGameDialog({
   currency,
   destination = "collection",
+  variant = "primary",
 }: AddGameDialogProps): ReactNode {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
@@ -226,6 +229,7 @@ export function AddGameDialog({
             destination === "wishlist" ? "wishlist.add" : "add.button",
           )}
           type="button"
+          variant={variant}
         >
           <Plus aria-hidden="true" />
           <span className="max-[23.75rem]:sr-only lg:hidden">
@@ -423,7 +427,7 @@ function SelectedGameForm({
         </>
       )}
       <ModalFooter>
-        <Button disabled={adding} type="submit">
+        <Button pending={adding} type="submit">
           {adding ? (
             <AppSpinner className="size-4.5" label={t("common.loading")} />
           ) : (

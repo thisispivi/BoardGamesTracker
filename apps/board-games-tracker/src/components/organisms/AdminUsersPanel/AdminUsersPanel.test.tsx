@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,6 +52,19 @@ function renderPanel(): void {
   );
 }
 
+/**
+ * Asks for the role change and accepts the question it raises.
+ */
+function confirmRoleChange(): void {
+  fireEvent.click(screen.getByRole("button", { name: "Make administrator" }));
+  expect(updateUserRoleAction).not.toHaveBeenCalled();
+  fireEvent.click(
+    within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Make administrator",
+    }),
+  );
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -66,7 +80,7 @@ describe("AdminUsersPanel", () => {
     });
     renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Make administrator" }));
+    confirmRoleChange();
 
     expect(await screen.findByText("Administrator")).toBeInTheDocument();
     expect(getAdminUsersPageAction).toHaveBeenCalledWith(2, "");
@@ -76,7 +90,7 @@ describe("AdminUsersPanel", () => {
     updateUserRoleAction.mockRejectedValue(new Error("offline"));
     renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Make administrator" }));
+    confirmRoleChange();
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(

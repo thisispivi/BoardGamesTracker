@@ -16,6 +16,7 @@ import { shrinkImage } from "@/client/shrinkImage";
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
 import { Button } from "@/components/atoms/Button/Button";
+import { pendingButtonProps } from "@/components/atoms/Button/pendingButton";
 import { GameArtwork } from "@/components/atoms/GameArtwork/GameArtwork";
 import { SearchField } from "@/components/atoms/SearchField/SearchField";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
@@ -174,8 +175,8 @@ export function ProfilePictureDialog({
             <Avatar className="size-22 text-3xl" image={image} name={name} />
             <div className="flex flex-wrap gap-2">
               <Button
-                disabled={isPending}
                 onClick={() => fileRef.current?.click()}
+                pending={isPending}
                 type="button"
               >
                 {isPending ? (
@@ -187,13 +188,13 @@ export function ProfilePictureDialog({
               </Button>
               {image ? (
                 <Button
-                  disabled={isPending}
                   onClick={() =>
                     apply(async () => {
                       await removeProfilePictureAction();
                       return null;
                     })
                   }
+                  pending={isPending}
                   type="button"
                   variant="secondary"
                 >
@@ -228,17 +229,16 @@ export function ProfilePictureDialog({
                     <button
                       aria-label={cover.name}
                       aria-pressed={cover.imageUrl === image}
-                      className="aria-pressed:ring-accent rounded-full transition-transform hover:scale-106 disabled:opacity-55 aria-pressed:ring-4"
-                      disabled={isPending}
-                      onClick={() =>
+                      className="aria-pressed:ring-accent rounded-full transition-transform hover:scale-106 aria-disabled:opacity-55 aria-pressed:ring-4"
+                      {...pendingButtonProps(isPending, () =>
                         apply(async () => {
                           const formData = new FormData();
                           formData.set("itemId", cover.id);
                           return (await chooseCoverPictureAction(formData))
                             ? null
                             : t("pictureFailed");
-                        })
-                      }
+                        }),
+                      )}
                       type="button"
                     >
                       <GameArtwork

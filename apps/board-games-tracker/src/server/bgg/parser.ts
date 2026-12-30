@@ -377,6 +377,11 @@ export function parseBggHtmlPage(
     "";
   const categories = taxonomy(html, "boardgamecategory");
   const canonical = metaContent(html, "og:url") ?? "";
+  const minPlayers =
+    wholeNumber(pageNumber(html, ["minplayers", "minPlayers"], 1, 99)) ?? 1;
+  const minPlaytime =
+    wholeNumber(pageNumber(html, ["minplaytime", "minPlaytime"], 0, 10_000)) ??
+    0;
   return {
     bggId: expectedBggId,
     bggRating: pageNumber(html, ["average", "averageRating"], 0, 10),
@@ -390,19 +395,19 @@ export function parseBggHtmlPage(
       /\/boardgame(?:expansion|accessory)\//i.test(canonical) ||
       /"subtype"\s*:\s*"boardgameexpansion"/i.test(decodeHtml(html)) ||
       hasExpansionCategory(categories),
-    maxPlayers:
+    maxPlayers: Math.max(
+      minPlayers,
       wholeNumber(pageNumber(html, ["maxplayers", "maxPlayers"], 1, 99)) ?? 1,
-    maxPlaytime:
+    ),
+    maxPlaytime: Math.max(
+      minPlaytime,
       wholeNumber(
         pageNumber(html, ["maxplaytime", "maxPlaytime"], 0, 10_000),
       ) ?? 0,
+    ),
     mechanics: taxonomy(html, "boardgamemechanic"),
-    minPlayers:
-      wholeNumber(pageNumber(html, ["minplayers", "minPlayers"], 1, 99)) ?? 1,
-    minPlaytime:
-      wholeNumber(
-        pageNumber(html, ["minplaytime", "minPlaytime"], 0, 10_000),
-      ) ?? 0,
+    minPlayers,
+    minPlaytime,
     name: name.slice(0, 160),
     weight: pageNumber(html, ["averageweight", "averageWeight"], 1, 5),
     yearPublished:

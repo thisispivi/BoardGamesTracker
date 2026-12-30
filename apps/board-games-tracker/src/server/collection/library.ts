@@ -28,6 +28,7 @@ import { db } from "@/server/db";
 import { collectionItems, games } from "@/server/db/schema";
 import { gameImageUrl } from "@/server/images/gameImageUrl";
 import { escapeLikePattern } from "@/server/security/likePattern";
+import { groupCollection } from "@/utils/collectionGrouping";
 import {
   isFullRange,
   playerRangeBounds,
@@ -296,37 +297,6 @@ function ownEntries(userId: string, entries: LibraryEntry[]): SQL | undefined {
 }
 
 /**
- * Builds a test for whether an expansion belongs to one of the base games.
- *
- * Follows the grouping the browser applies: a BoardGameGeek link in either
- * direction, or an expansion title that continues the base title after a colon
- * or a space. Each check is a set lookup, so a library is grouped in linear
- * time.
- *
- * @param bases - Base games an expansion may belong to.
- * @returns A predicate that holds when an expansion belongs to one of them.
- */
-function expansionMatcher(
-  bases: LibraryEntry[],
-): (expansion: LibraryEntry) => boolean {
-  const bggIds = new Set(bases.map((base) => base.bggId));
-  const linkedBggIds = new Set(bases.flatMap((base) => base.expansionBggIds));
-  const names = new Set(bases.map((base) => base.name.toLowerCase()));
-  return (expansion) => {
-    if (
-      linkedBggIds.has(expansion.bggId) ||
-      expansion.expandsBggIds.some((bggId) => bggIds.has(bggId))
-    ) {
-      return true;
-    }
-    const name = expansion.name.toLowerCase();
-    return [...name.matchAll(/[: ]/g)].some((separator) =>
-      names.has(name.slice(0, separator.index)),
-    );
-  };
-}
-
-/**
  * Fetches one user library location with normalized game metadata.
  *
  * @param userId - The authenticated user identifier.
@@ -431,18 +401,14 @@ export async function getLibraryPage(
   }
 
   const entries = await selectEntries(matching, order);
-  const bases = entries.filter((entry) => !entry.isExpansion);
-  const expansions = entries.filter((entry) => entry.isExpansion);
-  const belongsToMatchingBase = expansionMatcher(bases);
+  const { groups, ungrouped } = groupCollection(entries);
   const roots = [
-    ...bases,
-    ...expansions.filter((expansion) => !belongsToMatchingBase(expansion)),
+    ...groups,
+    ...ungrouped.map((base) => ({ base, expansions: [] })),
   ];
-  const visibleRoots = roots.slice(offset, offset + limit);
-  const belongsToVisibleBase = expansionMatcher(
-    visibleRoots.filter((entry) => !entry.isExpansion),
-  );
-  const attachedExpansions = expansions.filter(belongsToVisibleBase);
+  const page = roots.slice(offset, offset + limit);
+  const visibleRoots = page.map((group) => group.base);
+  const attachedExpansions = page.flatMap((group) => group.expansions);
   const [rootCards, attachedCards] = await Promise.all([
     selectCards(
       ownEntries(userId, visibleRoots),
@@ -459,8 +425,8 @@ export async function getLibraryPage(
   ]);
 
   return {
-    baseGameCount: bases.length,
-    expansionCount: expansions.length,
+    baseGameCount: groups.length,
+    expansionCount: entries.length - groups.length,
     games: [
       ...rootCards.filter((card) => !card.isExpansion),
       ...attachedCards,

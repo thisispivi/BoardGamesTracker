@@ -8,7 +8,8 @@
     "settings": "Settings",
     "admin": "Admin",
     "logout": "Sign out",
-    "profile": "Profile"
+    "profile": "Profile",
+    "openProfile": "Profile of {name}"
   },
   "app": {
     "description": "Your self-hosted board-game shelf and game-night picker."
@@ -374,7 +375,9 @@
     "regenerated": "New link generated. The previous link no longer works.",
     "expansions": "Expansions",
     "moneySpent": "Money spent",
-    "updateFailed": "Sharing settings could not be saved. Please try again."
+    "updateFailed": "Sharing settings could not be saved. Please try again.",
+    "regenerateTitle": "Create a new link?",
+    "regenerateBody": "The current link stops working for everyone who has it."
   },
   "wishlist": {
     "metaTitle": "Wishlist",
@@ -531,7 +534,12 @@
       "users": "Users",
       "games": "Board games",
       "activity": "Activity"
-    }
+    },
+    "roleTitle": "Change the role of {name}?",
+    "removeRoleBody": "They will no longer manage users and games.",
+    "makeAdminBody": "They will be able to manage every user and game.",
+    "banTitle": "Suspend {name}?",
+    "banBody": "They are signed out and cannot sign in until you restore them."
   },
   "adminGames": {
     "title": "Board-game metadata",

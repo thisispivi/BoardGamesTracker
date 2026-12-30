@@ -44,7 +44,8 @@ export function SearchField({
       <input
         autoFocus={autoFocus}
         className={cn(
-          "placeholder:text-muted-foreground h-11 w-full rounded-lg pr-11 pl-10.5 transition-colors placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden",
+          "placeholder:text-muted-foreground h-11 w-full rounded-lg pl-10.5 transition-colors placeholder:opacity-100 [&::-webkit-search-cancel-button]:hidden",
+          children === undefined && value === "" ? "pr-2" : "pr-11",
           tone === "card" ? "bg-card" : "bg-muted hover:bg-muted-strong",
         )}
         maxLength={maxLength}

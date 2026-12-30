@@ -82,18 +82,19 @@ export function PhotoCropper({
       </label>
       <div className="flex flex-wrap justify-end gap-2 *:grow md:*:grow-0">
         <Button
-          disabled={isPending}
           onClick={onCancel}
+          pending={isPending}
           type="button"
           variant="secondary"
         >
           {common("cancel")}
         </Button>
         <Button
-          disabled={isPending || area === null}
+          disabled={area === null}
           onClick={() => {
             if (area) onSave(area);
           }}
+          pending={isPending}
           type="button"
         >
           {isPending ? (

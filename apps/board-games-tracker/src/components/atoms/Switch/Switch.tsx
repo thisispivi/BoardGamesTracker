@@ -12,6 +12,7 @@ type SwitchProps = {
   label: string;
   name?: string;
   onCheckedChange: (checked: boolean) => void;
+  pending?: boolean;
 };
 
 /**
@@ -25,12 +26,13 @@ export function Switch({
   label,
   name,
   onCheckedChange,
+  pending = false,
 }: SwitchProps): ReactNode {
   return (
     <label
       className={cn(
         "group has-focus-visible:outline-accent relative flex items-center justify-between gap-5 rounded-lg py-2.5 has-focus-visible:outline-3 has-focus-visible:outline-offset-4",
-        disabled && "opacity-55",
+        (disabled || pending) && "opacity-55",
       )}
     >
       <span className="flex min-w-0 gap-3">
@@ -48,12 +50,15 @@ export function Switch({
         </span>
       </span>
       <input
+        aria-disabled={pending || undefined}
         aria-label={label}
         checked={checked}
         className="peer sr-only"
         disabled={disabled}
         name={name}
-        onChange={(event) => onCheckedChange(event.target.checked)}
+        onChange={(event) => {
+          if (!pending) onCheckedChange(event.target.checked);
+        }}
         role="switch"
         type="checkbox"
         value="true"

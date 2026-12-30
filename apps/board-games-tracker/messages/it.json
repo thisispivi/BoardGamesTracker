@@ -8,7 +8,8 @@
     "settings": "Impostazioni",
     "admin": "Amministrazione",
     "logout": "Esci",
-    "profile": "Profilo"
+    "profile": "Profilo",
+    "openProfile": "Profilo di {name}"
   },
   "app": {
     "description": "La tua libreria di giochi da tavolo e selettore per le serate di gioco."
@@ -374,7 +375,9 @@
     "regenerated": "Nuovo link generato. Il link precedente non funziona più.",
     "expansions": "Espansioni",
     "moneySpent": "Spesa totale",
-    "updateFailed": "Impossibile salvare le impostazioni di condivisione. Riprova."
+    "updateFailed": "Impossibile salvare le impostazioni di condivisione. Riprova.",
+    "regenerateTitle": "Creare un nuovo link?",
+    "regenerateBody": "Il link attuale smette di funzionare per chi lo ha già."
   },
   "wishlist": {
     "metaTitle": "Lista desideri",
@@ -531,7 +534,12 @@
       "users": "Utenti",
       "games": "Giochi",
       "activity": "Attività"
-    }
+    },
+    "roleTitle": "Cambiare il ruolo di {name}?",
+    "removeRoleBody": "Non potrà più gestire utenti e giochi.",
+    "makeAdminBody": "Potrà gestire tutti gli utenti e i giochi.",
+    "banTitle": "Sospendere {name}?",
+    "banBody": "L’accesso termina subito e resta bloccato finché non lo ripristini."
   },
   "adminGames": {
     "title": "Metadati dei giochi",
