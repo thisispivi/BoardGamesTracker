@@ -241,7 +241,7 @@ describe("authentication policy", () => {
       code: "ACCOUNT_RATE_LIMITED",
     });
     expect(consumeRateLimit).toHaveBeenCalledWith(
-      "signInAccount:admin@example.com",
+      expect.stringMatching(/^signInAccount:admin@example\.com:/),
       rateLimits.signInAccount,
     );
   });
@@ -287,12 +287,16 @@ describe("authentication policy", () => {
         .from(user)
         .where(eq(user.id, "stranger")),
     ).toEqual([{ role: "user" }]);
-    expect(writeAuditEvent).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        action: "auth.admin_email_promoted",
-        targetId: "keeper",
-      }),
-    );
+    expect(
+      writeAuditEvent.mock.calls.map(([event]) => [
+        event.action,
+        event.targetId,
+      ]),
+    ).toEqual([
+      ["auth.password_reset_completed", "stranger"],
+      ["auth.password_reset_completed", "keeper"],
+      ["auth.admin_email_promoted", "keeper"],
+    ]);
 
     await testDb.insert(verification).values({
       expiresAt: new Date(Date.now() + 60_000),

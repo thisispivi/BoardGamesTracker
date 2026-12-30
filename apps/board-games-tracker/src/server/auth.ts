@@ -20,14 +20,18 @@ import {
 } from "@/core";
 import { env } from "@/env";
 import { clearAuditAddresses, writeAuditEvent } from "@/server/audit";
-import { revokeEmailedResetLinks } from "@/server/auth/resetLinks";
+import {
+  isSupersededEmailChange,
+  replaceShareLink,
+  revokeEmailedLinks,
+} from "@/server/auth/resetLinks";
 import { isBootstrapRequired } from "@/server/bootstrap";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
 import { sendAuthActionMail } from "@/server/mail/authMail";
 import { isMailConfigured } from "@/server/mail/config";
 import { isCurrentlyBanned } from "@/server/security/ban";
-import { clientIpHeader } from "@/server/security/clientIp";
+import { clientIpHeader, rateLimitNetwork } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
@@ -129,7 +133,14 @@ export const auth = betterAuth({
           }: {
             user: { email: string; id: string };
           }) => {
-            await revokeEmailedResetLinks(user.id);
+            await revokeEmailedLinks(user.id);
+            await replaceShareLink(user.id);
+            await writeAuditEvent({
+              actorId: user.id,
+              action: "auth.password_reset_completed",
+              targetType: "user",
+              targetId: user.id,
+            });
             if (!isConfiguredAdmin(user.email)) return;
             const [promoted] = await db
               .update(schema.user)
@@ -186,14 +197,6 @@ export const auth = betterAuth({
             },
             request?: Request,
           ) => {
-            if (
-              !consumeRateLimit(
-                `verificationMail:${user.email.toLowerCase()}`,
-                rateLimits.verificationMail,
-              )
-            ) {
-              return;
-            }
             await sendAuthActionMail({
               kind: "verification",
               recipient: user.email,
@@ -253,7 +256,7 @@ export const auth = betterAuth({
       },
       ...(mailEnabled
         ? {
-            deleteTokenExpiresIn: 60 * 60 * 24,
+            deleteTokenExpiresIn: 60 * 60,
             sendDeleteAccountVerification: async (
               {
                 user,
@@ -327,18 +330,31 @@ export const auth = betterAuth({
       }
       if (ctx.path === "/sign-in/email") {
         const body = credentialsBodySchema.safeParse(ctx.body);
+        const address = ctx.headers?.get(clientIpHeader);
+        const network = address ? rateLimitNetwork(address) : "unknown";
+        const email = body.success ? body.data.email.toLowerCase() : "";
         if (
-          body.success &&
-          !consumeRateLimit(
-            `signInAccount:${body.data.email.trim().toLowerCase()}`,
+          email &&
+          (!consumeRateLimit(
+            `signInAccount:${email}:${network}`,
             rateLimits.signInAccount,
-          )
+          ) ||
+            !consumeRateLimit(
+              `signInAccountTotal:${email}`,
+              rateLimits.signInAccountTotal,
+            ))
         ) {
           throw APIError.from("TOO_MANY_REQUESTS", {
             code: "ACCOUNT_RATE_LIMITED",
             message: "Too many sign-in attempts for this account.",
           });
         }
+      }
+      if (
+        ctx.path === "/verify-email" &&
+        (await isSupersededEmailChange(ctx.query?.token))
+      ) {
+        throw ctx.redirect("/login?error=INVALID_TOKEN");
       }
       const active = await getSessionFromCtx(ctx, {
         disableCookieCache: true,
@@ -352,7 +368,7 @@ export const auth = betterAuth({
           });
         }
         if (ctx.path === "/change-password") {
-          await revokeEmailedResetLinks(active.user.id);
+          await revokeEmailedLinks(active.user.id);
         }
         return;
       }
@@ -364,6 +380,23 @@ export const auth = betterAuth({
         code: "BANNED_USER",
         message: bannedUserMessage,
       });
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      const failed = ctx.context.returned instanceof APIError;
+      if (ctx.path === "/sign-in/email" && failed) {
+        await writeAuditEvent({
+          action: "auth.sign_in_failed",
+          targetType: "session",
+        });
+      }
+      if (ctx.path === "/change-password" && !failed) {
+        const actorId = ctx.context.session?.user.id;
+        await writeAuditEvent({
+          ...(actorId === undefined ? {} : { actorId, targetId: actorId }),
+          action: "auth.password_changed",
+          targetType: "user",
+        });
+      }
     }),
   },
   databaseHooks: {
@@ -383,7 +416,7 @@ export const auth = betterAuth({
       },
       update: {
         after: async (updated) => {
-          await revokeEmailedResetLinks(updated.id);
+          await revokeEmailedLinks(updated.id);
         },
       },
     },

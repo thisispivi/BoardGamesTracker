@@ -1,14 +1,22 @@
 import "server-only";
 
 import * as Sentry from "@sentry/nextjs";
-import { lt } from "drizzle-orm";
+import { and, eq, lt, notExists, or } from "drizzle-orm";
 
 import { env } from "@/env";
 import { db } from "@/server/db";
-import { auditLogs, session } from "@/server/db/schema";
+import {
+  auditLogs,
+  collectionItems,
+  gameImages,
+  games,
+  session,
+} from "@/server/db/schema";
 import { log } from "@/server/logger";
 
 const dayMs = 24 * 60 * 60 * 1_000;
+const maxSessionAgeMs = 90 * dayMs;
+const unusedGameAgeMs = 30 * dayMs;
 
 /**
  * Deletes audit events past their retention period and expired sessions.
@@ -25,7 +33,41 @@ export async function deleteExpiredRecords(): Promise<void> {
     .where(
       lt(auditLogs.createdAt, new Date(now - env.AUDIT_RETENTION_DAYS * dayMs)),
     );
-  await db.delete(session).where(lt(session.expiresAt, new Date(now)));
+  await db
+    .delete(session)
+    .where(
+      or(
+        lt(session.expiresAt, new Date(now)),
+        lt(session.createdAt, new Date(now - maxSessionAgeMs)),
+      ),
+    );
+  const unusedBefore = new Date(now - unusedGameAgeMs);
+  await db
+    .delete(games)
+    .where(
+      and(
+        lt(games.updatedAt, unusedBefore),
+        notExists(
+          db
+            .select({ id: collectionItems.id })
+            .from(collectionItems)
+            .where(eq(collectionItems.gameId, games.id)),
+        ),
+      ),
+    );
+  await db
+    .delete(gameImages)
+    .where(
+      and(
+        lt(gameImages.createdAt, unusedBefore),
+        notExists(
+          db
+            .select({ id: games.id })
+            .from(games)
+            .where(eq(games.imageChecksum, gameImages.checksum)),
+        ),
+      ),
+    );
 }
 
 /**

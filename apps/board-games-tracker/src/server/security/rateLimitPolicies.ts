@@ -68,7 +68,7 @@ export const rateLimits = {
    */
   sharingChange: { limit: 40, windowMs: tenMinutesMs },
   /** Verification messages sent to one address, which its owner may not have asked for. */
-  verificationMail: { limit: 3, windowMs: tenMinutesMs },
+  authMail: { limit: 5, windowMs: tenMinutesMs },
   /** Account import and export requests from one client network. */
   userDataRequests: { limit: 60, windowMs: minuteMs },
   /** Locale changes from one client address. */
@@ -81,6 +81,7 @@ export const rateLimits = {
    * price of capping guesses at two per minute.
    */
   signInAccount: { limit: 20, windowMs: tenMinutesMs },
+  signInAccountTotal: { limit: 200, windowMs: tenMinutesMs },
   /** Password-reset completions one account may attempt. */
   passwordResetAccount: { limit: 5, windowMs: tenMinutesMs },
   /**

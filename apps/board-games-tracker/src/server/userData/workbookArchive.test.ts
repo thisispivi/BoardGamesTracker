@@ -37,4 +37,15 @@ describe("workbook archive limits", () => {
       "expanded workbook is too large",
     );
   });
+
+  it("rejects a name that covers far more cells than an export", async () => {
+    const workbook = new ExcelJS.Workbook();
+    workbook.addWorksheet("Games").addRow(["Catan"]);
+    workbook.definedNames.add("Games!$A$1:$Z$12000", "everything");
+    await expect(
+      validateWorkbookArchive(
+        new Uint8Array(await workbook.xlsx.writeBuffer()),
+      ),
+    ).rejects.toThrow("names are too large");
+  });
 });

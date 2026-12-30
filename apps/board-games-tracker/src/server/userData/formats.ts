@@ -320,7 +320,9 @@ function toWorkbookInput(
 async function parseXlsx(bytes: Uint8Array): Promise<UserDataDocument> {
   await validateWorkbookArchive(bytes);
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(toWorkbookInput(bytes));
+  await workbook.xlsx.load(toWorkbookInput(bytes), {
+    ignoreNodes: ["cols", "dataValidations", "mergeCells"],
+  });
   const profile = workbook.getWorksheet("Profile");
   const gamesSheet = workbook.getWorksheet("Games");
   if (!profile || !gamesSheet)

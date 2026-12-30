@@ -119,7 +119,7 @@ The database lives in a named volume and needs no change.
 [`.env.example`](./.env.example) lists every setting with a
 comment.
 
-With Docker Compose you set the four values from the quick start. Compose
+With Docker Compose you set the values from the quick start. Compose
 builds the rest from them. `APP_PORT` changes the published port, and
 `APP_BIND_ADDRESS` the host address it listens on. The default, `127.0.0.1`,
 lets only a reverse proxy on the same machine reach the app. Keep the app

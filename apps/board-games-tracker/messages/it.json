@@ -334,6 +334,11 @@
     "deleteAccount": "Elimina account",
     "deleteAccountTitle": "Eliminare il tuo account?",
     "deleteAccountBody": "Elimina definitivamente account, sessioni, libreria e dati personali. Inserisci la password attuale per continuare.",
+    "otherDevices": "Altri dispositivi",
+    "otherDevicesBody": "Esci ovunque tranne qui. Una sessione finisce comunque dopo 90 giorni.",
+    "otherDevicesAction": "Disconnetti gli altri",
+    "otherDevicesDone": "Gli altri dispositivi sono stati disconnessi.",
+    "otherDevicesFailed": "Non è stato possibile disconnettere gli altri dispositivi.",
     "deleteAccountSummary": "Rimuove per sempre il tuo account e tutti i suoi dati.",
     "deleteConfirmationSent": "Controlla la posta per confermare l’eliminazione definitiva dell’account.",
     "deleteFailed": "Non è stato possibile eliminare l'account. Riprova.",
@@ -623,7 +628,7 @@
       "heading": "Conferma l’eliminazione dell’account",
       "body": "È stata richiesta l’eliminazione definitiva del tuo account e dei dati associati.",
       "action": "Conferma eliminazione account",
-      "safety": "Non usare il link se non hai richiesto l’eliminazione. Il link scade tra 24 ore."
+      "safety": "Non usare il link se non hai richiesto l’eliminazione. Il link scade tra 1 ora."
     }
   },
   "demo": {

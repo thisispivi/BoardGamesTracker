@@ -334,6 +334,11 @@
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete your account?",
     "deleteAccountBody": "This permanently deletes your account, sessions, library, and personal data. Enter your current password to continue.",
+    "otherDevices": "Other devices",
+    "otherDevicesBody": "Sign out everywhere except here. A session always ends after 90 days.",
+    "otherDevicesAction": "Sign out others",
+    "otherDevicesDone": "The other devices are signed out.",
+    "otherDevicesFailed": "The other devices could not be signed out.",
     "deleteAccountSummary": "Removes your account and all of its data for good.",
     "deleteConfirmationSent": "Check your inbox to confirm permanent account deletion.",
     "deleteFailed": "The account could not be deleted. Please try again.",
@@ -623,7 +628,7 @@
       "heading": "Confirm account deletion",
       "body": "A request was made to permanently delete your account and its associated data.",
       "action": "Confirm account deletion",
-      "safety": "Do not use the link if you did not request deletion. The link expires in 24 hours."
+      "safety": "Do not use the link if you did not request deletion. The link expires in 1 hour."
     }
   },
   "demo": {
