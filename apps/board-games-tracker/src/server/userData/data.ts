@@ -4,6 +4,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 
 import type { UserDataDocument, UserDataImportCounts } from "@/core";
 import { ensureCatalogGames } from "@/server/catalog/ensureGames";
+import { requireLibraryRoom } from "@/server/collection/capacity";
 import { db } from "@/server/db";
 import { collectionItems, games, user } from "@/server/db/schema";
 
@@ -70,7 +71,8 @@ export async function getUserDataDocument(
  *
  * The games catalog is shared by every account, so a game missing from it is
  * created only from BoardGameGeek's own metadata. Items whose game is neither
- * in the catalog nor found on BoardGameGeek are skipped.
+ * in the catalog nor found on BoardGameGeek are skipped. Nothing is saved when
+ * the library would hold too many games.
  *
  * @param userId - The authenticated user identifier.
  * @param document - The portable user-data document.
@@ -138,6 +140,7 @@ export async function importUserDataDocument(
           updatedAt: now,
         },
       });
+    await requireLibraryRoom(transaction, userId);
   });
   return { imported, skipped: submitted - imported, submitted };
 }

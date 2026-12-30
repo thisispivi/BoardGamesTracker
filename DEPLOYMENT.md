@@ -168,9 +168,13 @@ proxy publishes the app on the internet, either set `HEALTH_CHECK_TOKEN` (the
 Docker probe already sends it) or have the proxy refuse `/api/health` from
 outside.
 
-Sign-in also allows 20 attempts per email address every ten minutes, whatever
-address they come from. Someone who knows an address can use that up and keep
-its owner out until the window passes.
+Every ten minutes, sign-in also allows 20 attempts per email address from one
+network, and 200 from all networks together. Someone who knows an address and
+uses many networks can use up the 200 and keep its owner out until the window
+passes.
+
+One account can hold 5,000 games, collection and wishlist together, which is
+also the most an export can hold.
 
 New and changed passwords are checked against Have I Been Pwned. The app sends
 only the first five characters of the password's SHA-1 hash to

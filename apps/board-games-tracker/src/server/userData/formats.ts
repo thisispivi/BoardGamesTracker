@@ -312,6 +312,21 @@ function toWorkbookInput(
 }
 
 /**
+ * Makes a workbook drop the defined names of the file it is about to load.
+ *
+ * ExcelJS creates one entry for every cell a name covers, and imports never
+ * read names.
+ *
+ * @param workbook - Empty workbook, before loading.
+ */
+function ignoreDefinedNames(workbook: ExcelJS.Workbook): void {
+  Object.defineProperty(workbook.definedNames, "model", {
+    get: () => [],
+    set: () => undefined,
+  });
+}
+
+/**
  * Reads the two-sheet Board Games Tracker workbook representation.
  *
  * @param bytes - The serialized input bytes.
@@ -320,6 +335,7 @@ function toWorkbookInput(
 async function parseXlsx(bytes: Uint8Array): Promise<UserDataDocument> {
   await validateWorkbookArchive(bytes);
   const workbook = new ExcelJS.Workbook();
+  ignoreDefinedNames(workbook);
   await workbook.xlsx.load(toWorkbookInput(bytes), {
     ignoreNodes: ["cols", "dataValidations", "mergeCells"],
   });

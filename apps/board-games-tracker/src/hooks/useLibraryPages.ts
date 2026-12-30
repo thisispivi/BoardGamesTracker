@@ -62,7 +62,8 @@ function isSameFilters(left: LibraryFilters, right: LibraryFilters): boolean {
  * appends the next window under the filters those cards were loaded with. When
  * the server renders a new first page after a mutation, every window already on
  * screen is reloaded so no card keeps stale personal data. A newer request
- * always wins over an older one still in flight.
+ * always wins over an older one still in flight. A reload that failed or was
+ * cancelled stays due until one succeeds.
  *
  * @param initialPage - First page rendered by the server; a new object signals fresh data.
  * @param loadPage - Stable loader for later windows, cancelled through its signal.
@@ -78,17 +79,17 @@ export function useLibraryPages(
   const [hasFailed, setHasFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const appliedFilters = useRef(filters);
+  const isOutdated = useRef(false);
   const renderedInitialPage = useRef(initialPage);
   const loadedRoots = useRef(initialPage.nextOffset);
   const pageVersion = useRef(0);
   const loadMoreController = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const isServerRefresh = renderedInitialPage.current !== initialPage;
+    if (renderedInitialPage.current !== initialPage) isOutdated.current = true;
     renderedInitialPage.current = initialPage;
-    if (!isServerRefresh && isSameFilters(filters, appliedFilters.current)) {
-      return;
-    }
+    const hasSameFilters = isSameFilters(filters, appliedFilters.current);
+    if (!isOutdated.current && hasSameFilters) return;
 
     const controller = new AbortController();
     const timeout = window.setTimeout(
@@ -96,7 +97,7 @@ export function useLibraryPages(
         loadMoreController.current?.abort();
         pageVersion.current += 1;
         const version = pageVersion.current;
-        const limit = isServerRefresh
+        const limit = hasSameFilters
           ? Math.min(
               Math.max(loadedRoots.current, libraryPageSize),
               libraryPageMaxLimit,
@@ -107,6 +108,7 @@ export function useLibraryPages(
           .then((result) => {
             if (controller.signal.aborted) return;
             appliedFilters.current = filters;
+            isOutdated.current = false;
             loadedRoots.current = result.nextOffset;
             setPage(result);
           })
@@ -117,7 +119,7 @@ export function useLibraryPages(
             if (pageVersion.current === version) setIsLoading(false);
           });
       },
-      isServerRefresh ? 0 : filterDebounceMs,
+      hasSameFilters ? 0 : filterDebounceMs,
     );
 
     return () => {
@@ -165,7 +167,7 @@ export function useLibraryPages(
 
   const retry = useCallback(() => {
     setHasFailed(false);
-    if (!isSameFilters(filters, appliedFilters.current)) {
+    if (isOutdated.current || !isSameFilters(filters, appliedFilters.current)) {
       setRetryCount((current) => current + 1);
     }
   }, [filters]);

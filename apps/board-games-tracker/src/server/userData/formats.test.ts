@@ -5,6 +5,7 @@ import {
   maxPortableItems,
   maxUserDataBytes,
   type UserDataDocument,
+  userDataDocumentSchema,
   userDataFormatSchema,
 } from "@/core";
 import { parseUserData, serializeUserData } from "@/server/userData/formats";
@@ -384,6 +385,30 @@ describe("workbooks written to keep the server busy", () => {
     await parseUserData(bytes, "xlsx").catch(() => null);
     return performance.now() - startedAt;
   }
+
+  it("ignores a name that covers a whole sheet", async () => {
+    const elapsed = await parseWith((workbook) => {
+      Object.defineProperty(workbook.definedNames, "model", {
+        get: () => [{ name: "all", ranges: ["Games!$A$1:$XFD$1048576"] }],
+      });
+    });
+    expect(elapsed).toBeLessThan(2_000);
+  });
+
+  it("accepts a workbook that holds as many games as an export", async () => {
+    const items = Array.from({ length: maxPortableItems }, (_, index) => ({
+      ...document.items[0],
+      bggId: index + 1,
+      name: `Game ${index}`,
+      notes: `Note ${index}`,
+    }));
+    const full = userDataDocumentSchema.parse({ ...document, items });
+    const parsed = await parseUserData(
+      await serializeUserData(full, "xlsx"),
+      "xlsx",
+    );
+    expect(parsed.items).toHaveLength(maxPortableItems);
+  }, 30_000);
 
   it("ignores validations and columns that cover a whole sheet", async () => {
     const elapsed = await parseWith((workbook) => {
