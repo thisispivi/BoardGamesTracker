@@ -115,7 +115,7 @@ export function MailResetPasswordForm({
           {error}
         </p>
       ) : null}
-      <Button className="w-full" disabled={pending} type="submit">
+      <Button className="w-full" pending={pending} type="submit">
         {pending ? (
           <AppSpinner className="size-4.5" label={t("common.loading")} />
         ) : (

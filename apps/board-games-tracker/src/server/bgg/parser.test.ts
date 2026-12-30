@@ -49,6 +49,19 @@ describe("parseBggHtmlPage", () => {
     });
   });
 
+  it("never reports a maximum below the minimum", () => {
+    const html = ticketToRideHtml
+      .replace('"maxplayers":"5"', '"maxplayers":"0"')
+      .replace('"maxplaytime":"60"', '"maxplaytime":"0"');
+
+    expect(parseBggHtmlPage(html, 9209)).toMatchObject({
+      maxPlayers: 2,
+      maxPlaytime: 30,
+      minPlayers: 2,
+      minPlaytime: 30,
+    });
+  });
+
   it("identifies expansions from their public canonical URL", () => {
     const html = ticketToRideHtml
       .replaceAll("/boardgame/9209/", "/boardgameexpansion/53383/")

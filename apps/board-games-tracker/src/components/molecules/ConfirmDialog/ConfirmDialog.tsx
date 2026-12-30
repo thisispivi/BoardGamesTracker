@@ -1,7 +1,7 @@
 "use client";
 
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { Tooltip } from "@/components/atoms/Tooltip/Tooltip";
@@ -79,6 +79,7 @@ export function ConfirmDialog({
   tooltip,
   trigger,
 }: ConfirmDialogProps): ReactNode {
+  const opener = useRef<Element | null>(null);
   return (
     <AlertDialog.Root {...(open === undefined ? {} : { onOpenChange, open })}>
       {trigger ? (
@@ -88,7 +89,17 @@ export function ConfirmDialog({
       ) : null}
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="overlay fixed inset-0 z-90" />
-        <AlertDialog.Content className="modal-content bg-card fixed inset-x-0 bottom-0 z-91 max-h-[90dvh] overflow-y-auto rounded-t-3xl p-5.5 focus:outline-none md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-3xl">
+        <AlertDialog.Content
+          className="modal-content bg-card fixed inset-x-0 bottom-0 z-91 max-h-[90dvh] overflow-y-auto rounded-t-3xl p-5.5 focus:outline-none md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-3xl"
+          onCloseAutoFocus={(event) => {
+            if (trigger) return;
+            event.preventDefault();
+            if (opener.current instanceof HTMLElement) opener.current.focus();
+          }}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement;
+          }}
+        >
           <AlertDialog.Title className="text-primary text-[1.375rem] leading-tight font-bold tracking-tight wrap-anywhere">
             {title}
           </AlertDialog.Title>

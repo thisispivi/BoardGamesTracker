@@ -64,7 +64,7 @@ export function ResetPasswordForm({
           {state.message}
         </p>
       ) : null}
-      <Button className="w-full" disabled={saving} type="submit">
+      <Button className="w-full" pending={saving} type="submit">
         {saving ? (
           <AppSpinner className="size-4.5" label={t("common.loading")} />
         ) : (

@@ -57,8 +57,9 @@ export function PagedList({
         className="mt-4 flex items-center justify-between gap-3"
       >
         <Button
-          disabled={pending || page <= 1}
+          disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
+          pending={pending}
           size="sm"
           type="button"
           variant="secondary"
@@ -67,8 +68,9 @@ export function PagedList({
         </Button>
         <p className="font-semibold">{t("common.page", { page, pages })}</p>
         <Button
-          disabled={pending || page >= pages}
+          disabled={page >= pages}
           onClick={() => onPageChange(page + 1)}
+          pending={pending}
           size="sm"
           type="button"
           variant="secondary"

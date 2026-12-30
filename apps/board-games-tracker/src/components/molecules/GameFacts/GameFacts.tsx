@@ -55,7 +55,7 @@ export function GameFacts({
       className={cn(
         "font-semibold whitespace-nowrap",
         tone === "card"
-          ? "grid grid-cols-[minmax(2.75rem,max-content)_minmax(3.5rem,max-content)_minmax(2.75rem,max-content)_max-content] justify-between gap-x-2 text-[0.8125rem] md:text-sm"
+          ? "grid grid-cols-[minmax(2.75rem,max-content)_minmax(3.5rem,max-content)_minmax(2.75rem,max-content)_max-content] justify-between gap-x-2 text-[0.8125rem] max-[21.25rem]:flex max-[21.25rem]:flex-wrap max-[21.25rem]:justify-start max-[21.25rem]:gap-y-1 md:text-sm"
           : "flex flex-wrap gap-x-4.5 gap-y-1.5",
         className,
       )}

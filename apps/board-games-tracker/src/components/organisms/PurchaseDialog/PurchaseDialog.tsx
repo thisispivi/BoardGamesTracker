@@ -60,7 +60,7 @@ export function PurchaseDialog({
           >
             {t("common.cancel")}
           </Button>
-          <Button disabled={isPending} type="submit">
+          <Button pending={isPending} type="submit">
             {isPending ? (
               <AppSpinner className="size-4.5" label={t("common.loading")} />
             ) : (

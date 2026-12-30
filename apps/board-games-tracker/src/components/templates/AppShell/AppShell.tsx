@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/atoms/Avatar/Avatar";
@@ -26,6 +27,7 @@ export function AppShell({
   children,
   counts,
 }: AppShellProps): ReactNode {
+  const t = useTranslations("navigation");
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[4.75rem_minmax(0,1fr)] lg:grid-cols-[13.75rem_minmax(0,1fr)]">
       <SkipLink targetId="content" />
@@ -37,7 +39,6 @@ export function AppShell({
       <header className="bg-side text-side-foreground sticky top-0 z-30 flex h-15.5 items-center gap-1 pr-2.5 pl-3.5 md:hidden">
         <Logo className="mr-auto" />
         <Link
-          aria-label={account.name}
           className="grid size-11 place-items-center rounded-lg"
           href={account.href}
         >
@@ -46,6 +47,9 @@ export function AppShell({
             image={account.image}
             name={account.name}
           />
+          <span className="sr-only">
+            {t("openProfile", { name: account.name })}
+          </span>
         </Link>
         <MobileMenu account={account} counts={counts} />
       </header>

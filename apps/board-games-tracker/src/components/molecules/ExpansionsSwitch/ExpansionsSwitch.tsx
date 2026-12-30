@@ -44,10 +44,10 @@ export function ExpansionsSwitch({
     <Switch
       checked={isOpen}
       description={t("expansionsOpenBody")}
-      disabled={pending}
       icon={Puzzle}
       label={t("expansionsOpen")}
       onCheckedChange={save}
+      pending={pending}
     />
   );
 }

@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, KeyRound, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { authClient } from "@/client/authClient";
@@ -55,6 +55,16 @@ export function AuthForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const errorId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shownView = useRef<string>(initialMode);
+  const view = notice ?? mode;
+
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    headingRef.current?.focus();
+  }, [view]);
+
   const invalidProps = error
     ? { "aria-describedby": errorId, "aria-invalid": true }
     : {};
@@ -186,7 +196,11 @@ export function AuthForm({
     return (
       <div className="grid justify-items-center gap-3 text-center">
         <MailCheck aria-hidden="true" className="text-primary size-12" />
-        <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+        <h1
+          className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight outline-none"
+          ref={headingRef}
+          tabIndex={-1}
+        >
           {notice === "verification"
             ? t("verificationTitle")
             : t("resetSentTitle")}
@@ -199,8 +213,8 @@ export function AuthForm({
         <div className="mt-3 grid w-full gap-2">
           {notice === "verification" ? (
             <Button
-              disabled={pending}
               onClick={() => void resendVerification()}
+              pending={pending}
               type="button"
             >
               {pending ? (
@@ -224,7 +238,11 @@ export function AuthForm({
     return (
       <div className="grid justify-items-center gap-3 text-center">
         <KeyRound aria-hidden="true" className="text-primary size-12" />
-        <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+        <h1
+          className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight outline-none"
+          ref={headingRef}
+          tabIndex={-1}
+        >
           {t("forgotTitle")}
         </h1>
         <p className="text-muted-foreground">{t("forgotUnavailable")}</p>
@@ -242,7 +260,11 @@ export function AuthForm({
 
   return (
     <>
-      <h1 className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight">
+      <h1
+        className="text-primary text-[1.625rem] leading-tight font-bold tracking-tight outline-none"
+        ref={headingRef}
+        tabIndex={-1}
+      >
         {bootstrapRequired
           ? t("bootstrapTitle")
           : mode === "login"
@@ -338,7 +360,7 @@ export function AuthForm({
         ) : null}
         <Button
           className="mt-1 w-full"
-          disabled={pending}
+          pending={pending}
           size="lg"
           type="submit"
         >

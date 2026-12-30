@@ -82,9 +82,8 @@ export function ClearLibraryCard({
               {t("common.cancel")}
             </Button>
             <Button
-              disabled={
-                clearing || confirmation !== clearCollectionConfirmation
-              }
+              disabled={confirmation !== clearCollectionConfirmation}
+              pending={clearing}
               type="submit"
               variant="danger"
             >

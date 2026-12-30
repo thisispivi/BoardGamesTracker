@@ -56,7 +56,7 @@ export function ImportCollectionDialog(): ReactNode {
           {t("import.limit")}
         </p>
         <ModalFooter>
-          <Button disabled={importing} type="submit">
+          <Button pending={importing} type="submit">
             {importing ? (
               <AppSpinner className="size-4.5" label={t("common.loading")} />
             ) : (

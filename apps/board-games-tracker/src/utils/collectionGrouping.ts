@@ -3,24 +3,29 @@ import Fuse from "fuse.js";
 import type { LibraryGame } from "@/core";
 import { normalizeSearchText } from "@/utils/search";
 
+type GroupableGame = Pick<
+  LibraryGame,
+  "bggId" | "expandsBggIds" | "expansionBggIds" | "id" | "isExpansion" | "name"
+>;
+
 /** A base game and the owned expansions displayed beneath it. */
-type CollectionGroup = {
-  base: LibraryGame;
-  expansions: LibraryGame[];
+type CollectionGroup<Game> = {
+  base: Game;
+  expansions: Game[];
 };
 
 /**
  * Title comparisons one grouping may spend.
  *
  * One takes 20 to 170 microseconds on the server's only thread, so this holds a
- * grouping to about two seconds at worst.
+ * grouping to about half a second at worst.
  */
-const maxFuzzyComparisons = 10_000;
+const maxFuzzyComparisons = 3_000;
 
 /** Collection groups and expansions without an owned, resolvable parent. */
-type GroupedCollection = {
-  groups: CollectionGroup[];
-  ungrouped: LibraryGame[];
+type GroupedCollection<Game> = {
+  groups: CollectionGroup<Game>[];
+  ungrouped: Game[];
 };
 
 /**
@@ -46,10 +51,10 @@ function tokenOverlap(left: string, right: string): number {
  * @param baseByName - Base games keyed by normalized title.
  * @returns The base game with the longest such title, when there is one.
  */
-function longestTitlePrefix(
+function longestTitlePrefix<Game>(
   expansionName: string,
-  baseByName: ReadonlyMap<string, LibraryGame>,
-): LibraryGame | undefined {
+  baseByName: ReadonlyMap<string, Game>,
+): Game | undefined {
   for (
     let end = expansionName.lastIndexOf(" ");
     end > 0;
@@ -70,7 +75,9 @@ function longestTitlePrefix(
  * @param games - The candidate games.
  * @returns Base-game groups and collection entries without a resolvable parent.
  */
-export function groupCollection(games: LibraryGame[]): GroupedCollection {
+export function groupCollection<Game extends GroupableGame>(
+  games: Game[],
+): GroupedCollection<Game> {
   const baseGames = games.filter((game) => !game.isExpansion);
   const expansions = games.filter((game) => game.isExpansion);
   const baseGamesByBggId = new Map(baseGames.map((game) => [game.bggId, game]));
@@ -78,8 +85,8 @@ export function groupCollection(games: LibraryGame[]): GroupedCollection {
     game,
     normalizedName: normalizeSearchText(game.name),
   }));
-  const baseByExpansionId = new Map<number, LibraryGame>();
-  const baseByName = new Map<string, LibraryGame>();
+  const baseByExpansionId = new Map<number, Game>();
+  const baseByName = new Map<string, Game>();
   for (const { game, normalizedName } of searchableBases) {
     for (const bggId of game.expansionBggIds) {
       if (!baseByExpansionId.has(bggId)) baseByExpansionId.set(bggId, game);
@@ -93,8 +100,8 @@ export function groupCollection(games: LibraryGame[]): GroupedCollection {
     ignoreLocation: true,
     includeScore: true,
   });
-  const expansionMap = new Map<string, LibraryGame[]>();
-  const ungrouped: LibraryGame[] = [];
+  const expansionMap = new Map<string, Game[]>();
+  const ungrouped: Game[] = [];
 
   for (const expansion of expansions) {
     const linkedParent = expansion.expandsBggIds

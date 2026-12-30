@@ -208,12 +208,12 @@ export function GamePicker({ games }: GamePickerProps): ReactNode {
           ref={stageRef}
         >
           <CandidatesDialog candidates={candidates} onSelect={choose} />
+          <p aria-live="polite" className="sr-only">
+            {stage === "revealed" && selected ? selected.name : ""}
+          </p>
 
           {stage === "revealed" && selected ? (
-            <div
-              aria-live="polite"
-              className="grid flex-1 content-center justify-items-center gap-2 text-center"
-            >
+            <div className="grid flex-1 content-center justify-items-center gap-2 text-center">
               <GameArtwork
                 className="animate-pop mb-3 aspect-auto h-62.5 w-52.5 rounded-2xl"
                 decorative
@@ -243,8 +243,9 @@ export function GamePicker({ games }: GamePickerProps): ReactNode {
 
           <Button
             className="bg-background text-primary dark:bg-primary dark:text-primary-foreground dark:hover:bg-side-active dark:hover:text-side-active-foreground mb-3 h-14.5 px-7.5 text-[1.0625rem] hover:bg-white"
-            disabled={isBusy || candidates.length === 0}
+            disabled={candidates.length === 0}
             onClick={spin}
+            pending={isBusy}
             size="lg"
             type="button"
           >

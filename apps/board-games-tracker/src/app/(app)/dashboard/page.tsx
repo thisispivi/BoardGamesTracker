@@ -38,7 +38,7 @@ export default async function DashboardPage(): Promise<ReactNode> {
       currency={preferences.currency}
       emptyActions={
         <>
-          <AddGameDialog currency={preferences.currency} />
+          <AddGameDialog currency={preferences.currency} variant="surface" />
           <ImportCollectionDialog />
         </>
       }

@@ -82,7 +82,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
           <p className="text-muted-foreground min-w-0 grow basis-72">
             {t("adminGames.refreshHelp")}
           </p>
-          <Button disabled={refreshing} type="submit" variant="secondary">
+          <Button pending={refreshing} type="submit" variant="secondary">
             {refreshing ? (
               <AppSpinner className="size-4.5" label={t("common.loading")} />
             ) : (
@@ -232,7 +232,7 @@ function EditGameMetadataDialog({ game, onClose }: EditDialogProps): ReactNode {
           <Button onClick={onClose} type="button" variant="secondary">
             {t("common.cancel")}
           </Button>
-          <Button disabled={saving} type="submit">
+          <Button pending={saving} type="submit">
             {saving ? (
               <AppSpinner className="size-4.5" label={t("common.loading")} />
             ) : null}
@@ -345,8 +345,8 @@ function CatalogHeader({ onFinished }: CatalogHeaderProps): ReactNode {
           </p>
         </div>
         <Button
-          disabled={progress !== null}
           onClick={() => setConfirming(true)}
+          pending={progress !== null}
           type="button"
           variant="secondary"
         >

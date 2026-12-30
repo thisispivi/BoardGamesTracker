@@ -46,7 +46,9 @@ export function AdminUserActions({
 }: AdminUserActionsProps): ReactNode {
   const t = useTranslations();
   const [copied, setCopied] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [confirming, setConfirming] = useState<
+    "ban" | "delete" | "role" | null
+  >(null);
   const [issuing, startIssuing] = useTransition();
   const [changing, startChanging] = useTransition();
 
@@ -108,10 +110,10 @@ export function AdminUserActions({
   return (
     <div className="-ml-2.5 flex lg:ml-0">
       <IconButton
-        disabled={issuing}
         hint={t("admin.resetPasswordHint")}
         label={t("admin.resetPassword")}
         onClick={copyResetLink}
+        pending={issuing}
       >
         {issuing ? (
           <AppSpinner className="size-4.5" label={t("common.loading")} />
@@ -122,22 +124,19 @@ export function AdminUserActions({
         )}
       </IconButton>
       <IconButton
-        disabled={changing}
         label={roleLabel}
-        onClick={() =>
-          changeUser(updateUserRoleAction, {
-            role: user.role === "admin" ? "user" : "admin",
-          })
-        }
+        onClick={() => setConfirming("role")}
+        pending={changing}
       >
         <Shield aria-hidden="true" />
       </IconButton>
       <IconButton
-        disabled={changing}
         label={banLabel}
-        onClick={() =>
-          changeUser(toggleUserBanAction, { banned: String(!user.banned) })
-        }
+        onClick={() => {
+          if (user.banned) changeUser(toggleUserBanAction, { banned: "false" });
+          else setConfirming("ban");
+        }}
+        pending={changing}
       >
         {user.banned ? (
           <UserRoundCheck aria-hidden="true" />
@@ -148,22 +147,54 @@ export function AdminUserActions({
       <IconButton
         hint={t("admin.deleteHint")}
         label={t("admin.delete")}
-        onClick={() => setIsDeleting(true)}
+        onClick={() => setConfirming("delete")}
         tone="danger"
       >
         <Trash2 aria-hidden="true" />
       </IconButton>
       <ConfirmDialog
         action={async () => {
-          setIsDeleting(false);
+          setConfirming(null);
+          changeUser(updateUserRoleAction, {
+            role: user.role === "admin" ? "user" : "admin",
+          });
+        }}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={roleLabel}
+        description={t(
+          user.role === "admin"
+            ? "admin.removeRoleBody"
+            : "admin.makeAdminBody",
+        )}
+        fields={{}}
+        onOpenChange={() => setConfirming(null)}
+        open={confirming === "role"}
+        title={t("admin.roleTitle", { name: user.name })}
+      />
+      <ConfirmDialog
+        action={async () => {
+          setConfirming(null);
+          changeUser(toggleUserBanAction, { banned: "true" });
+        }}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={banLabel}
+        description={t("admin.banBody")}
+        fields={{}}
+        onOpenChange={() => setConfirming(null)}
+        open={confirming === "ban"}
+        title={t("admin.banTitle", { name: user.name })}
+      />
+      <ConfirmDialog
+        action={async () => {
+          setConfirming(null);
           changeUser(deleteUserAction, {});
         }}
         cancelLabel={t("common.cancel")}
         confirmLabel={t("admin.delete")}
         description={t("admin.deleteBody")}
         fields={{}}
-        onOpenChange={setIsDeleting}
-        open={isDeleting}
+        onOpenChange={() => setConfirming(null)}
+        open={confirming === "delete"}
         title={t("admin.deleteTitle", { name: user.name })}
       />
     </div>

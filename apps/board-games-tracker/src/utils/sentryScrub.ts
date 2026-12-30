@@ -52,6 +52,7 @@ function scrubText(text: string): string {
  *
  * @param event - The captured error event about to be sent to Sentry/Bugsink.
  * @returns The same event with sensitive request and user fields removed.
+ * A failed query keeps its quoted columns, since its values are already gone.
  */
 export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   delete event.user;
@@ -66,7 +67,6 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
   for (const exception of event.exception?.values ?? []) {
     if (exception.value) {
       const text = scrubText(exception.value);
-      // A failed query quotes its columns, and its values are already removed.
       exception.value = text.startsWith("Failed query:")
         ? text
         : text.replace(quotedValue, "$1[value]");
