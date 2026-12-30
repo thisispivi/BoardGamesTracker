@@ -20,6 +20,7 @@ const {
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/env", () => ({ env: {} }));
+vi.mock("@/server/db", () => ({ db: {} }));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/userData/data", () => ({
   getUserDataDocument,
@@ -41,6 +42,7 @@ vi.mock("@/server/revalidate", () => ({ revalidateAccountRoutes: vi.fn() }));
 
 import { GET, POST } from "@/app/api/user-data/route";
 import { maxPortableItems, maxUserDataBytes } from "@/core";
+import { LibraryFullError } from "@/server/collection/capacity";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 beforeEach(() => {
@@ -148,6 +150,15 @@ describe("user-data upload boundary", () => {
     const failed = await POST(upload());
     expect(failed.status).toBe(500);
     expect(await failed.json()).toEqual({ error: "import_failed" });
+  });
+});
+
+describe("user-data import into a full library", () => {
+  it("says the library is full", async () => {
+    importUserDataDocument.mockRejectedValueOnce(new LibraryFullError());
+    const response = await POST(upload());
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "library_full" });
   });
 });
 

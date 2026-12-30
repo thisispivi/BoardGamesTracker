@@ -472,6 +472,7 @@
     "invalid": "This is not a valid Board Games Tracker data export.",
     "serverError": "The import could not be completed. Please try again.",
     "tooLarge": "The import must be no larger than 20 MB.",
+    "libraryFull": "A library can hold {count, number} games. Remove some, then try again.",
     "tooMany": "Too many data transfers. Try again in ten minutes.",
     "unsupported": "Choose a JSON, CSV, XLSX, or SQL file.",
     "bggTitle": "BoardGameGeek collection",
@@ -596,6 +597,7 @@
     "added": "{name} is now in your collection.",
     "wishlisted": "{name} is now on your wishlist.",
     "alreadyOwned": "This game is already in your collection.",
+    "libraryFull": "A library can hold {count, number} games. Remove some, then try again.",
     "movedToCollection": "The game is now in your collection.",
     "confirmClear": "Type {confirmation} to confirm clearing your collection.",
     "cleared": "{count, plural, one {Removed # game from your collection.} other {Removed # games from your collection.}}"

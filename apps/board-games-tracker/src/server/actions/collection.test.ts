@@ -42,7 +42,7 @@ vi.mock("@/server/discovery/selectionToken", () => ({
   })),
 }));
 
-import { userDataDocumentSchema } from "@/core";
+import { maxPortableItems, userDataDocumentSchema } from "@/core";
 import { clearCollectionConfirmation } from "@/core";
 import {
   addGameAction,
@@ -61,6 +61,7 @@ import {
   setSharingAction,
 } from "@/server/actions/preferences";
 import { scrapeBggMetadata } from "@/server/bgg/scrape";
+import { LibraryFullError } from "@/server/collection/capacity";
 import { collectionItems, games, user } from "@/server/db/schema";
 import { verifySelectionToken } from "@/server/discovery/selectionToken";
 import { getSharedLibrary } from "@/server/sharing/sharing";
@@ -136,6 +137,86 @@ function csvForm(csv: string): FormData {
 
 const csvHeader =
   "objectname,objectid,own,minplayers,maxplayers,minplaytime,maxplaytime,yearpublished,avgweight,baverage,rating,numplays";
+
+describe("a full library", () => {
+  beforeEach(async () => {
+    const filler = await testDb
+      .insert(games)
+      .values(
+        Array.from({ length: maxPortableItems }, (_, index) => ({
+          bggId: 1_000 + index,
+          name: `Game ${index}`,
+        })),
+      )
+      .returning({ gameId: games.id });
+    await testDb
+      .insert(collectionItems)
+      .values(
+        filler.map(({ gameId: id }) => ({ gameId: id, userId: "owner" })),
+      );
+  });
+
+  /**
+   * Counts the games the full account holds.
+   *
+   * @returns The number of collection and wishlist entries.
+   */
+  function countOwned(): Promise<number> {
+    return testDb.$count(collectionItems, eq(collectionItems.userId, "owner"));
+  }
+
+  it("refuses one more game by hand or by import", async () => {
+    const full = { success: false, message: "action.libraryFull" };
+    const previous = { success: false, message: "" };
+
+    expect(await addGameAction(previous, addForm("collection"))).toEqual(full);
+    expect(
+      await importBggCsvAction(
+        previous,
+        csvForm(`${csvHeader}\nAzul,13,1,2,4,30,45,2017,1.8,7.7,8,3`),
+      ),
+    ).toEqual(full);
+    await expect(
+      importUserDataDocument(
+        "owner",
+        userDataDocumentSchema.parse({
+          ...(await getUserDataDocument("owner")),
+          items: (await getOtherGame()).items,
+        }),
+      ),
+    ).rejects.toThrow(LibraryFullError);
+    expect(await countOwned()).toBe(maxPortableItems);
+  });
+
+  /**
+   * Exports an account that holds the one game the full account lacks.
+   *
+   * @returns The other account's portable document.
+   */
+  async function getOtherGame() {
+    await testDb.insert(collectionItems).values({ gameId, userId: "other" });
+    return getUserDataDocument("other");
+  }
+
+  it("still accepts a game once another is removed", async () => {
+    const [entry] = await testDb
+      .select({ id: collectionItems.id })
+      .from(collectionItems)
+      .limit(1);
+    const form = new FormData();
+    form.set("itemId", entry?.id ?? "");
+    const removed = await removeGameAction(form);
+    if (!removed) throw new Error("The game was not removed.");
+
+    const added = await addGameAction(
+      { success: false, message: "" },
+      addForm("collection"),
+    );
+    expect(added.success).toBe(true);
+    await expect(restoreGameAction(removed)).rejects.toThrow(LibraryFullError);
+    expect(await countOwned()).toBe(maxPortableItems);
+  });
+});
 
 describe("collection persistence and ownership", () => {
   it("preserves a purchase made while a wishlist add is waiting for metadata", async () => {

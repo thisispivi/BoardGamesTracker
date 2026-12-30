@@ -114,4 +114,23 @@ describe("useLibraryPages", () => {
     });
     expect(loadPage).toHaveBeenCalledOnce();
   });
+
+  it("retries a failed refresh even when the filters did not change", async () => {
+    const loadPage = vi
+      .fn<LibraryPageLoader>()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(page(["Azul, played"], 1, 1));
+    const { rerender, result } = renderPages(page(["Azul"], 1, 1), loadPage);
+    rerender({ firstPage: page(["Azul"], 1, 1) });
+    await waitFor(() => expect(result.current.hasFailed).toBe(true));
+
+    act(() => result.current.retry());
+
+    await waitFor(() =>
+      expect(result.current.page.games.map((game) => game.name)).toEqual([
+        "Azul, played",
+      ]),
+    );
+    expect(result.current.hasFailed).toBe(false);
+  });
 });

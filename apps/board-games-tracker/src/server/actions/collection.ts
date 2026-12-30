@@ -15,6 +15,7 @@ import {
   type GameSelection,
   itemIdSchema,
   libraryDestinationSchema,
+  maxPortableItems,
   newEntryPurchaseSchema,
   purchaseCollectionItemSchema,
   type RemovedLibraryItem,
@@ -25,6 +26,10 @@ import { writeAuditEvent } from "@/server/audit";
 import { scrapeBggMetadata } from "@/server/bgg/scrape";
 import { bggGameColumns } from "@/server/catalog/bggGameColumns";
 import { ensureCatalogGames } from "@/server/catalog/ensureGames";
+import {
+  LibraryFullError,
+  requireLibraryRoom,
+} from "@/server/collection/capacity";
 import { db } from "@/server/db";
 import { collectionItems, gameImages, games } from "@/server/db/schema";
 import { verifySelectionToken } from "@/server/discovery/selectionToken";
@@ -110,6 +115,31 @@ async function readBggCollectionCsv(file: File): Promise<BggCsvImport | null> {
 }
 
 /**
+ * Saves library changes, turning a full library into a null result.
+ *
+ * @param userId - Account whose library grows.
+ * @param save - Insert that runs before the size is checked.
+ * @returns What was saved, or null when nothing was because the library is full.
+ */
+async function saveWithinLimit<TResult>(
+  userId: string,
+  save: (
+    transaction: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  ) => Promise<TResult>,
+): Promise<TResult | null> {
+  try {
+    return await db.transaction(async (transaction) => {
+      const saved = await save(transaction);
+      await requireLibraryRoom(transaction, userId);
+      return saved;
+    });
+  } catch (error) {
+    if (error instanceof LibraryFullError) return null;
+    throw error;
+  }
+}
+
+/**
  * Imports owned games from a bounded official BoardGameGeek CSV export.
  *
  * The games catalog is shared by every account, so a game missing from it is
@@ -170,47 +200,56 @@ export async function importBggCsvAction(
   const bggIds = imported.games.map((game) => game.bggId);
   const covers = await ensureCatalogGames(bggIds);
   const now = new Date();
-  const importedCount = await db.transaction(async (transaction) => {
-    const savedGames = await transaction
-      .select({ bggId: games.bggId, id: games.id })
-      .from(games)
-      .where(inArray(games.bggId, bggIds));
-    const ids = new Map(savedGames.map((game) => [game.bggId, game.id]));
-    const items = imported.games.flatMap((game) => {
-      const gameId = ids.get(game.bggId);
-      return gameId === undefined
-        ? []
-        : [
-            {
-              userId: session.user.id,
-              gameId,
-              hasPlayed: game.hasPlayed,
-              owned: true,
-              wishlist: false,
-              personalRating: game.personalRating,
-              notes: game.notes,
-              updatedAt: now,
-            },
-          ];
-    });
-    if (items.length === 0) return 0;
-
-    await transaction
-      .insert(collectionItems)
-      .values(items)
-      .onConflictDoUpdate({
-        target: [collectionItems.userId, collectionItems.gameId],
-        set: {
-          owned: true,
-          wishlist: false,
-          hasPlayed: sql`${collectionItems.hasPlayed} or excluded.has_played`,
-          personalRating: sql`coalesce(excluded.personal_rating, ${collectionItems.personalRating})`,
-          notes: sql`case when excluded.notes = '' then ${collectionItems.notes} else excluded.notes end`,
-          updatedAt: now,
-        },
+  const importedCount = await saveWithinLimit(
+    session.user.id,
+    async (transaction) => {
+      const savedGames = await transaction
+        .select({ bggId: games.bggId, id: games.id })
+        .from(games)
+        .where(inArray(games.bggId, bggIds));
+      const ids = new Map(savedGames.map((game) => [game.bggId, game.id]));
+      const items = imported.games.flatMap((game) => {
+        const gameId = ids.get(game.bggId);
+        return gameId === undefined
+          ? []
+          : [
+              {
+                userId: session.user.id,
+                gameId,
+                hasPlayed: game.hasPlayed,
+                owned: true,
+                wishlist: false,
+                personalRating: game.personalRating,
+                notes: game.notes,
+                updatedAt: now,
+              },
+            ];
       });
-    return items.length;
-  });
+      if (items.length === 0) return 0;
+
+      await transaction
+        .insert(collectionItems)
+        .values(items)
+        .onConflictDoUpdate({
+          target: [collectionItems.userId, collectionItems.gameId],
+          set: {
+            owned: true,
+            wishlist: false,
+            hasPlayed: sql`${collectionItems.hasPlayed} or excluded.has_played`,
+            personalRating: sql`coalesce(excluded.personal_rating, ${collectionItems.personalRating})`,
+            notes: sql`case when excluded.notes = '' then ${collectionItems.notes} else excluded.notes end`,
+            updatedAt: now,
+          },
+        });
+      return items.length;
+    },
+  );
+  if (importedCount === null) {
+    return {
+      success: false,
+      message: t("action.libraryFull", { count: maxPortableItems }),
+    };
+  }
 
   const notFound = imported.games.length - importedCount;
   await writeAuditEvent({
@@ -315,29 +354,37 @@ export async function addGameAction(
         ).get(selection.bggId),
       );
   const isWishlist = destination.data === "wishlist";
-  const [savedItem] = await db
-    .insert(collectionItems)
-    .values({
-      userId: session.user.id,
-      gameId: savedGame.id,
-      moneySpent: isWishlist ? 0 : details.data.moneySpent,
-      gifted: isWishlist ? false : details.data.gifted,
-      owned: !isWishlist,
-      wishlist: isWishlist,
-    })
-    .onConflictDoUpdate({
-      target: [collectionItems.userId, collectionItems.gameId],
-      set: {
+  const savedItems = await saveWithinLimit(session.user.id, (transaction) =>
+    transaction
+      .insert(collectionItems)
+      .values({
+        userId: session.user.id,
+        gameId: savedGame.id,
         moneySpent: isWishlist ? 0 : details.data.moneySpent,
         gifted: isWishlist ? false : details.data.gifted,
         owned: !isWishlist,
         wishlist: isWishlist,
-        updatedAt: new Date(),
-      },
-      setWhere: eq(collectionItems.owned, false),
-    })
-    .returning({ id: collectionItems.id });
-  if (!savedItem) {
+      })
+      .onConflictDoUpdate({
+        target: [collectionItems.userId, collectionItems.gameId],
+        set: {
+          moneySpent: isWishlist ? 0 : details.data.moneySpent,
+          gifted: isWishlist ? false : details.data.gifted,
+          owned: !isWishlist,
+          wishlist: isWishlist,
+          updatedAt: new Date(),
+        },
+        setWhere: eq(collectionItems.owned, false),
+      })
+      .returning({ id: collectionItems.id }),
+  );
+  if (!savedItems) {
+    return {
+      success: false,
+      message: t("action.libraryFull", { count: maxPortableItems }),
+    };
+  }
+  if (savedItems.length === 0) {
     return { success: false, message: t("action.alreadyOwned") };
   }
   await writeAuditEvent({
@@ -462,15 +509,18 @@ export async function restoreGameAction(
   ) {
     throw new Error("Too many games were restored.");
   }
-  await db
-    .insert(collectionItems)
-    .values({
-      ...restored,
-      id: crypto.randomUUID(),
-      userId: session.user.id,
-      wishlist: !restored.owned,
-    })
-    .onConflictDoNothing();
+  const saved = await saveWithinLimit(session.user.id, (transaction) =>
+    transaction
+      .insert(collectionItems)
+      .values({
+        ...restored,
+        id: crypto.randomUUID(),
+        userId: session.user.id,
+        wishlist: !restored.owned,
+      })
+      .onConflictDoNothing(),
+  );
+  if (!saved) throw new LibraryFullError();
   revalidateLibraryRoutes();
 }
 

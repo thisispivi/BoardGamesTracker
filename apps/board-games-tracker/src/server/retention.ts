@@ -1,7 +1,7 @@
 import "server-only";
 
 import * as Sentry from "@sentry/nextjs";
-import { and, eq, lt, notExists, or } from "drizzle-orm";
+import { and, eq, lt, notExists, or, sql } from "drizzle-orm";
 
 import { env } from "@/env";
 import { db } from "@/server/db";
@@ -11,6 +11,7 @@ import {
   gameImages,
   games,
   session,
+  user,
 } from "@/server/db/schema";
 import { log } from "@/server/logger";
 
@@ -55,19 +56,25 @@ export async function deleteExpiredRecords(): Promise<void> {
         ),
       ),
     );
-  await db
-    .delete(gameImages)
-    .where(
-      and(
-        lt(gameImages.createdAt, unusedBefore),
-        notExists(
-          db
-            .select({ id: games.id })
-            .from(games)
-            .where(eq(games.imageChecksum, gameImages.checksum)),
-        ),
+  await db.delete(gameImages).where(
+    and(
+      lt(gameImages.createdAt, unusedBefore),
+      notExists(
+        db
+          .select({ id: games.id })
+          .from(games)
+          .where(eq(games.imageChecksum, gameImages.checksum)),
       ),
-    );
+      notExists(
+        db
+          .select({ id: user.id })
+          .from(user)
+          .where(
+            eq(user.image, sql`'/api/game-images/' || ${gameImages.checksum}`),
+          ),
+      ),
+    ),
+  );
 }
 
 /**

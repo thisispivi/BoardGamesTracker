@@ -1,9 +1,47 @@
+import { crc32, deflateRawSync } from "node:zlib";
+
 import ExcelJS from "exceljs";
 import { describe, expect, it, vi } from "vitest";
 
 import { validateWorkbookArchive } from "@/server/userData/workbookArchive";
 
 vi.mock("server-only", () => ({}));
+
+/**
+ * Builds a ZIP archive holding one compressed file.
+ *
+ * @param name - File name inside the archive.
+ * @param content - File text.
+ * @returns The archive bytes.
+ */
+function zipOf(name: string, content: string): Buffer {
+  const data = deflateRawSync(content);
+  const fields = Buffer.alloc(26);
+  fields.writeUInt16LE(20, 0);
+  fields.writeUInt16LE(8, 4);
+  fields.writeUInt32LE(crc32(content), 10);
+  fields.writeUInt32LE(data.length, 14);
+  fields.writeUInt32LE(content.length, 18);
+  fields.writeUInt16LE(name.length, 22);
+  const local = Buffer.concat([
+    Buffer.from("PK\x03\x04"),
+    fields,
+    Buffer.from(name),
+    data,
+  ]);
+  const central = Buffer.concat([
+    Buffer.from("PK\x01\x02\x14\x00"),
+    fields,
+    Buffer.alloc(14),
+    Buffer.from(name),
+  ]);
+  const end = Buffer.alloc(18);
+  end.writeUInt16LE(1, 4);
+  end.writeUInt16LE(1, 6);
+  end.writeUInt32LE(central.length, 8);
+  end.writeUInt32LE(local.length, 12);
+  return Buffer.concat([local, central, Buffer.from("PK\x05\x06"), end]);
+}
 
 describe("workbook archive limits", () => {
   it("accepts a normal compressed workbook", async () => {
@@ -38,14 +76,13 @@ describe("workbook archive limits", () => {
     );
   });
 
-  it("rejects a name that covers far more cells than an export", async () => {
-    const workbook = new ExcelJS.Workbook();
-    workbook.addWorksheet("Games").addRow(["Catan"]);
-    workbook.definedNames.add("Games!$A$1:$Z$12000", "everything");
+  it("rejects far more cells than an export holds", async () => {
+    const sheet = "xl/worksheets/sheet1.xml";
     await expect(
-      validateWorkbookArchive(
-        new Uint8Array(await workbook.xlsx.writeBuffer()),
-      ),
-    ).rejects.toThrow("names are too large");
+      validateWorkbookArchive(zipOf(sheet, "<c/>".repeat(1_000))),
+    ).resolves.toBeUndefined();
+    await expect(
+      validateWorkbookArchive(zipOf(sheet, "<c/>".repeat(2_000_001))),
+    ).rejects.toThrow("Too many workbook cells");
   });
 });

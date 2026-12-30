@@ -10,6 +10,7 @@ import {
   userDataFormatSchema,
 } from "@/core";
 import { writeAuditEvent } from "@/server/audit";
+import { LibraryFullError } from "@/server/collection/capacity";
 import { log } from "@/server/logger";
 import { revalidateAccountRoutes } from "@/server/revalidate";
 import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
@@ -189,6 +190,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     revalidateAccountRoutes();
     return NextResponse.json({ success: true, ...counts });
   } catch (error) {
+    if (error instanceof LibraryFullError) {
+      return NextResponse.json({ error: "library_full" }, { status: 409 });
+    }
     Sentry.captureException(error);
     log("error", "user_data_import_failed", { actorId: session.user.id });
     return NextResponse.json({ error: "import_failed" }, { status: 500 });

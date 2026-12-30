@@ -10,6 +10,7 @@ vi.mock("@/env", () => ({ env: { AUDIT_RETENTION_DAYS: 180 } }));
 import {
   auditLogs,
   collectionItems,
+  gameImages,
   games,
   session,
   user,
@@ -24,6 +25,7 @@ beforeEach(async () => {
   await testDb.delete(auditLogs);
   await testDb.delete(user);
   await testDb.delete(games);
+  await testDb.delete(gameImages);
 });
 
 describe("deleteExpiredRecords", () => {
@@ -109,5 +111,31 @@ describe("deleteExpiredRecords", () => {
 
     const kept = await testDb.select({ name: games.name }).from(games);
     expect(kept.map((game) => game.name).toSorted()).toEqual(["New", "Owned"]);
+  });
+
+  it("keeps an unused cover while an account shows it as its picture", async () => {
+    const [shown, unused] = ["a".repeat(64), "b".repeat(64)];
+    await testDb.insert(user).values({
+      email: "owner@example.com",
+      id: "owner",
+      image: `/api/game-images/${shown}`,
+      name: "Owner",
+    });
+    await testDb.insert(gameImages).values(
+      [shown, unused].map((checksum) => ({
+        checksum,
+        createdAt: new Date(Date.now() - 31 * dayMs),
+        data: Buffer.from("cover"),
+        mimeType: "image/png",
+        size: 5,
+        sourceUrl: `https://cf.geekdo-images.com/${checksum}.png`,
+      })),
+    );
+
+    await deleteExpiredRecords();
+
+    expect(
+      await testDb.select({ checksum: gameImages.checksum }).from(gameImages),
+    ).toEqual([{ checksum: shown }]);
   });
 });

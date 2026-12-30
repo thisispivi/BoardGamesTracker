@@ -94,13 +94,15 @@ export function UserDataCard(): ReactNode {
         toast.error(
           error === "too_large"
             ? t("tooLarge")
-            : error === "too_many_requests"
-              ? t("tooMany")
-              : error === "unsupported_format"
-                ? t("unsupported")
-                : error === "import_failed" || response.status >= 500
-                  ? t("serverError")
-                  : t("invalid"),
+            : error === "library_full"
+              ? t("libraryFull", { count: maxPortableItems })
+              : error === "too_many_requests"
+                ? t("tooMany")
+                : error === "unsupported_format"
+                  ? t("unsupported")
+                  : error === "import_failed" || response.status >= 500
+                    ? t("serverError")
+                    : t("invalid"),
         );
         return;
       }
