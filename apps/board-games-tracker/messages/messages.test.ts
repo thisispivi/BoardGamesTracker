@@ -36,7 +36,7 @@ function flattenMessages(
 function messageArguments(message: string): string[] {
   return [
     ...new Set(
-      [...message.matchAll(/\{([A-Za-z][\w]*)\s*(?:,|\})/g)].flatMap((match) =>
+      [...message.matchAll(/\{([A-Z]\w*)\s*(?:,|\})/gi)].flatMap((match) =>
         match[1] ? [match[1]] : [],
       ),
     ),

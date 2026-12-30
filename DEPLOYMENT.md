@@ -94,21 +94,31 @@ The database lives in a named volume and needs no change.
 
 ## Restore a backup
 
-1. Stop the app:
+The current database is deleted first, so a backup from an older version
+restores as well. Replace the file name with yours, and the user, database and
+folder if you changed `POSTGRES_USER`, `POSTGRES_DB` or `BACKUP_DIRECTORY`.
+
+1. Stop the app and save the current data:
 
    ```bash
    docker compose stop app
+   docker compose exec -T database pg_dump --format=custom -U board_games_tracker board_games_tracker > backups/before-restore.dump
    ```
 
-2. Restore a dump over the current database. Replace the file name with yours,
-   and the user, database and folder if you changed `POSTGRES_USER`,
-   `POSTGRES_DB` or `BACKUP_DIRECTORY`:
+2. Replace the database with an empty one:
 
    ```bash
-   docker compose exec -T database pg_restore --clean --if-exists --no-owner -U board_games_tracker -d board_games_tracker < backups/board-games-tracker-20260911T020000Z.dump
+   docker compose exec -T database dropdb --force -U board_games_tracker --maintenance-db postgres board_games_tracker
+   docker compose exec -T database createdb -U board_games_tracker --maintenance-db postgres board_games_tracker
    ```
 
-3. Start the app:
+3. Restore the backup. The command stops at the first error:
+
+   ```bash
+   docker compose exec -T database pg_restore --no-owner --exit-on-error -U board_games_tracker -d board_games_tracker < backups/board-games-tracker-20260911T020000Z.dump
+   ```
+
+4. Start the app, which also updates the database to its version:
 
    ```bash
    docker compose start app

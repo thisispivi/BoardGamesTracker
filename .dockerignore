@@ -18,6 +18,7 @@ docs
 **/backups
 **/*.log
 **/*.tsbuildinfo
+apps/board-games-tracker/e2e
 apps/board-games-tracker/demo/.next
 apps/board-games-tracker/demo/out
 apps/board-games-tracker/demo/public

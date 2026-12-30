@@ -79,7 +79,7 @@ beforeAll(async () => {
       password: "test-password-long-enough",
     }),
   );
-  expect(response.status).toBe(200);
+  if (!response.ok) throw new Error(`Sign-up failed: ${response.status}`);
   cookie = response.headers
     .getSetCookie()
     .map((value) => value.split(";")[0])

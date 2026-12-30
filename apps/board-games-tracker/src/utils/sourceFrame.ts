@@ -23,7 +23,7 @@ export function toSourceFrame(frame: StackFrame): StackFrame {
   if (!origin || !("fileName" in origin)) {
     return frame;
   }
-  const filename = origin.fileName.replace(/^(\.\.\/)+/, "");
+  const filename = origin.fileName.replace(/^(?:\.\.\/)+/, "");
   return {
     ...frame,
     filename,

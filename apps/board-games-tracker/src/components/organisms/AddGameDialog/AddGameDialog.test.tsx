@@ -55,8 +55,7 @@ describe("AddGameDialog", () => {
     await act(async () => void vi.advanceTimersByTime(599));
     expect(fetchMock).not.toHaveBeenCalled();
     await act(async () => void vi.advanceTimersByTime(1));
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       "/api/games/search?q=Win",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );

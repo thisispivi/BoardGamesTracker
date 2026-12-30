@@ -7,3 +7,5 @@ out
 build
 pnpm-lock.yaml
 backups
+e2e/.auth
+e2e/.results

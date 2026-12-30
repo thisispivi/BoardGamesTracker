@@ -140,8 +140,7 @@ describe("AdminGamesPanel", () => {
     await act(async () => {
       vi.advanceTimersByTime(1);
     });
-    expect(getAdminGamesPageAction).toHaveBeenCalledOnce();
-    expect(getAdminGamesPageAction).toHaveBeenCalledWith(1, "Root");
+    expect(getAdminGamesPageAction).toHaveBeenCalledExactlyOnceWith(1, "Root");
   });
 
   it("refreshes the whole catalog batch by batch only after confirmation", async () => {
