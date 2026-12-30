@@ -35,6 +35,7 @@ describe("readSignedSessionToken", () => {
     ["a signature from another secret", sign("session-token", "other-secret")],
     ["a signature over another token", `other${signed}`],
     ["an empty token", sign("", secret)],
+    ["a token signed for another purpose", sign("selection.payload", secret)],
     ["a signature with a trailing character", `${signed}!`],
     ["a signature with extra padding", `${signed}=`],
     ["a signature without its padding", signed.slice(0, -1)],

@@ -65,7 +65,7 @@ async function upsertGame(
     imageChecksum: image?.checksum ?? null,
     ...(metadata && bggGameColumns(metadata)),
     yearPublished: metadata?.yearPublished ?? selection.yearPublished,
-    isExpansion: (metadata?.isExpansion ?? false) || selection.isExpansion,
+    isExpansion: metadata?.isExpansion ?? selection.isExpansion,
     updatedAt: new Date(),
   };
   const record = await db.transaction(async (transaction) => {
@@ -130,7 +130,7 @@ export async function importBggCsvAction(
   const t = await getTranslations();
   if (
     !consumeRateLimit(
-      `importCsv:${session.user.id}`,
+      `collectionImport:${session.user.id}`,
       rateLimits.collectionImport,
     )
   ) {
@@ -461,8 +461,9 @@ export async function removeGameAction(
  * Puts back an entry the account has just removed, exactly as it was.
  *
  * The entry comes back from the browser, so it is validated again and always
- * saved under the signed-in account. An entry added again in the meantime is
- * left alone.
+ * saved under the signed-in account and a new identifier: a caller choosing the
+ * identifier could occupy one another account is about to restore. An entry
+ * added again in the meantime is left alone.
  *
  * @param item - Entry returned by `removeGameAction`.
  * @returns A promise that resolves once the library routes are invalidated.
@@ -481,6 +482,7 @@ export async function restoreGameAction(
     .insert(collectionItems)
     .values({
       ...restored,
+      id: crypto.randomUUID(),
       userId: session.user.id,
       wishlist: !restored.owned,
     })

@@ -30,6 +30,7 @@ export const roleSchema = z.enum(["user", "admin"]);
 export const passwordResetTokenSchema = z.object({
   binding: z.string().min(1).max(64),
   expiresAt: z.number().int().positive(),
+  issuerId: z.string().min(1).max(255),
   userId: z.string().min(1).max(255),
 });
 

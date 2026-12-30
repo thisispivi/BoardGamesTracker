@@ -13,22 +13,55 @@ import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { z } from "zod";
 
-import { passwordLengthRange } from "@/core";
+import {
+  accountNameLengthRange,
+  passwordLengthRange,
+  profileImageSchema,
+} from "@/core";
 import { env } from "@/env";
 import { clearAuditAddresses, writeAuditEvent } from "@/server/audit";
+import { revokeEmailedResetLinks } from "@/server/auth/resetLinks";
 import { isBootstrapRequired } from "@/server/bootstrap";
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
 import { sendAuthActionMail } from "@/server/mail/authMail";
 import { isMailConfigured } from "@/server/mail/config";
 import { isCurrentlyBanned } from "@/server/security/ban";
-import { trustedProxies } from "@/server/security/clientIp";
+import { clientIpHeader } from "@/server/security/clientIp";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
 
 const bannedUserMessage = "This account has been suspended.";
 const mailEnabled = isMailConfigured();
-const credentialsBodySchema = z.object({ email: z.string().max(320) });
+const credentialsBodySchema = z.object({
+  email: z.string().max(320).trim().pipe(z.email()),
+});
+const profileFieldsSchema = z.object({
+  image: profileImageSchema.nullish(),
+  name: z
+    .string()
+    .trim()
+    .min(accountNameLengthRange.min)
+    .max(accountNameLengthRange.max)
+    .optional(),
+});
+
+/**
+ * Refuses a display name or picture address the account may not hold.
+ *
+ * Better Auth stores any string for both, and every session lookup reads them
+ * back, so an unbounded value would slow the whole installation down.
+ *
+ * @param fields - Account fields about to be written.
+ */
+function requireValidProfile(fields: unknown): void {
+  if (!profileFieldsSchema.safeParse(fields).success) {
+    throw APIError.from("BAD_REQUEST", {
+      code: "INVALID_PROFILE",
+      message: "The name or picture is not valid.",
+    });
+  }
+}
 
 /**
  * Reports whether an address is the configured `ADMIN_EMAIL`.
@@ -96,6 +129,7 @@ export const auth = betterAuth({
           }: {
             user: { email: string; id: string };
           }) => {
+            await revokeEmailedResetLinks(user.id);
             if (!isConfiguredAdmin(user.email)) return;
             const [promoted] = await db
               .update(schema.user)
@@ -151,15 +185,23 @@ export const auth = betterAuth({
               url: string;
             },
             request?: Request,
-          ) =>
-            sendAuthActionMail({
+          ) => {
+            if (
+              !consumeRateLimit(
+                `verificationMail:${user.email.toLowerCase()}`,
+                rateLimits.verificationMail,
+              )
+            ) {
+              return;
+            }
+            await sendAuthActionMail({
               kind: "verification",
-              name: user.name,
               recipient: user.email,
               userId: user.id,
               url,
               ...(request === undefined ? {} : { request }),
-            }),
+            });
+          },
         },
       }
     : {}),
@@ -259,7 +301,7 @@ export const auth = betterAuth({
       handler: (promise) => after(() => promise),
     },
     cookiePrefix: "board_games_tracker",
-    ipAddress: { trustedProxies },
+    ipAddress: { ipAddressHeaders: [clientIpHeader] },
     useSecureCookies: env.NODE_ENV === "production",
     defaultCookieAttributes: {
       httpOnly: true,
@@ -280,6 +322,9 @@ export const auth = betterAuth({
         const body = credentialsBodySchema.safeParse(ctx.body);
         await requireOpenRegistration(body.success ? body.data.email : "");
       }
+      if (ctx.path === "/sign-up/email" || ctx.path === "/update-user") {
+        requireValidProfile(ctx.body);
+      }
       if (ctx.path === "/sign-in/email") {
         const body = credentialsBodySchema.safeParse(ctx.body);
         if (
@@ -298,7 +343,17 @@ export const auth = betterAuth({
       const active = await getSessionFromCtx(ctx, {
         disableCookieCache: true,
       }).catch(() => null);
-      if (!active?.user || !isCurrentlyBanned(active.user)) {
+      if (!active?.user) return;
+      if (!isCurrentlyBanned(active.user)) {
+        if (ctx.path === "/change-email" && !active.user.emailVerified) {
+          throw APIError.from("FORBIDDEN", {
+            code: "EMAIL_NOT_VERIFIED",
+            message: "Verify the current address before changing it.",
+          });
+        }
+        if (ctx.path === "/change-password") {
+          await revokeEmailedResetLinks(active.user.id);
+        }
         return;
       }
 
@@ -324,6 +379,11 @@ export const auth = betterAuth({
               role: bootstrapRequired ? "admin" : "user",
             },
           };
+        },
+      },
+      update: {
+        after: async (updated) => {
+          await revokeEmailedResetLinks(updated.id);
         },
       },
     },

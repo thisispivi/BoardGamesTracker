@@ -11,6 +11,10 @@ import {
   maxNotesLength,
   maxRating,
 } from "@/core";
+import { boundedColumns } from "@/utils/csvColumns";
+
+/** Most rows one BoardGameGeek export may hold. */
+const maxImportedRows = 2_000;
 
 const requiredColumns = ["objectname", "objectid", "own", "rating"] as const;
 
@@ -85,11 +89,12 @@ export function parseBggCollectionCsv(csv: string): BggCsvImport {
   const records = z
     .array(z.unknown())
     .min(1)
-    .max(2_000)
+    .max(maxImportedRows)
     .parse(
       parse(csv, {
         bom: true,
-        columns: true,
+        columns: boundedColumns,
+        to: maxImportedRows + 1,
         max_record_size: 20_000,
         relax_column_count: false,
         skip_empty_lines: true,

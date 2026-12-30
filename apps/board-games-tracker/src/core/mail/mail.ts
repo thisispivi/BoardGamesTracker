@@ -13,7 +13,7 @@ export type TransactionalMailInput = {
   appUrl: string;
   kind: TransactionalMailKind;
   locale: AppLocale;
-  name: string;
+  name?: string;
   newEmail?: string;
   theme: ThemePreference;
 };

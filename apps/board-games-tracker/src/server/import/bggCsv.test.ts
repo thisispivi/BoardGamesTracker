@@ -69,6 +69,31 @@ describe("parseBggCollectionCsv", () => {
     expect(result).toEqual({ games: [], invalid: 0, skipped: 1 });
   });
 
+  it("accepts 2,000 rows and rejects one more", () => {
+    /**
+     * Builds an export with the given number of owned games.
+     *
+     * @param rows - Rows below the header.
+     * @returns The CSV text.
+     */
+    function csvOf(rows: number): string {
+      return [
+        "objectname,objectid,own,rating",
+        ...Array.from({ length: rows }, (_, index) => `Game,${index + 1},1,0`),
+      ].join("\n");
+    }
+
+    expect(parseBggCollectionCsv(csvOf(2_000)).games).toHaveLength(2_000);
+    expect(() => parseBggCollectionCsv(csvOf(2_001))).toThrow();
+  });
+
+  it("rejects a header with more columns than any export has", () => {
+    const names = Array.from({ length: 201 }, (_, index) => `c${index}`);
+    expect(() =>
+      parseBggCollectionCsv(`${names.join(",")}\n${names.join(",")}`),
+    ).toThrow("too many columns");
+  });
+
   it("rejects an unrelated CSV", () => {
     expect(() => parseBggCollectionCsv("name,id\nExample,1")).toThrow(
       "not a supported BoardGameGeek collection export",

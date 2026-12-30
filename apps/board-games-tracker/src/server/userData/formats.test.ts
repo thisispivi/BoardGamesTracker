@@ -251,6 +251,23 @@ describe("portable user data formats", () => {
     ).rejects.toThrow("missing a required column");
   });
 
+  it("rejects a CSV over the item limit instead of dropping the rest", async () => {
+    const [item] = document.items;
+    if (!item) throw new Error("The fixture has no items.");
+    const csv = await serializeUserData(
+      {
+        ...document,
+        items: Array.from({ length: maxPortableItems + 5 }, (_, index) => ({
+          ...item,
+          bggId: index + 1,
+        })),
+      },
+      "csv",
+    );
+
+    await expect(parseUserData(csv, "csv")).rejects.toThrow("too_big");
+  });
+
   it.each(["json", "csv", "xlsx", "sql"] as const)(
     "restores a library at the item limit from %s",
     async (format) => {

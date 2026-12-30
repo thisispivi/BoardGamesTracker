@@ -103,6 +103,23 @@ describe("groupCollection", () => {
     ]);
   });
 
+  it("groups a very large unlinked library without stalling", () => {
+    const games = Array.from({ length: 5_000 }, (_, index) =>
+      collectionGame({
+        bggId: index + 1,
+        expandsBggIds: [],
+        expansionBggIds: [],
+        id: `game-${index}`,
+        isExpansion: index % 2 === 1,
+        name: `Unrelated title number ${index} ${"filler ".repeat(12)}`,
+      }),
+    );
+    const started = performance.now();
+
+    expect(groupCollection(games).groups).toHaveLength(2_500);
+    expect(performance.now() - started).toBeLessThan(5_000);
+  });
+
   it("retains normalized title matching when BGG links are unavailable", () => {
     const base = collectionGame({
       bggId: 92_009,

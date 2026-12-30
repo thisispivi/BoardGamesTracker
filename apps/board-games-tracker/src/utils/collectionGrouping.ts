@@ -9,6 +9,14 @@ type CollectionGroup = {
   expansions: LibraryGame[];
 };
 
+/**
+ * Title comparisons one grouping may spend.
+ *
+ * One takes 20 to 170 microseconds on the server's only thread, so this holds a
+ * grouping to about two seconds at worst.
+ */
+const maxFuzzyComparisons = 10_000;
+
 /** Collection groups and expansions without an owned, resolvable parent. */
 type GroupedCollection = {
   groups: CollectionGroup[];
@@ -32,7 +40,32 @@ function tokenOverlap(left: string, right: string): number {
 }
 
 /**
+ * Finds the base game whose whole title starts an expansion's title.
+ *
+ * @param expansionName - Normalized expansion title.
+ * @param baseByName - Base games keyed by normalized title.
+ * @returns The base game with the longest such title, when there is one.
+ */
+function longestTitlePrefix(
+  expansionName: string,
+  baseByName: ReadonlyMap<string, LibraryGame>,
+): LibraryGame | undefined {
+  for (
+    let end = expansionName.lastIndexOf(" ");
+    end > 0;
+    end = expansionName.lastIndexOf(" ", end - 1)
+  ) {
+    const base = baseByName.get(expansionName.slice(0, end));
+    if (base) return base;
+  }
+  return undefined;
+}
+
+/**
  * Associates expansions with an owned base game using BGG links before title matching.
+ *
+ * Approximate title matching compares every base game, so it runs last and only
+ * within a fixed budget; expansions left over stay ungrouped.
  *
  * @param games - The candidate games.
  * @returns Base-game groups and collection entries without a resolvable parent.
@@ -45,6 +78,15 @@ export function groupCollection(games: LibraryGame[]): GroupedCollection {
     game,
     normalizedName: normalizeSearchText(game.name),
   }));
+  const baseByExpansionId = new Map<number, LibraryGame>();
+  const baseByName = new Map<string, LibraryGame>();
+  for (const { game, normalizedName } of searchableBases) {
+    for (const bggId of game.expansionBggIds) {
+      if (!baseByExpansionId.has(bggId)) baseByExpansionId.set(bggId, game);
+    }
+    if (!baseByName.has(normalizedName)) baseByName.set(normalizedName, game);
+  }
+  let remainingComparisons = maxFuzzyComparisons;
   const fuzzyBases = new Fuse(searchableBases, {
     keys: ["normalizedName"],
     threshold: 0.58,
@@ -58,25 +100,20 @@ export function groupCollection(games: LibraryGame[]): GroupedCollection {
     const linkedParent = expansion.expandsBggIds
       .map((bggId) => baseGamesByBggId.get(bggId))
       .find((game) => game !== undefined);
-    const linkedFromBase = baseGames.find((base) =>
-      base.expansionBggIds.includes(expansion.bggId),
-    );
     const expansionName = normalizeSearchText(expansion.name);
-    const direct = searchableBases
-      .filter(({ normalizedName }) =>
-        expansionName.startsWith(`${normalizedName} `),
-      )
-      .sort(
-        (left, right) =>
-          right.normalizedName.length - left.normalizedName.length,
-      )[0];
-    const fuzzy = fuzzyBases
-      .search(expansionName, { limit: 3 })
-      .find(
-        (result) =>
-          tokenOverlap(expansionName, result.item.normalizedName) >= 0.5,
-      )?.item;
-    const base = linkedParent ?? linkedFromBase ?? direct?.game ?? fuzzy?.game;
+    let base =
+      linkedParent ??
+      baseByExpansionId.get(expansion.bggId) ??
+      longestTitlePrefix(expansionName, baseByName);
+    if (!base && remainingComparisons >= baseGames.length) {
+      remainingComparisons -= baseGames.length;
+      base = fuzzyBases
+        .search(expansionName, { limit: 3 })
+        .find(
+          (result) =>
+            tokenOverlap(expansionName, result.item.normalizedName) >= 0.5,
+        )?.item.game;
+    }
     if (!base) {
       ungrouped.push(expansion);
       continue;

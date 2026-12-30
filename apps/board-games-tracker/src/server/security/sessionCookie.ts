@@ -10,6 +10,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * lookup, so a client cannot invent cookie values to obtain fresh identities.
  * Only the exact canonical encoding is accepted: a lenient decoder would let
  * one valid cookie be rewritten into many distinct strings that all verify.
+ * Better Auth's tokens hold no dot, so one that does was signed for another
+ * purpose under the same secret and is refused.
  * It does not prove the session is still active.
  *
  * @param cookie - The decoded session cookie value presented by the caller.
@@ -26,6 +28,7 @@ export function readSignedSessionToken(
   }
 
   const token = cookie.slice(0, separator);
+  if (token.includes(".")) return null;
   const expected = Buffer.from(
     createHmac("sha256", secret).update(token).digest("base64"),
   );

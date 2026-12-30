@@ -590,6 +590,7 @@
   "mail": {
     "logoAlt": "Board Games Tracker",
     "greeting": "Hi {name},",
+    "greetingUnnamed": "Hello,",
     "fallback": "If the button does not work, copy this address into your browser:",
     "footer": "This email was sent automatically by Board Games Tracker.",
     "verification": {

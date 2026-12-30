@@ -106,15 +106,12 @@ describe("resetPasswordAction", () => {
     );
   });
 
-  it("spends the per-account allowance only on a token that verified", async () => {
+  it("spends an allowance only on a token that verified", async () => {
     verifyPasswordResetToken.mockResolvedValue(null);
 
     await resetPasswordAction({ message: "", success: false }, buildFormData());
 
-    expect(consumeRateLimit).not.toHaveBeenCalledWith(
-      expect.stringContaining("passwordReset:"),
-      expect.anything(),
-    );
+    expect(consumeRateLimit).not.toHaveBeenCalled();
   });
 
   it("reports an exhausted account allowance without changing credentials", async () => {

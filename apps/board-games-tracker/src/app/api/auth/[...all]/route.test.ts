@@ -49,6 +49,18 @@ describe("authentication POST routing", () => {
     expect(await locksSignup("/api/auth/sign-up/email/extra")).toBe(false);
   });
 
+  it("refuses an oversized body before Better Auth reads it", async () => {
+    post.mockClear();
+    const response = await POST(
+      new Request("https://example.test/api/auth/update-user", {
+        body: JSON.stringify({ name: "x".repeat(40_000) }),
+        method: "POST",
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it("forwards the original request to Better Auth", async () => {
     post.mockClear();
     const request = new Request("https://example.test/api/auth/sign-in/email", {

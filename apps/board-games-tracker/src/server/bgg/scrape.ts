@@ -20,6 +20,42 @@ const maxJsonLength = 2_000_000;
  */
 const metadataCache = new TtlCache<BggMetadata>(6 * 60 * 60 * 1000, 2_000);
 
+/** Games BoardGameGeek recently answered nothing for, so a replayed file is not asked again. */
+const missCache = new TtlCache<true>(10 * 60 * 1000, 5_000);
+
+/** Games fetched at once across every request the server handles. */
+const maxConcurrentGames = 8;
+
+/** Pause after BoardGameGeek's API refuses or throttles a request, in milliseconds. */
+const refusalPauseMs = 60_000;
+
+let activeGames = 0;
+let refusedUntil = 0;
+const waitingGames: (() => void)[] = [];
+
+/**
+ * Runs one game's requests once a shared slot is free.
+ *
+ * @param work - Requests to run for the game.
+ * @returns The outcome of the work.
+ */
+async function withGameSlot<TValue>(
+  work: () => Promise<TValue>,
+): Promise<TValue> {
+  if (activeGames >= maxConcurrentGames) {
+    await new Promise<void>((resolve) => waitingGames.push(resolve));
+  } else {
+    activeGames += 1;
+  }
+  try {
+    return await work();
+  } finally {
+    const next = waitingGames.shift();
+    if (next) next();
+    else activeGames -= 1;
+  }
+}
+
 /** Hosts a public BoardGameGeek page may redirect to and still be trusted. */
 const bggPageHosts = new Set(["boardgamegeek.com", "www.boardgamegeek.com"]);
 
@@ -110,6 +146,9 @@ async function fetchBggJson(url: string): Promise<unknown | null> {
     redirect: "error",
     signal: AbortSignal.timeout(12_000),
   });
+  if (response.status === 403 || response.status === 429) {
+    refusedUntil = Date.now() + refusalPauseMs;
+  }
   if (
     !response.ok ||
     !response.headers.get("content-type")?.includes("application/json")
@@ -144,10 +183,26 @@ async function scrapePage(bggId: number): Promise<BggMetadata | null> {
       () => null,
     ),
   ]);
-  return (
-    parseBggJsonResponses(itemResponse, dynamicResponse, bggId) ??
-    scrapeHtmlPage(bggId)
-  );
+  const metadata = parseBggJsonResponses(itemResponse, dynamicResponse, bggId);
+  if (metadata) return metadata;
+  return Date.now() < refusedUntil ? null : scrapeHtmlPage(bggId);
+}
+
+/**
+ * Loads one game and remembers the answer, including that there was none.
+ *
+ * A failed connection or a refusal says nothing about the game, so neither is
+ * remembered.
+ *
+ * @param bggId - The validated BoardGameGeek identifier.
+ * @returns Normalized public metadata, or null when BGG has none to give now.
+ */
+async function loadGame(bggId: number): Promise<BggMetadata | null> {
+  if (Date.now() < refusedUntil) return null;
+  const metadata = await scrapePage(bggId);
+  if (metadata) return metadataCache.set(String(bggId), metadata);
+  if (Date.now() >= refusedUntil) missCache.set(String(bggId), true);
+  return null;
 }
 
 /**
@@ -155,7 +210,8 @@ async function scrapePage(bggId: number): Promise<BggMetadata | null> {
  *
  * From `stopAt` on no further batch is started; the batch already running
  * finishes, bounded by its own request timeouts, and identifiers not reached
- * are simply absent from the result.
+ * are simply absent from the result. The same holds while BoardGameGeek refuses
+ * requests: asking on would only get the server's address blocked for longer.
  *
  * @param ids - BoardGameGeek identifiers needing metadata.
  * @param stopAt - Timestamp after which no new batch is started, in milliseconds.
@@ -174,24 +230,19 @@ export async function scrapeBggMetadata(
     const cached = metadataCache.get(String(id));
     if (cached) {
       metadata.set(id, cached);
-    } else {
+    } else if (!missCache.get(String(id))) {
       pending.push(id);
     }
   }
 
   for (let index = 0; index < pending.length; index += 4) {
-    if (Date.now() >= stopAt) break;
+    if (Date.now() >= stopAt || Date.now() < refusedUntil) break;
     const batch = pending.slice(index, index + 4);
     const results = await Promise.all(
-      batch.map((id) => scrapePage(id).catch(() => null)),
+      batch.map((id) => withGameSlot(() => loadGame(id)).catch(() => null)),
     );
     for (const result of results) {
-      if (result) {
-        metadata.set(
-          result.bggId,
-          metadataCache.set(String(result.bggId), result),
-        );
-      }
+      if (result) metadata.set(result.bggId, result);
     }
   }
   return metadata;

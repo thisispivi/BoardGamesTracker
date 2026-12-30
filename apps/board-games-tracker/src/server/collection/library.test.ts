@@ -5,6 +5,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/server/db", async () => ({
   db: (await import("@/test/database")).testDb,
 }));
+vi.mock("@/env", () => ({
+  env: { BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters" },
+}));
 
 import type { LibraryFilters, LibraryPageRequest } from "@/core";
 import { getLibraryPage } from "@/server/collection/library";

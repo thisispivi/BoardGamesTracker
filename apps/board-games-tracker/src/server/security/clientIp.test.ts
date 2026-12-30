@@ -5,17 +5,9 @@ vi.mock("@/env", () => ({
   env: { TRUSTED_PROXIES: "10.0.0.0/8, 192.168.1.1, fd00::/8" },
 }));
 
-import {
-  rateLimitNetwork,
-  resolveClientIp,
-  trustedProxies,
-} from "@/server/security/clientIp";
+import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
 
 describe("resolveClientIp", () => {
-  it("exposes the configured proxies to Better Auth", () => {
-    expect(trustedProxies).toEqual(["10.0.0.0/8", "192.168.1.1", "fd00::/8"]);
-  });
-
   it("ignores addresses a client prepends to the forwarding chain", () => {
     expect(resolveClientIp("1.1.1.1, 203.0.113.7, 10.1.2.3")).toBe(
       "203.0.113.7",

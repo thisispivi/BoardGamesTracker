@@ -13,6 +13,7 @@ import {
   type UserDataFormat,
 } from "@/core";
 import { validateWorkbookArchive } from "@/server/userData/workbookArchive";
+import { boundedColumns } from "@/utils/csvColumns";
 
 const gameHeaders = [
   "location",
@@ -55,7 +56,9 @@ const legacyGameHeaders = gameHeaders.slice(0, -3);
 type FlatGame = Partial<Record<(typeof gameHeaders)[number], string>>;
 
 /** Validates that a decoded tabular document is string-valued throughout. */
-const tabularRowsSchema = z.array(z.record(z.string(), z.string()));
+const tabularRowsSchema = z
+  .array(z.record(z.string(), z.string()))
+  .max(maxPortableItems + 1);
 
 /**
  * A decoded tabular row before `userDataDocumentSchema` validates it.
@@ -188,7 +191,8 @@ function parseCsv(text: string): unknown {
   const rows = tabularRowsSchema.parse(
     parse(text, {
       bom: true,
-      columns: true,
+      columns: boundedColumns,
+      to: maxPortableItems + 2,
       max_record_size: 100_000,
       relax_column_count: false,
       skip_empty_lines: true,
@@ -199,7 +203,6 @@ function parseCsv(text: string): unknown {
   if (
     !profile ||
     profiles.length !== 1 ||
-    rows.length > maxPortableItems + 1 ||
     rows.some(
       (row) => row.recordType !== "profile" && row.recordType !== "game",
     )

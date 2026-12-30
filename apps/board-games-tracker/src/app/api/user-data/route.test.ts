@@ -19,6 +19,7 @@ const {
   serializeUserData: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/env", () => ({ env: {} }));
 vi.mock("@/server/session", () => ({ getSession }));
 vi.mock("@/server/userData/data", () => ({
   getUserDataDocument,
@@ -110,7 +111,7 @@ describe("user-data upload boundary", () => {
     await POST(upload());
 
     expect(consumeRateLimit).toHaveBeenCalledWith(
-      "userDataImport:owner",
+      "collectionImport:owner",
       rateLimits.collectionImport,
     );
   });
@@ -178,7 +179,10 @@ describe("user-data export boundary", () => {
       { headers: { "sec-fetch-site": "cross-site" } },
     );
     expect((await GET(request)).status).toBe(403);
-    expect(consumeRateLimit).not.toHaveBeenCalled();
+    expect(consumeRateLimit).not.toHaveBeenCalledWith(
+      "userDataExport:owner",
+      expect.anything(),
+    );
     expect(getUserDataDocument).not.toHaveBeenCalled();
   });
 });

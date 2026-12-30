@@ -2,7 +2,7 @@
 
 import "server-only";
 
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, ne, or, sql } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 
 import {
@@ -128,6 +128,17 @@ export async function setCurrencyAction(formData: FormData): Promise<void> {
 }
 
 /**
+ * Spends one sharing change, or fails the action once too many were made.
+ *
+ * @param userId - Account changing what it shares.
+ */
+function requireSharingAllowance(userId: string): void {
+  if (!consumeRateLimit(`sharingChange:${userId}`, rateLimits.sharingChange)) {
+    throw new Error("Too many sharing changes.");
+  }
+}
+
+/**
  * Persists which libraries the signed-in user shares, and whether prices show.
  *
  * Unchecked checkboxes are absent from the payload, so every flag is read as an
@@ -147,10 +158,11 @@ export async function setSharingAction(formData: FormData): Promise<void> {
   if (!parsed.success) {
     return;
   }
+  requireSharingAllowance(session.user.id);
 
   const sharesAnything =
     parsed.data.shareCollection || parsed.data.shareWishlist;
-  await db
+  const [changed] = await db
     .update(user)
     .set({
       ...parsed.data,
@@ -159,14 +171,26 @@ export async function setSharingAction(formData: FormData): Promise<void> {
         : null,
       updatedAt: new Date(),
     })
-    .where(eq(user.id, session.user.id));
-  await writeAuditEvent({
-    actorId: session.user.id,
-    action: "settings.sharing_updated",
-    targetType: "user",
-    targetId: session.user.id,
-    metadata: parsed.data,
-  });
+    .where(
+      and(
+        eq(user.id, session.user.id),
+        or(
+          ne(user.shareCollection, parsed.data.shareCollection),
+          ne(user.sharePrices, parsed.data.sharePrices),
+          ne(user.shareWishlist, parsed.data.shareWishlist),
+        ),
+      ),
+    )
+    .returning({ id: user.id });
+  if (changed) {
+    await writeAuditEvent({
+      actorId: session.user.id,
+      action: "settings.sharing_updated",
+      targetType: "user",
+      targetId: session.user.id,
+      metadata: parsed.data,
+    });
+  }
   revalidateSettingsRoutes();
 }
 
@@ -231,6 +255,7 @@ export async function getShareTokenAction(): Promise<string | null> {
  */
 export async function regenerateShareTokenAction(): Promise<string | null> {
   const session = await requireUser();
+  requireSharingAllowance(session.user.id);
   const [updated] = await db
     .update(user)
     .set({ shareToken: createShareToken(), updatedAt: new Date() })

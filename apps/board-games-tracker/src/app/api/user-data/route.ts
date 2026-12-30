@@ -12,6 +12,7 @@ import {
 import { writeAuditEvent } from "@/server/audit";
 import { log } from "@/server/logger";
 import { revalidateAccountRoutes } from "@/server/revalidate";
+import { rateLimitNetwork, resolveClientIp } from "@/server/security/clientIp";
 import { hasTrustedOrigin } from "@/server/security/origin";
 import { consumeRateLimit } from "@/server/security/rateLimit";
 import { rateLimits } from "@/server/security/rateLimitPolicies";
@@ -31,6 +32,20 @@ import {
 } from "@/server/userData/formats";
 
 /**
+ * Spends one request of the caller's network, since the proxy skips this route.
+ *
+ * @param request - The incoming request.
+ * @returns Whether the network remains within its allowance.
+ */
+function hasNetworkAllowance(request: NextRequest): boolean {
+  const address = resolveClientIp(request.headers.get("x-forwarded-for"));
+  return consumeRateLimit(
+    `userData:${address ? rateLimitNetwork(address) : "unknown"}`,
+    rateLimits.userDataRequests,
+  );
+}
+
+/**
  * Exports only the signed-in user's portable application data.
  *
  * Only the application's own pages may start an export, so another site
@@ -42,6 +57,9 @@ import {
  * @returns The HTTP response for the request.
  */
 export async function GET(request: NextRequest): Promise<Response> {
+  if (!hasNetworkAllowance(request)) {
+    return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
+  }
   const session = await getSession();
   if (!session)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -97,6 +115,9 @@ export async function GET(request: NextRequest): Promise<Response> {
  * @returns The HTTP response for the request.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  if (!hasNetworkAllowance(request)) {
+    return NextResponse.json({ error: "too_many_requests" }, { status: 429 });
+  }
   const session = await getSession();
   if (!session)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -105,7 +126,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
   if (
     !consumeRateLimit(
-      `userDataImport:${session.user.id}`,
+      `collectionImport:${session.user.id}`,
       rateLimits.collectionImport,
     )
   ) {

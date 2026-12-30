@@ -215,8 +215,8 @@ export async function createPasswordResetLinkAction(
 ): Promise<string> {
   const session = await requireAdmin();
   const userId = userIdSchema.parse(formData.get("userId"));
-  const token = await manageUser(session.user.id, userId, () =>
-    createPasswordResetToken(userId),
+  const token = await manageUser(session.user.id, userId, (transaction) =>
+    createPasswordResetToken(userId, session.user.id, transaction),
   );
   await writeAuditEvent({
     actorId: session.user.id,

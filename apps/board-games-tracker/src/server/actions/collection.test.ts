@@ -556,8 +556,30 @@ Unknown upload,999999,1,1,4,10,20,2001,2,6,7,0`,
       Object.assign({ userId: "other", wishlist: true }, removed),
     );
     expect(await testDb.select().from(collectionItems)).toEqual([
-      { ...before, updatedAt: expect.any(Date) },
+      { ...before, id: expect.any(String), updatedAt: expect.any(Date) },
     ]);
+  });
+
+  it("restores an entry whose old identifier another account has taken", async () => {
+    await testDb
+      .insert(collectionItems)
+      .values({ id: itemId, userId: "owner", gameId, notes: "Mine" });
+    const form = new FormData();
+    form.set("itemId", itemId);
+    const removed = await removeGameAction(form);
+    if (!removed) throw new Error("The game was not removed.");
+    await testDb
+      .insert(collectionItems)
+      .values({ id: itemId, userId: "other", gameId });
+
+    await restoreGameAction(removed);
+
+    expect(
+      await testDb
+        .select({ notes: collectionItems.notes })
+        .from(collectionItems)
+        .where(eq(collectionItems.userId, "owner")),
+    ).toEqual([{ notes: "Mine" }]);
   });
 
   it("leaves an entry added again before the undo alone", async () => {

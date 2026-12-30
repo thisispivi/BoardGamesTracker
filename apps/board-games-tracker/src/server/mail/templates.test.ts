@@ -116,6 +116,18 @@ describe("buildTransactionalMail", () => {
     expect(mail.html).toContain("&amp;amp=value");
   });
 
+  it("greets a recipient without a name when none is given", async () => {
+    const mail = await buildTransactionalMail({
+      actionUrl: "https://games.example/verify",
+      appUrl: "https://games.example",
+      kind: "verification",
+      locale: "en",
+      theme: "system",
+    });
+
+    expect(mail.text).toMatch(/^Hello,/);
+  });
+
   it("follows the device only when no appearance was chosen", async () => {
     const build = (theme: "dark" | "light" | "system") =>
       buildTransactionalMail({

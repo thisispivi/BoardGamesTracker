@@ -57,6 +57,15 @@ describe("parseBggHtmlPage", () => {
     expect(parseBggHtmlPage(html, 53_383)?.isExpansion).toBe(true);
   });
 
+  it.each(["<meta ", "<link ", '<meta property="og:url" '])(
+    "reads a page of repeated unclosed %s tags in linear time",
+    (tag) => {
+      const started = performance.now();
+      parseBggHtmlPage(tag.repeat(Math.floor(4_900_000 / tag.length)), 13);
+      expect(performance.now() - started).toBeLessThan(5_000);
+    },
+  );
+
   it("rejects markup belonging to another BGG record", () => {
     expect(parseBggHtmlPage(ticketToRideHtml, 13)).toBeNull();
   });

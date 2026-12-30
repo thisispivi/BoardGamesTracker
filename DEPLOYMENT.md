@@ -167,7 +167,8 @@ only the first five characters of the password's SHA-1 hash to
 `api.pwnedpasswords.com`. If that service cannot be reached, sign-up, password
 changes and resets fail until it is back.
 
-Rotating `BETTER_AUTH_SECRET` signs everyone out.
+Rotating `BETTER_AUTH_SECRET` signs everyone out and changes the address of
+every stored cover, so browsers download the covers again.
 
 Run one `app` container. Rate limits and the shared health answer live in the
 app's memory, so a second copy would give every visitor a second budget.
@@ -183,6 +184,10 @@ ranges ([Cloudflare publishes them](https://www.cloudflare.com/ips/)) and keep
 them current. Otherwise every visitor arriving through the same Cloudflare data
 centre shares one rate-limit bucket, and the audit log records Cloudflare's
 address instead of the visitor's.
+
+One client network may make 1,200 requests a minute across all its accounts, on
+top of the limit each session has. A large office or school behind one address
+shares that allowance.
 
 ### Email
 
