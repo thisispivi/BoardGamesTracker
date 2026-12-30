@@ -89,7 +89,7 @@ export function parseBoardGameResult(
 
     const cleaned = title
       .replace(/\s*[|–-]\s*BoardGameGeek\s*$/i, "")
-      .replace(/\s*[|–-]\s*Board(?:\s+Game)?(?:\.{3}|…)?\s*[|–-]?\s*$/i, "")
+      .replace(/\s*[|–-]\s*Board(?:\s+Game)?(?:\.{3}|…)?\s*(?:[|–-]\s*)?$/i, "")
       .trim();
     const yearMatch = cleaned.match(/\s*\(((?:18|19|20)\d{2})\)\s*$/);
     const name = cleaned.replace(/\s*\((?:18|19|20)\d{2}\)\s*$/, "").trim();

@@ -75,8 +75,7 @@ describe("useLibraryPages", () => {
         "Brass",
       ]),
     );
-    expect(loadPage).toHaveBeenCalledOnce();
-    expect(loadPage).toHaveBeenCalledWith(
+    expect(loadPage).toHaveBeenCalledExactlyOnceWith(
       { filters, limit: 48, offset: 0 },
       expect.any(AbortSignal),
     );

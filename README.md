@@ -177,6 +177,7 @@ Run them from the repository root.
 | `pnpm dev`           | Starts the development server                      |
 | `pnpm check`         | Types, lint, formatting, tests, and unused code    |
 | `pnpm test:coverage` | Tests, failing below the coverage floor            |
+| `pnpm test:e2e`      | Browser tests; needs a build and `pnpm demo:seed`  |
 | `pnpm build`         | Production build                                   |
 | `pnpm db:generate`   | Writes a migration after you change the schema     |
 | `pnpm db:migrate`    | Applies migrations                                 |

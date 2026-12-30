@@ -8,7 +8,7 @@ name: Release
 
 on:
   pull_request:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] the release job accepts only a passed push to main of this repository
     workflows: [CI]
     types: [completed]
     branches: [main]
@@ -23,6 +23,9 @@ concurrency:
 
 env:
   VERSION_FILE: apps/board-games-tracker/package.json
+  # docs, test, ci, style, build, and chore changes ship nothing; chore(deps) does.
+  SHIPS_NOTHING: '^(docs|test|ci|style|build|chore)(\([^)]*\))?:'
+  NOT_CODE: '(\.md$|^docs/|^\.github/|^\.claude/|^\.agents/|^LICENSE$)'
 
 jobs:
   version-bump:
@@ -40,13 +43,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          # docs, test, ci, style, build, and chore pull requests ship nothing; chore(deps) does.
-          if ! grep -qE '^chore\(deps\)' <<< "$TITLE" && grep -qE '^(docs|test|ci|style|build|chore)(\([^)]*\))?:' <<< "$TITLE"; then
+          if ! grep -qE '^chore\(deps\)' <<< "$TITLE" && grep -qE "$SHIPS_NOTHING" <<< "$TITLE"; then
             echo "\"$TITLE\" needs no release."; exit 0
           fi
-          # Reads the first version-like line, which is the project version in every manifest used here.
-          version() { git show "$1:$VERSION_FILE" | grep -m1 -E '^\s*"?(__)?version(__)?"?\s*[:=]' | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -n1; }
-          code=$(git diff --name-only "$BASE" HEAD | grep -vE '(\.md$|^docs/|^\.github/|^\.claude/|^\.agents/|^LICENSE$)' || true)
+          version() { git show "$1:$VERSION_FILE" | jq -r .version; }
+          code=$(git diff --name-only "$BASE" HEAD | grep -vE "$NOT_CODE" || true)
           if [ -z "$code" ]; then echo "Only docs, CI, or agent files changed: no bump needed."; exit 0; fi
           base=$(version "$BASE"); head=$(version HEAD)
           if [ "$head" = "$base" ] || [ "$(printf '%s\n' "$base" "$head" | sort -V | tail -n1)" != "$head" ]; then
@@ -83,19 +84,31 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
-            GH_TOKEN="$CI_TOKEN" gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId' | grep -q '[0-9]'
+            passed=$(GH_TOKEN="$CI_TOKEN" gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+            [[ "$passed" -gt 0 ]] || exit 1
           fi
-          version=$(grep -m1 -E '^\s*"?(__)?version(__)?"?\s*[:=]' "$VERSION_FILE" | grep -oE '[0-9]+(\.[0-9]+){2,3}' | head -n1)
-          if [ -z "$version" ]; then echo "::error file=$VERSION_FILE::No version found"; exit 1; fi
+          version=$(jq -r .version "$VERSION_FILE")
+          if ! grep -qE '^[0-9]+(\.[0-9]+){2}$' <<< "$version"; then echo "::error file=$VERSION_FILE::No version found"; exit 1; fi
           sha=$(git rev-parse HEAD)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          [[ "$(jq -r .version "$VERSION_FILE")" == "$version" ]] || exit 1
           tag="v$version"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
             if [[ "$(git rev-list -1 "$tag")" == "$sha" ]]; then
-              gh release view "$tag" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -qx true
+              published=$(gh release view "$tag" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not')
+              [[ "$published" == true ]] || exit 1
               echo "image=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # Two pull requests can both take this version; the second must not go unreleased unnoticed.
+            unreleased=$(git log --format='%H %s' "$tag..HEAD" | while read -r commit title; do
+              if ! grep -qE '^chore\(deps\)' <<< "$title" && grep -qE "$SHIPS_NOTHING" <<< "$title"; then continue; fi
+              files=$(git show --format= --name-only "$commit" | grep -vE "$NOT_CODE" || true)
+              if [ -n "$files" ]; then echo "$title"; fi
+            done)
+            if [ -n "$unreleased" ]; then
+              echo "::error file=$VERSION_FILE::$tag exists already, so these changes are not released. Raise the version. $(tr '\n' ';' <<< "$unreleased")"
+              exit 1
             fi
             exit 0
           fi

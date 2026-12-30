@@ -52,12 +52,72 @@ jobs:
             fi
           done
           exit 1
-      - run: pnpm check
-      - name: Enforce the coverage floor
-        run: pnpm test:coverage
+      - name: Check that the migrations match the schema
+        run: |
+          pnpm --filter board-games-tracker exec drizzle-kit check
+          pnpm db:generate
+          test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+      - name: Check types, lint, formatting, tests with coverage and unused code
+        run: pnpm check:ci
       - run: pnpm build
       - name: Verify the public static demo
         run: pnpm demo:build
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for unsafe code
+        # Excluded rule: release.yml checks out the commit a workflow_run names,
+        # but only after CI passed for a push to main in this repository.
+        run: >-
+          pipx run semgrep==1.190.0 scan --error --metrics off
+          --config p/typescript --config p/react --config p/nodejs
+          --config p/dockerfile --config p/github-actions
+          --exclude-rule yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
+      - name: Look for unsafe workflows
+        run: pipx run zizmor==1.34.0 --offline .github/workflows
+      - name: Look for mistakes in workflows
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      database:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_DB: board_games_tracker_demo
+          POSTGRES_PASSWORD: browser-tests-only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://postgres:browser-tests-only@localhost:5432/board_games_tracker_demo
+      DEMO_DATABASE_URL: postgresql://postgres:browser-tests-only@localhost:5432/board_games_tracker_demo
+      DEMO_PASSWORD: browser-tests-only
+      BETTER_AUTH_SECRET: browser-tests-only-not-used-at-runtime-0000
+      BETTER_AUTH_URL: http://localhost:12577
+      NEXT_PUBLIC_APP_URL: http://localhost:12577
+      SEARXNG_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26.15.1
+          cache: true
+          cache-dependency-path: pnpm-lock.yaml
+          package-json-file: package.json
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter board-games-tracker exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm demo:seed
+      - run: pnpm test:e2e
 
   image:
     runs-on: ubuntu-latest

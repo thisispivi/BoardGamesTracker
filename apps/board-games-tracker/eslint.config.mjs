@@ -1,7 +1,9 @@
+import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import jsdoc from "eslint-plugin-jsdoc";
+import { configs as regexp } from "eslint-plugin-regexp";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 
 /** Message shared by every rule that forbids escaping a module with `../`. */
@@ -61,6 +63,15 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   jsdoc.configs["flat/recommended-typescript-error"],
+  regexp["flat/recommended"],
+  {
+    ...vitest.configs.recommended,
+    files: ["src/**/*.test.{ts,tsx}", "messages/**/*.test.{ts,tsx}"],
+    rules: {
+      ...vitest.configs.recommended.rules,
+      "vitest/valid-expect": ["error", { maxArgs: 2 }],
+    },
+  },
   {
     rules: {
       "jsdoc/require-jsdoc": [

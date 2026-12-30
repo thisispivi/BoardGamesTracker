@@ -133,7 +133,7 @@ function hasMalformedMultipartBody(request: NextRequest): boolean {
     return false;
   }
 
-  return !/;\s*boundary=("[^"]+"|[^\s;]+)/i.test(contentType);
+  return !/;\s*boundary=(?:"[^"]+"|[^\s;]+)/i.test(contentType);
 }
 
 /**
