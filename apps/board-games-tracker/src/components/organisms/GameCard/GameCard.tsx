@@ -37,7 +37,7 @@ export function GameCard({
 }: GameCardProps): ReactNode {
   const t = useTranslations("collection");
   const [isOpen, setIsOpen] = useState(expansionsOpen);
-  const { isRemoved, remove } = useRemoveGame(game);
+  const { entryRef, isRemoved, remove } = useRemoveGame(game);
   const panelId = useId();
 
   return (
@@ -59,6 +59,7 @@ export function GameCard({
       index={index}
       isRemoved={isRemoved}
       meta={<CollectionCost currency={currency} game={game} />}
+      ref={entryRef}
     >
       {expansions.length > 0 ? (
         <>

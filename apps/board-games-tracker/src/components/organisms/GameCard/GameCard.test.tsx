@@ -68,6 +68,35 @@ function renderCard(node: React.ReactElement): void {
   );
 }
 
+/**
+ * Finds the button that opens a game's menu.
+ *
+ * @param name - Name of the game.
+ * @returns The control that stays on the card while its menu is open.
+ */
+function menuButton(name: string): HTMLElement {
+  return screen.getByRole("button", { name: `More actions for ${name}` });
+}
+
+/**
+ * Opens a game's menu.
+ *
+ * @param name - Title shown on the card to use.
+ */
+function openMenu(name: string): void {
+  fireEvent.click(menuButton(name));
+}
+
+/**
+ * Removes a game through its menu.
+ *
+ * @param name - Title shown on the card to use.
+ */
+function removeGame(name: string): void {
+  openMenu(name);
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+}
+
 describe("GameCard", () => {
   it("shows year, price, taxonomy, and every table fact", () => {
     renderCard(<GameCard currency="EUR" game={base} />);
@@ -99,6 +128,53 @@ describe("GameCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(removeGameAction).toHaveBeenCalledTimes(1));
     expect(removeGameAction.mock.calls[0]?.[0].get("itemId")).toBe("item-id");
+  });
+
+  it("names the open menu after its game", () => {
+    renderCard(<GameCard currency="EUR" game={base} />);
+
+    openMenu(base.name);
+
+    expect(
+      screen.getByRole("dialog", { name: `More actions for ${base.name}` }),
+    ).toBeInTheDocument();
+  });
+
+  it("moves the focus to the next game after a removal", () => {
+    const next = { ...base, id: "next-id", name: "Azul" };
+    renderCard(
+      <main id="content" tabIndex={-1}>
+        <GameCard currency="EUR" game={base} />
+        <GameCard currency="EUR" game={next} />
+      </main>,
+    );
+
+    removeGame(base.name);
+    expect(
+      screen.getByRole("link", { name: "Open Azul on BoardGameGeek" }),
+    ).toHaveFocus();
+
+    removeGame(next.name);
+    expect(screen.getByRole("main")).toHaveFocus();
+  });
+
+  it("moves the focus to the base game after its only expansion is removed", () => {
+    renderCard(
+      <GameCard
+        currency="EUR"
+        expansions={[expansion]}
+        expansionsOpen
+        game={base}
+      />,
+    );
+
+    removeGame(expansion.name);
+
+    expect(
+      screen.getByRole("link", {
+        name: "Open Brass: Birmingham on BoardGameGeek",
+      }),
+    ).toHaveFocus();
   });
 
   it("offers independent favorite and played controls", () => {

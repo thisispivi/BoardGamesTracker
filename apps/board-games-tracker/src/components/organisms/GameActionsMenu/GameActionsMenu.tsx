@@ -3,7 +3,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { EllipsisVertical, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { IconButton } from "@/components/atoms/IconButton/IconButton";
 import { EditGameDialog } from "@/components/organisms/EditGameDialog/EditGameDialog";
@@ -36,21 +36,21 @@ export function GameActionsMenu({
   const t = useTranslations("game");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const label = t("moreActions", { name: game.name });
 
   return (
     <>
       <Popover.Root onOpenChange={setIsMenuOpen} open={isMenuOpen}>
-        <Popover.Trigger asChild>
-          <IconButton
-            hint={t("more")}
-            label={t("moreActions", { name: game.name })}
-          >
+        <Popover.Trigger asChild ref={triggerRef}>
+          <IconButton hint={t("more")} label={label}>
             <EllipsisVertical aria-hidden="true" />
           </IconButton>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
             align="end"
+            aria-label={label}
             className="float-content bg-popover shadow-float z-70 grid w-60 gap-0.5 rounded-xl p-1.5 focus:outline-none"
             collisionPadding={12}
             sideOffset={6}
@@ -95,6 +95,7 @@ export function GameActionsMenu({
         game={game}
         onOpenChange={setIsEditOpen}
         open={isEditOpen}
+        returnFocusRef={triggerRef}
       />
     </>
   );
