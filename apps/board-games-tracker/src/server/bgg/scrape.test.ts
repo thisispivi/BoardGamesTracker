@@ -144,14 +144,19 @@ describe("scrapeBggMetadata restraint", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const fetchStub = vi.fn(async () => new Response(null, { status: 429 }));
     vi.stubGlobal("fetch", fetchStub);
-    vi.resetModules();
-    const { scrapeBggMetadata: scrape } = await import("@/server/bgg/scrape");
 
-    await scrape(Array.from({ length: 40 }, (_, index) => 4_100_000 + index));
+    await scrapeBggMetadata(
+      Array.from({ length: 40 }, (_, index) => 4_100_000 + index),
+    );
+    expect(fetchStub).toHaveBeenCalledTimes(8);
+
+    vi.resetModules();
+    const copy = await import("@/server/bgg/scrape");
+    await copy.scrapeBggMetadata([4_100_000]);
     expect(fetchStub).toHaveBeenCalledTimes(8);
 
     vi.setSystemTime(Date.now() + 61_000);
-    await scrape([4_100_000]);
+    await scrapeBggMetadata([4_100_000]);
     expect(fetchStub.mock.calls.length).toBeGreaterThan(8);
     vi.useRealTimers();
   });
@@ -163,7 +168,10 @@ describe("scrapeBggMetadata time budget", () => {
   });
 
   it("starts no batch once the budget has run out", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.useFakeTimers({
+      now: Date.now() + 10 * 60_000,
+      toFake: ["Date"],
+    });
     const fetchStub = vi.fn(async () => {
       vi.setSystemTime(Date.now() + 61_000);
       return new Response(null, { status: 503 });

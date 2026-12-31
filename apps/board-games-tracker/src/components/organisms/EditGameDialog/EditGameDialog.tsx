@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { AppSpinner } from "@/components/atoms/AppSpinner/AppSpinner";
 import { Button } from "@/components/atoms/Button/Button";
@@ -14,12 +14,13 @@ import { useActionFeedback } from "@/hooks/useActionFeedback";
 import { useFormAction } from "@/hooks/useFormAction";
 import { updateCollectionItemAction } from "@/server/actions/collection";
 
-/** Owned game, currency, and externally owned visibility of the editor. */
+/** Owned game, currency, visibility, and the control that takes the focus back. */
 type EditGameDialogProps = {
   currency: string;
   game: LibraryGame;
   onOpenChange: (open: boolean) => void;
   open: boolean;
+  returnFocusRef: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -33,6 +34,7 @@ export function EditGameDialog({
   game,
   onOpenChange,
   open,
+  returnFocusRef,
 }: EditGameDialogProps): ReactNode {
   const t = useTranslations();
   const [state, submit, isPending] = useFormAction(updateCollectionItemAction);
@@ -43,6 +45,7 @@ export function EditGameDialog({
     <Modal
       onOpenChange={onOpenChange}
       open={open}
+      returnFocusRef={returnFocusRef}
       title={t("edit.title", { name: game.name })}
     >
       <form className="space-y-4" onSubmit={submit}>

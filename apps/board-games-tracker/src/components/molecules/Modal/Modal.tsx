@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { cn } from "@/utils/cn";
 
@@ -14,6 +14,7 @@ type ModalProps = {
   headerAction?: ReactNode;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
+  returnFocusRef?: RefObject<HTMLElement | null>;
   size?: "sm" | "lg";
   title: string;
   trigger?: ReactNode;
@@ -33,6 +34,7 @@ export function Modal({
   headerAction,
   onOpenChange = () => undefined,
   open,
+  returnFocusRef,
   size = "sm",
   title,
   trigger,
@@ -56,6 +58,11 @@ export function Modal({
             variant === "modal" &&
               (size === "lg" ? "md:max-w-3xl" : "md:max-w-lg"),
           )}
+          onCloseAutoFocus={(event) => {
+            if (!returnFocusRef) return;
+            event.preventDefault();
+            returnFocusRef.current?.focus();
+          }}
         >
           <div className="flex shrink-0 items-start gap-1.5 pt-4.5 pr-4 pb-3 pl-5.5">
             <div className="mr-auto min-w-0 pt-0.5">

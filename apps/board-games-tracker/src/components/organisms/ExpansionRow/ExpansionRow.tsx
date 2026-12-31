@@ -28,7 +28,7 @@ export function ExpansionRow({
   readOnly,
 }: ExpansionRowProps): ReactNode {
   const t = useTranslations("common");
-  const { isRemoved, remove } = useRemoveGame(game);
+  const { entryRef, isRemoved, remove } = useRemoveGame<HTMLDivElement>(game);
   return (
     <div
       className={cn(
@@ -36,6 +36,7 @@ export function ExpansionRow({
         isRemoved && "scale-94 opacity-0",
       )}
       inert={isRemoved}
+      ref={entryRef}
     >
       <GameArtworkLink className="size-10.5" game={game} />
       <div className="min-w-0 flex-1">

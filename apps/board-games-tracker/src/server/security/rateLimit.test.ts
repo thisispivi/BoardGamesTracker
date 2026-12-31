@@ -13,6 +13,18 @@ describe("consumeRateLimit", () => {
     expect(consumeRateLimit(key, { limit: 2, windowMs: 60_000 })).toBe(false);
   });
 
+  it("shares one allowance between copies of the module", async () => {
+    const key = `copies:${crypto.randomUUID()}`;
+    expect(consumeRateLimit(key, { limit: 1, windowMs: 60_000 })).toBe(true);
+
+    vi.resetModules();
+    const copy = await import("@/server/security/rateLimit");
+
+    expect(copy.consumeRateLimit(key, { limit: 1, windowMs: 60_000 })).toBe(
+      false,
+    );
+  });
+
   it("keeps an exhausted counter when another namespace floods the limiter", () => {
     const victim = `victim:${crypto.randomUUID()}`;
     expect(consumeRateLimit(victim, { limit: 1, windowMs: 60_000 })).toBe(true);

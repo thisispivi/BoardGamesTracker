@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, type Ref, useMemo } from "react";
 
 import { GameArtworkLink } from "@/components/molecules/GameArtworkLink/GameArtworkLink";
 import { GameFacts } from "@/components/molecules/GameFacts/GameFacts";
@@ -22,6 +22,7 @@ type GameCardShellProps = {
   index?: number;
   isRemoved?: boolean;
   meta?: ReactNode;
+  ref?: Ref<HTMLElement>;
 };
 
 /**
@@ -37,6 +38,7 @@ export function GameCardShell({
   index = 0,
   isRemoved = false,
   meta,
+  ref,
 }: GameCardShellProps): ReactNode {
   const locale = useLocale();
   const t = useTranslations("common");
@@ -49,6 +51,7 @@ export function GameCardShell({
         isRemoved && "scale-94 opacity-0",
       )}
       inert={isRemoved}
+      ref={ref}
     >
       <div className="flex gap-3 min-[24rem]:gap-3.5">
         <GameArtworkLink

@@ -26,7 +26,7 @@ export function WishlistCard({
   index = 0,
 }: WishlistCardProps): ReactNode {
   const t = useTranslations("wishlist");
-  const { isRemoved, remove } = useRemoveGame(game);
+  const { entryRef, isRemoved, remove } = useRemoveGame(game);
 
   return (
     <GameCardShell
@@ -57,6 +57,7 @@ export function WishlistCard({
       game={game}
       index={index}
       isRemoved={isRemoved}
+      ref={entryRef}
     />
   );
 }

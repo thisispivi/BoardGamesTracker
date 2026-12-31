@@ -73,6 +73,48 @@ test.describe("a member with games", () => {
   });
 });
 
+test.describe("the game menu", () => {
+  test.use({ storageState: "e2e/.auth/alex.json" });
+
+  test("has a name and keeps the keyboard focus", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === "phone", "One account, one writer.");
+    await page.goto("/collection");
+    const menu = page.getByRole("button", { name: "More actions for Azul" });
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("dialog", { name: "More actions for Azul" }),
+    ).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .include('[role="dialog"]')
+      .analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    for (const close of ["Escape", "Save changes"]) {
+      await page
+        .getByRole("button", { exact: true, name: "Edit" })
+        .press("Enter");
+      await expect(page.getByRole("dialog", { name: /Azul/ })).toBeVisible();
+      if (close === "Escape") await page.keyboard.press("Escape");
+      else await page.getByRole("button", { name: close }).press("Enter");
+      await expect(menu).toBeFocused();
+      await page.keyboard.press("Enter");
+    }
+
+    await page
+      .getByRole("button", { exact: true, name: "Remove" })
+      .press("Enter");
+    await expect(menu).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: "Open Carcassonne on BoardGameGeek" }),
+    ).toBeFocused();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(menu).toBeVisible();
+  });
+});
+
 test.describe("sharing", () => {
   test.use({ storageState: "e2e/.auth/alex.json" });
 

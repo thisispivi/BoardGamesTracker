@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { type RefObject, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import type { LibraryGame } from "@/core";
@@ -8,11 +8,34 @@ import {
   restoreGameAction,
 } from "@/server/actions/collection";
 
-/** Whether a game is on its way out, and the call that removes it. */
-type RemoveGame = {
+/** Element showing the game, whether it is on its way out, and the call that removes it. */
+type RemoveGame<TElement extends HTMLElement> = {
+  entryRef: RefObject<TElement | null>;
   isRemoved: boolean;
   remove: () => void;
 };
+
+/**
+ * Moves the focus off an entry that is about to disappear.
+ *
+ * It goes to the next entry, the previous one, or the card around an only
+ * expansion. The page content takes it when nothing else is left.
+ *
+ * @param entry - Element showing the removed game.
+ */
+function focusNeighbor(entry: HTMLElement | null): void {
+  let next = entry?.nextElementSibling;
+  while (next?.matches("[inert]")) next = next.nextElementSibling;
+  let previous = entry?.previousElementSibling;
+  while (previous?.matches("[inert]")) {
+    previous = previous.previousElementSibling;
+  }
+  const neighbor = next ?? previous ?? entry?.parentElement?.closest("article");
+  const target =
+    neighbor?.querySelector<HTMLElement>("a, button") ??
+    document.getElementById("content");
+  target?.focus();
+}
 
 /**
  * Removes a game at once and offers to undo it from the message that follows.
@@ -21,10 +44,13 @@ type RemoveGame = {
  * rating, and marks. The game shows again when removing it fails.
  *
  * @param game - Collection or wishlist entry to remove.
- * @returns The removal state and the function that starts it.
+ * @returns The entry to attach, the removal state, and the function that starts it.
  */
-export function useRemoveGame(game: LibraryGame): RemoveGame {
+export function useRemoveGame<TElement extends HTMLElement = HTMLElement>(
+  game: LibraryGame,
+): RemoveGame<TElement> {
   const t = useTranslations("game");
+  const entryRef = useRef<TElement>(null);
   const [isRemoved, setIsRemoved] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -35,6 +61,7 @@ export function useRemoveGame(game: LibraryGame): RemoveGame {
     const formData = new FormData();
     formData.set("itemId", game.id);
     setIsRemoved(true);
+    focusNeighbor(entryRef.current);
     startTransition(async () => {
       try {
         const removed = await removeGameAction(formData);
@@ -62,5 +89,5 @@ export function useRemoveGame(game: LibraryGame): RemoveGame {
     });
   }
 
-  return { isRemoved, remove };
+  return { entryRef, isRemoved, remove };
 }
