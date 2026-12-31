@@ -46,8 +46,10 @@ drizzle/          Generated migrations; never edit by hand
   escaping) lives in `src/server/security/`, where review looks for it.
 - Queries live in an area folder (`src/server/collection/library.ts`). Only
   cross-cutting singletons stay flat in `src/server/`: `auth.ts`,
-  `session.ts`, `logger.ts`, `revalidate.ts`, `audit.ts`, `bootstrap.ts` and
-  `health.ts`.
+  `session.ts`, `logger.ts`, `revalidate.ts`, `audit.ts`, `bootstrap.ts`,
+  `health.ts` and `processState.ts`. A limit or cache that both pages and route
+  handlers use goes through `processState`, because each loads its own copy of
+  a module.
 - `utils` holds pure helpers only. A file that needs the database, `env` or
   React is in the wrong place; `helpers.ts` and `misc.ts` do not exist.
 - No barrels except `src/core/index.ts`. Import through `@/`, never `../`.

@@ -2,6 +2,7 @@ import "server-only";
 
 import type { BggMetadata } from "@/core";
 import { parseBggHtmlPage, parseBggJsonResponses } from "@/server/bgg/parser";
+import { processState } from "@/server/processState";
 import { readBoundedBody } from "@/server/security/readBoundedBody";
 import { getBggGameUrl } from "@/utils/bggGameUrl";
 import { TtlCache } from "@/utils/ttlCache";
@@ -18,10 +19,16 @@ const maxJsonLength = 2_000_000;
  * Public pages may throttle repeated requests. Caching keeps one game to one
  * scrape across discovery, the add form, and the save that follows.
  */
-const metadataCache = new TtlCache<BggMetadata>(6 * 60 * 60 * 1000, 2_000);
+const metadataCache = processState(
+  "bggMetadata",
+  () => new TtlCache<BggMetadata>(6 * 60 * 60 * 1000, 2_000),
+);
 
 /** Games BoardGameGeek recently answered nothing for, so a replayed file is not asked again. */
-const missCache = new TtlCache<true>(10 * 60 * 1000, 5_000);
+const missCache = processState(
+  "bggMisses",
+  () => new TtlCache<true>(10 * 60 * 1000, 5_000),
+);
 
 /** Games fetched at once across every request the server handles. */
 const maxConcurrentGames = 8;
@@ -29,9 +36,12 @@ const maxConcurrentGames = 8;
 /** Pause after BoardGameGeek's API refuses or throttles a request, in milliseconds. */
 const refusalPauseMs = 60_000;
 
-let activeGames = 0;
-let refusedUntil = 0;
-const waitingGames: (() => void)[] = [];
+/** Requests running, requests waiting, and the end of a refusal pause, for the whole server. */
+const throttle = processState("bggThrottle", () => ({
+  activeGames: 0,
+  refusedUntil: 0,
+  waitingGames: new Array<() => void>(),
+}));
 
 /**
  * Runs one game's requests once a shared slot is free.
@@ -42,17 +52,17 @@ const waitingGames: (() => void)[] = [];
 async function withGameSlot<TValue>(
   work: () => Promise<TValue>,
 ): Promise<TValue> {
-  if (activeGames >= maxConcurrentGames) {
-    await new Promise<void>((resolve) => waitingGames.push(resolve));
+  if (throttle.activeGames >= maxConcurrentGames) {
+    await new Promise<void>((resolve) => throttle.waitingGames.push(resolve));
   } else {
-    activeGames += 1;
+    throttle.activeGames += 1;
   }
   try {
     return await work();
   } finally {
-    const next = waitingGames.shift();
+    const next = throttle.waitingGames.shift();
     if (next) next();
-    else activeGames -= 1;
+    else throttle.activeGames -= 1;
   }
 }
 
@@ -147,7 +157,7 @@ async function fetchBggJson(url: string): Promise<unknown | null> {
     signal: AbortSignal.timeout(12_000),
   });
   if (response.status === 403 || response.status === 429) {
-    refusedUntil = Date.now() + refusalPauseMs;
+    throttle.refusedUntil = Date.now() + refusalPauseMs;
   }
   if (
     !response.ok ||
@@ -185,7 +195,7 @@ async function scrapePage(bggId: number): Promise<BggMetadata | null> {
   ]);
   const metadata = parseBggJsonResponses(itemResponse, dynamicResponse, bggId);
   if (metadata) return metadata;
-  return Date.now() < refusedUntil ? null : scrapeHtmlPage(bggId);
+  return Date.now() < throttle.refusedUntil ? null : scrapeHtmlPage(bggId);
 }
 
 /**
@@ -198,10 +208,10 @@ async function scrapePage(bggId: number): Promise<BggMetadata | null> {
  * @returns Normalized public metadata, or null when BGG has none to give now.
  */
 async function loadGame(bggId: number): Promise<BggMetadata | null> {
-  if (Date.now() < refusedUntil) return null;
+  if (Date.now() < throttle.refusedUntil) return null;
   const metadata = await scrapePage(bggId);
   if (metadata) return metadataCache.set(String(bggId), metadata);
-  if (Date.now() >= refusedUntil) missCache.set(String(bggId), true);
+  if (Date.now() >= throttle.refusedUntil) missCache.set(String(bggId), true);
   return null;
 }
 
@@ -236,7 +246,7 @@ export async function scrapeBggMetadata(
   }
 
   for (let index = 0; index < pending.length; index += 4) {
-    if (Date.now() >= stopAt || Date.now() < refusedUntil) break;
+    if (Date.now() >= stopAt || Date.now() < throttle.refusedUntil) break;
     const batch = pending.slice(index, index + 4);
     const results = await Promise.all(
       batch.map((id) => withGameSlot(() => loadGame(id)).catch(() => null)),

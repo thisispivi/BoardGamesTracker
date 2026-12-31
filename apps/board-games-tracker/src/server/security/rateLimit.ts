@@ -1,5 +1,6 @@
 import "server-only";
 
+import { processState } from "@/server/processState";
 import type { RateLimitPolicy } from "@/server/security/rateLimitPolicies";
 
 /** Mutable request count and expiry for one rate-limit key. */
@@ -16,7 +17,10 @@ type RateLimitStore = {
 
 const maxEntriesPerNamespace = 10_000;
 const sweepIntervalMs = 60_000;
-const stores = new Map<string, RateLimitStore>();
+const stores = processState(
+  "rateLimits",
+  () => new Map<string, RateLimitStore>(),
+);
 
 /**
  * Returns the store for a key's namespace, the text before its first colon.
